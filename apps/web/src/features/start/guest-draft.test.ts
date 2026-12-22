@@ -2,6 +2,7 @@ import { expect, it } from 'vitest';
 import { formDefinitionSchema } from '@snapform/contracts/form';
 import type { Workspace } from '@snapform/contracts/workspace';
 import {
+  addsWithoutAsking,
   guestDraftLifetime,
   importPlan,
   newGuestDraft,
@@ -92,4 +93,16 @@ it('falls back to a plain name when the business was left out', () => {
   const draft = newGuestDraft('startup', now);
   const plan = importPlan(draft, []);
   expect(plan.kind === 'create' && plan.workspace.name).toBe('My workspace');
+});
+
+it('adds a waiting form without asking only when there is nothing to choose', () => {
+  const draft = newGuestDraft('agency', now);
+  expect(addsWithoutAsking(draft, [])).toBe(true);
+  // A retry after a lost reply: the only workspace is the one this form made.
+  const made = { ...workspace('owner'), id: draft.workspaceId };
+  expect(addsWithoutAsking(draft, [made])).toBe(true);
+  // Anyone who already has a workspace is asked first, whatever their role.
+  for (const role of ['owner', 'editor', 'viewer'] as const)
+    expect(addsWithoutAsking(draft, [workspace(role)])).toBe(false);
+  expect(addsWithoutAsking(draft, [made, workspace('viewer')])).toBe(false);
 });

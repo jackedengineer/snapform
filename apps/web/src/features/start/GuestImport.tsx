@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from '@tanstack/react-router';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { createFormRequest, fetchForm } from '../forms/api';
-import { createWorkspaceRequest, fetchWorkspaces } from '../workspaces/api';
+import { fetchWorkspaces } from '../workspaces/api';
+import { addGuestDraft, forgetGuestDraft } from './add-guest-draft';
 import {
   guestDraftKey,
   importPlan,
@@ -11,13 +11,6 @@ import {
 } from './guest-draft';
 import './start.css';
 
-function forget() {
-  try {
-    localStorage.removeItem(guestDraftKey);
-  } catch {
-    // Nothing to remove without storage.
-  }
-}
 // After sign-in, a form built before signing up becomes this account's: one
 // click adds it to a workspace (a new one named after the business, or one
 // the person can already edit) and opens it ready to publish.
@@ -49,33 +42,10 @@ export function GuestImport() {
       .catch(() => setWorkspaceName(''));
   }, []);
   const add = useMutation({
-    mutationFn: async (value: GuestDraft) => {
-      const workspaces = await fetchWorkspaces();
-      const plan = importPlan(value, workspaces);
-      let workspaceId: string;
-      if (plan.kind === 'existing') workspaceId = plan.workspaceId;
-      else {
-        // A retry after a lost reply finds the workspace it already made.
-        const made = workspaces.find((item) => item.id === plan.workspace.id);
-        workspaceId = made
-          ? made.id
-          : (await createWorkspaceRequest(plan.workspace)).id;
-      }
-      try {
-        await createFormRequest(workspaceId, {
-          id: value.formId,
-          definition: value.definition,
-        });
-      } catch (error) {
-        // The same retry rule: a form that already exists was made by us.
-        await fetchForm(workspaceId, value.formId).catch(() => {
-          throw error;
-        });
-      }
-      return { workspaceId, formId: value.formId };
-    },
+    mutationFn: async (value: GuestDraft) =>
+      addGuestDraft(value, await fetchWorkspaces()),
     onSuccess: async ({ workspaceId, formId }) => {
-      forget();
+      forgetGuestDraft();
       await queryClient.invalidateQueries();
       await navigate({
         to: '/workspaces/$workspaceId/forms/$formId',
@@ -109,7 +79,7 @@ export function GuestImport() {
               type="button"
               className="text-button danger-text"
               onClick={() => {
-                forget();
+                forgetGuestDraft();
                 setDraft(null);
               }}
             >

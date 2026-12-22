@@ -1,5 +1,8 @@
-import { SELF } from 'cloudflare:test';
+import { SELF, env } from 'cloudflare:test';
 import { describe, expect, it } from 'vitest';
+import { createEmailVerificationToken } from 'better-auth/api';
+import { rememberSignup, signupCookie } from '../src/signup-browser.ts';
+import type { AuthEnvironment } from '../src/environment.ts';
 
 const post = (
   path: string,
@@ -91,6 +94,53 @@ describe('public auth boundary', () => {
       body: { code: 'INVALID_EMAIL_OR_PASSWORD' },
     });
   }, 20000);
+  it('sends an emailed link on to the form only for the browser that signed up', async () => {
+    const secret = (env as AuthEnvironment).BETTER_AUTH_SECRET;
+    // A genuine link for an address with no account: nothing is written.
+    const email = `${crypto.randomUUID()}@example.invalid`;
+    const token = await createEmailVerificationToken(
+      secret,
+      email,
+      undefined,
+      900,
+    );
+    const open = (cookie: string) =>
+      SELF.fetch(
+        `http://127.0.0.1:5173/api/auth/verify-email?token=${token}&callbackURL=%2Flogin`,
+        { redirect: 'manual', headers: cookie ? { Cookie: cookie } : {} },
+      );
+    const name = signupCookie(false);
+    const remembered = await open(
+      `${name}=${await rememberSignup(secret, email, Date.now())}`,
+    );
+    expect(remembered.status).toBe(302);
+    expect(remembered.headers.get('Location')).toBe(
+      '/app?confirmed=1&error=USER_NOT_FOUND',
+    );
+    for (const cookie of [
+      '',
+      `${name}=${Math.floor(Date.now() / 1000) + 600}.${'A'.repeat(43)}`,
+      `${name}=${await rememberSignup(secret, 'other@example.invalid', Date.now())}`,
+    ]) {
+      const stranger = await open(cookie);
+      expect(stranger.status).toBe(302);
+      expect(stranger.headers.get('Location')).toBe(
+        '/login?error=USER_NOT_FOUND',
+      );
+    }
+    const forged = await SELF.fetch(
+      'http://127.0.0.1:5173/api/auth/verify-email?token=a.b.c&callbackURL=%2Flogin',
+      {
+        redirect: 'manual',
+        headers: {
+          Cookie: `${name}=${await rememberSignup(secret, email, Date.now())}`,
+        },
+      },
+    );
+    expect(forged.headers.get('Location')).toBe('/login?error=INVALID_TOKEN');
+    for (const response of [remembered, forged])
+      expect(response.headers.getSetCookie().join()).not.toContain('session');
+  }, 30000);
   it('limits repeated auth mutations with a native binding', async () => {
     const headers = { 'CF-Connecting-IP': `qa-${crypto.randomUUID()}` };
     for (let attempt = 0; attempt < 20; attempt++)

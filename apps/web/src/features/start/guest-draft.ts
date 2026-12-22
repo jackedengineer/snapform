@@ -116,3 +116,10 @@ export function importPlan(
     },
   };
 }
+
+// Straight after confirming an email there is usually nothing to choose: a
+// new account has no workspace, or only the one this form already made on an
+// earlier try. Then the waiting form is added without asking. Anyone who
+// already has a workspace is asked first.
+export const addsWithoutAsking = (draft: GuestDraft, workspaces: Workspace[]) =>
+  workspaces.every((workspace) => workspace.id === draft.workspaceId);
