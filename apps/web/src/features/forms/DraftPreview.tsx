@@ -1,153 +1,272 @@
 import { useEffect, useRef, useState } from 'react';
+import type { FormEvent } from 'react';
 import { createPortal } from 'react-dom';
 import type { FormDefinition } from '@snapform/contracts/form';
 import type { Answer } from '@snapform/contracts/answers';
+import { choiceAdvances } from '../intake/choice-keys';
 import { FieldControl } from '../intake/FieldControl';
-import { previewState } from './preview-state';
+import {
+  isField,
+  QuestionForm,
+  StepProgress,
+  useQuestionKeys,
+} from '../intake/question';
+import {
+  focusTarget,
+  Receipt,
+  RespondentFrame,
+  Review,
+  Welcome,
+} from '../intake/screens';
+import { unfinishedStep } from '../intake/steps';
+import { reviewSections } from '../intake/summary';
+import { publishingIssues } from './prepare-publication';
+import { previewState, type PreviewPlace } from './preview-state';
+import './preview.css';
+
+type Previewed = {
+  definition: FormDefinition;
+  /** The name clients see. Left out until it is known. */
+  business?: string;
+  badge?: boolean;
+};
+const none = () => undefined;
+// Shown on the thank-you screen, where a real response has its own reference.
+const sampleSession = '00000000-0000-4000-8000-000000000000';
 
 export function DraftPreview({
-  definition,
   onClose,
-}: {
-  definition: FormDefinition;
-  onClose: () => void;
-}) {
+  ...previewed
+}: Previewed & { onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const heading = useRef<HTMLHeadingElement>(null);
-  const [answers, setAnswers] = useState<Record<string, Answer>>({});
-  const [stepId, setStepId] = useState('');
-  const [checked, setChecked] = useState(false);
-  const [finished, setFinished] = useState(false);
-  const state = previewState(definition, answers, stepId);
   useEffect(() => {
     const element = dialog.current;
     // Removing the dialog releases its modal state. Closing during effect
     // cleanup would also fire onClose during React's development replay.
     if (element && !element.open) element.showModal();
   }, []);
-  useEffect(() => {
-    heading.current?.focus();
-  }, [stepId, finished]);
   return createPortal(
     <dialog
       ref={dialog}
       className="draft-preview"
-      aria-labelledby="preview-heading"
+      aria-label="Form preview"
       onClose={onClose}
     >
       <div className="preview-toolbar">
-        <span>Draft preview · answers stay in this preview</span>
-        <button type="button" className="text-button" onClick={onClose}>
+        <p>
+          <strong>Preview.</strong> This is what clients see. Nothing is sent.
+        </p>
+        <button
+          type="button"
+          className="button secondary compact-button"
+          // Closing, not just removing, returns focus to the Preview button.
+          onClick={() => dialog.current?.close()}
+        >
           Close preview
         </button>
       </div>
-      <form
-        className="preview-sheet"
-        noValidate
-        onSubmit={(event) => {
-          event.preventDefault();
-          event.stopPropagation();
-          if (!state.ok || !state.step) return;
-          setChecked(true);
-          if (state.issues.length) {
-            document
-              .getElementById('answer-' + state.issues[0].targetId)
-              ?.focus();
-            return;
-          }
-          if (state.index + 1 < state.steps.length)
-            setStepId(state.steps[state.index + 1].id);
-          else setFinished(true);
-          setChecked(false);
-        }}
-      >
-        {finished && (
-          <p className="preview-progress">Completion message preview</p>
-        )}
-        <h2 ref={heading} tabIndex={-1} id="preview-heading">
-          {finished && state.ok
-            ? state.ending?.title
-            : definition.title || 'Untitled form'}
-        </h2>
-        {!state.ok ? (
-          <p role="alert">
-            Fix the form’s validation issues to preview this draft.
-          </p>
-        ) : finished ? (
-          <>
-            <p>{state.ending?.description}</p>
-            <p role="status" className="preview-notice">
-              Preview complete. No response was submitted.
-            </p>
-            <button
-              type="button"
-              className="button secondary"
-              onClick={() => {
-                setAnswers({});
-                setStepId('');
-                setFinished(false);
-                setChecked(false);
-              }}
-            >
-              Restart preview
-            </button>
-          </>
-        ) : (
-          <>
-            {definition.description && (
-              <p className="preview-description">{definition.description}</p>
-            )}
-            <p className="preview-progress">
-              {state.steps.length
-                ? `${state.index + 1} of ${state.steps.length}`
-                : 'Add a question to see it here.'}
-            </p>
-            {state.step?.blocks.map((block) => (
-              <FieldControl
-                key={block.id}
-                block={block}
-                answer={answers[block.id]}
-                error={
-                  checked
-                    ? state.issues.find((issue) => issue.targetId === block.id)
-                        ?.message
-                    : undefined
-                }
-                onBlur={() => {}}
-                onChange={(answer) =>
-                  setAnswers((previous) => ({
-                    ...previous,
-                    [block.id]: answer,
-                  }))
-                }
-              />
-            ))}
-            {state.step && (
-              <div className="preview-actions">
-                {state.index > 0 && (
-                  <button
-                    type="button"
-                    className="text-button"
-                    onClick={() => {
-                      setStepId(state.steps[state.index - 1].id);
-                      setChecked(false);
-                    }}
-                  >
-                    Back
-                  </button>
-                )}
-                <button type="submit" className="button primary">
-                  {state.index + 1 < state.steps.length
-                    ? 'Continue'
-                    : 'Finish preview'}{' '}
-                  <span aria-hidden="true">→</span>
-                </button>
-              </div>
-            )}
-          </>
-        )}
-      </form>
+      <PreviewForm {...previewed} />
     </dialog>,
     document.body,
+  );
+}
+// The live form's own screens, answered in memory: nothing is saved or sent.
+export function PreviewForm({
+  definition: draft,
+  business,
+  badge,
+  place: initial = { screen: 'welcome' },
+}: Previewed & { place?: PreviewPlace }) {
+  // A missing title need not hide the rest of the form.
+  const definition = {
+    ...draft,
+    title: draft.title.trim() || 'Untitled form',
+  };
+  const [answers, setAnswers] = useState<Record<string, Answer>>({});
+  const [place, setPlace] = useState(initial);
+  const [checked, setChecked] = useState(false);
+  const [direction, setDirection] = useState('forward');
+  const form = useRef<HTMLFormElement>(null),
+    advanceTimer = useRef(0);
+  const stepId = place.screen === 'question' ? place.stepId : '';
+  const editing = place.screen === 'question' && place.editing === true;
+  const state = previewState(definition, answers, stepId);
+  const step = state.ok && place.screen === 'question' ? state.step : undefined;
+  const card = definition.presentation === 'card';
+  const cardField = card ? step?.blocks.find(isField) : undefined;
+  const shown = place.screen + ':' + (step?.id ?? '');
+  const entered = useRef(shown);
+  useQuestionKeys(Boolean(step), cardField, form);
+  useEffect(() => {
+    // Opening leaves focus on the dialog's first control, as dialogs do.
+    if (entered.current !== shown) {
+      const target = document.getElementById(focusTarget);
+      target?.focus({ preventScroll: true });
+      target?.closest('dialog')?.scrollTo(0, 0);
+    }
+    entered.current = shown;
+    // A pending move never outlives the screen it was scheduled on.
+    return () => window.clearTimeout(advanceTimer.current);
+  }, [shown]);
+  function go(next: PreviewPlace, way = 'forward') {
+    setChecked(false);
+    setDirection(way);
+    setPlace(next);
+  }
+  if (!state.ok)
+    return (
+      <RespondentFrame business={business} badge={badge} preview>
+        <h1>Almost ready to preview</h1>
+        <ul className="preview-issues">
+          {publishingIssues(definition).map(({ message }) => (
+            <li key={message}>{message}</li>
+          ))}
+        </ul>
+      </RespondentFrame>
+    );
+  const { steps, index, evaluation } = state;
+  function toReview() {
+    // An edited answer can bring in a question nobody has answered yet.
+    const blocked = state.ok ? unfinishedStep(steps, state.evaluation) : -1;
+    if (blocked === -1) go({ screen: 'review' });
+    else go({ screen: 'question', stepId: steps[blocked].id, editing: true });
+  }
+  function next(event: FormEvent) {
+    event.preventDefault();
+    if (!state.ok) return;
+    if (state.issues.length) {
+      setChecked(true);
+      document.getElementById('answer-' + state.issues[0].targetId)?.focus();
+      return;
+    }
+    if (editing || index + 1 === steps.length) toReview();
+    else go({ screen: 'question', stepId: steps[index + 1].id });
+  }
+  return (
+    <RespondentFrame
+      business={business}
+      title={place.screen === 'welcome' ? undefined : definition.title}
+      card={card && place.screen !== 'review'}
+      badge={badge}
+      preview
+    >
+      {place.screen === 'welcome' ? (
+        <Welcome
+          title={definition.title}
+          description={definition.description}
+          business={business}
+          check="ready"
+          busy={false}
+          onStart={() => go({ screen: 'question', stepId: '' })}
+          onRetryCheck={none}
+        />
+      ) : place.screen === 'receipt' ? (
+        <Receipt
+          sessionId={sampleSession}
+          ending={state.ending}
+          onAnother={() => {
+            setAnswers({});
+            go({ screen: 'welcome' });
+          }}
+        />
+      ) : place.screen === 'review' ? (
+        <>
+          <StepProgress
+            index={steps.length}
+            count={steps.length}
+            card={card}
+            review
+            headed
+          />
+          <Review
+            sections={reviewSections(steps, evaluation)}
+            status={undefined}
+            frozen={false}
+            pendingSubmit={false}
+            sending={false}
+            onEdit={(row) =>
+              go({
+                screen: 'question',
+                stepId: steps[row.stepIndex].id,
+                editing: true,
+              })
+            }
+            onBack={() =>
+              go({ screen: 'question', stepId: steps.at(-1)!.id }, 'back')
+            }
+            onSend={() => go({ screen: 'receipt' })}
+          />
+        </>
+      ) : (
+        step && (
+          <>
+            <StepProgress
+              index={index}
+              count={steps.length}
+              card={card}
+              review={false}
+              headed={Boolean(cardField ? cardField.label : step.title)}
+            />
+            <QuestionForm
+              key={step.id}
+              step={step}
+              cardField={cardField}
+              action={
+                editing
+                  ? 'Back to review'
+                  : index + 1 === steps.length
+                    ? 'Review answers'
+                    : 'Continue'
+              }
+              direction={direction}
+              formRef={form}
+              onBack={
+                !editing && index > 0
+                  ? () =>
+                      go(
+                        { screen: 'question', stepId: steps[index - 1].id },
+                        'back',
+                      )
+                  : undefined
+              }
+              onSubmit={next}
+            >
+              {step.blocks.map((block) => (
+                <FieldControl
+                  key={block.id}
+                  block={block}
+                  answer={answers[block.id]}
+                  keys={Boolean(cardField)}
+                  error={
+                    checked
+                      ? state.issues.find(
+                          (issue) => issue.targetId === block.id,
+                        )?.message
+                      : undefined
+                  }
+                  onBlur={none}
+                  onChange={(answer) => {
+                    setAnswers((previous) => ({
+                      ...previous,
+                      [block.id]: answer,
+                    }));
+                    if (
+                      answer.state !== 'value' ||
+                      !choiceAdvances(step.blocks, definition.presentation)
+                    )
+                      return;
+                    window.clearTimeout(advanceTimer.current);
+                    advanceTimer.current = window.setTimeout(
+                      () => form.current?.requestSubmit(),
+                      360,
+                    );
+                  }}
+                />
+              ))}
+            </QuestionForm>
+          </>
+        )
+      )}
+    </RespondentFrame>
   );
 }

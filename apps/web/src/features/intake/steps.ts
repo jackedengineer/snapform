@@ -52,3 +52,13 @@ export function collectionSteps(
   }
   return steps;
 }
+/** The first step with a question that still needs an answer, or -1. */
+export function unfinishedStep(
+  steps: CollectionStep[],
+  evaluation: Extract<FormEvaluation, { ok: true }>,
+) {
+  const ids = new Set(evaluation.issues.map((issue) => issue.targetId));
+  return steps.findIndex((step) =>
+    step.blocks.some((block) => 'required' in block && ids.has(block.id)),
+  );
+}

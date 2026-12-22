@@ -1,8 +1,12 @@
-// Reads only the plan's uploads flag from the billing API, so the editor does
-// not load the billing schemas. The API alone decides the plan.
-export function uploadsAllowed(value: unknown) {
-  const uploads = (value as { billing?: { features?: { uploads?: unknown } } })
-    ?.billing?.features?.uploads;
-  if (typeof uploads !== 'boolean') throw Error('Invalid billing response');
-  return uploads;
+// Reads one plan flag from the billing API, so the editor does not load the
+// billing schemas. The API alone decides the plan.
+function planFlag(value: unknown, name: string) {
+  const flag = (
+    value as { billing?: { features?: Record<string, unknown> } } | null
+  )?.billing?.features?.[name];
+  if (typeof flag !== 'boolean') throw Error('Invalid billing response');
+  return flag;
 }
+export const uploadsAllowed = (value: unknown) => planFlag(value, 'uploads');
+export const badgeRequired = (value: unknown) =>
+  planFlag(value, 'badgeRequired');
