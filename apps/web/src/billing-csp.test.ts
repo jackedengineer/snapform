@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { contentSecurityPolicy } from './content-security';
+import { contentSecurityPolicy, samePolicy } from './content-security';
 
 const nonce = '9f5c1c50-3c1e-4c55-8a39-4d6f0a3f2f11';
 const directive = (policy: string, name: string) =>
@@ -54,4 +54,27 @@ it('allows Razorpay Checkout scripts and frames only on the billing page', () =>
     '/f/workspaces/x/billing',
   ])
     expect(contentSecurityPolicy(path, nonce)).not.toContain('razorpay');
+});
+
+it('tells pages apart when the document they arrive in has another policy', () => {
+  const billing = '/workspaces/28765529-6337-4512-b148-f735ad07d28b/billing';
+  // A document keeps the policy it was served with: reaching billing from the
+  // workspace, sign-in or pricing by in-app navigation would block Razorpay.
+  for (const served of [
+    '/workspaces/28765529-6337-4512-b148-f735ad07d28b',
+    '/app',
+    '/login',
+    '/pricing',
+    '/f/some-form',
+  ])
+    expect(samePolicy(served, billing)).toBe(false);
+  // Leaving billing or a form drops what only that page may load or allow.
+  expect(samePolicy(billing, '/app')).toBe(false);
+  expect(samePolicy('/f/some-form', '/')).toBe(false);
+  expect(samePolicy('/f/some-form', '/f/some-form/x')).toBe(false);
+  // Pages under one policy keep navigating without a reload.
+  expect(samePolicy(billing, billing + '/')).toBe(true);
+  expect(samePolicy('/app', '/workspaces/abc/forms/def')).toBe(true);
+  expect(samePolicy('/', '/pricing')).toBe(true);
+  expect(samePolicy('/f/one', '/f/two')).toBe(true);
 });

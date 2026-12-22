@@ -15,3 +15,11 @@ export function contentSecurityPolicy(pathname: string, nonce: string) {
   const ancestors = embeddable.test(pathname) ? '*' : "'none'";
   return `default-src 'self'; script-src 'self' 'nonce-${nonce}'${script}; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'${turnstile}; frame-src 'self'${frame}; object-src 'none'; base-uri 'none'; frame-ancestors ${ancestors}; form-action 'self'`;
 }
+/**
+ * A document keeps the policy it was served with for as long as it lives, so
+ * in-app navigation can't move between pages whose policies differ: billing
+ * reached from a workspace would still block Razorpay. False means the page
+ * needs a document of its own.
+ */
+export const samePolicy = (servedPath: string, pathname: string) =>
+  contentSecurityPolicy(servedPath, '') === contentSecurityPolicy(pathname, '');

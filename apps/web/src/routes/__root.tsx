@@ -2,15 +2,32 @@ import {
   createRootRouteWithContext,
   HeadContent,
   Outlet,
+  redirect,
   Scripts,
 } from '@tanstack/react-router';
 import { QueryClientProvider } from '@tanstack/react-query';
 import type { QueryClient } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
+import { samePolicy } from '../content-security';
 import styles from '../styles.css?url';
+
+// The path this document was served for; read before any in-app navigation.
+const servedPath =
+  typeof window === 'undefined' ? null : window.location.pathname;
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   {
+    // The browser enforces the policy of the page it loaded, not of the page
+    // shown, so a page with another policy (billing, public forms) is loaded
+    // fresh instead of opened inside this document.
+    beforeLoad: ({ location }) => {
+      if (servedPath !== null && !samePolicy(servedPath, location.pathname))
+        throw redirect({
+          href: location.href,
+          reloadDocument: true,
+          replace: true,
+        });
+    },
     head: () => ({
       meta: [
         { charSet: 'utf-8' },
