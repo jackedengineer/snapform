@@ -5,6 +5,7 @@ import { expect, it } from 'vitest';
 import {
   documentTitle,
   EmbedUnavailable,
+  LoadFailed,
   Receipt,
   RespondentFrame,
   Review,
@@ -76,6 +77,43 @@ it('names a missing or closed form without sending the respondent away', () => {
   const closed = html(createElement(Unavailable, { closed: true }));
   expect(closed).toContain('This form isn’t accepting responses right now');
   expect(closed).toContain('contact whoever sent you the link.');
+});
+it('gives a form that did not open a heading, the reason and a way to try again', () => {
+  const message =
+    'Something went wrong on our side, not with your link. Try again in a moment.';
+  const unknown = html(
+    createElement(
+      RespondentFrame,
+      {},
+      createElement(LoadFailed, { message, onRetry: none }),
+    ),
+  );
+  expect(headings(unknown, 1)).toBe(1);
+  expect(unknown).toContain('We couldn’t open this form');
+  expect(unknown).toMatch(/<p[^>]*role="alert"[^>]*>Something went wrong/);
+  expect(unknown).toMatch(/<button[^>]*class="button primary"[^>]*>Try again</);
+  expect(unknown).toContain(
+    'If it keeps happening, tell whoever sent you the link.',
+  );
+  // A first-time visitor has typed nothing, so nothing is said about answers.
+  expect(unknown).not.toMatch(/answers/i);
+  const named = html(
+    createElement(LoadFailed, {
+      message,
+      business: 'Studio North',
+      onRetry: none,
+    }),
+  );
+  expect(named).toContain('If it keeps happening, tell Studio North.');
+  expect(
+    html(
+      createElement(LoadFailed, {
+        message,
+        business: 'Studio North Inc.',
+        onRetry: none,
+      }),
+    ),
+  ).toContain('tell Studio North Inc.</p>');
 });
 it('explains the security check beside the start button', () => {
   const props = {

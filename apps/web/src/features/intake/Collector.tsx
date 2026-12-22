@@ -26,6 +26,7 @@ import {
   documentTitle,
   EmbedUnavailable,
   focusTarget,
+  LoadFailed,
   Receipt,
   RespondentFrame,
   Review,
@@ -33,6 +34,7 @@ import {
   Welcome,
 } from './screens';
 import { unavailableTitle } from './titles';
+import { loadFailureMessage } from './api';
 // Only forms with a file question load the upload control.
 const FileField = lazy(() => import('./FileField'));
 const saveLabels = {
@@ -148,7 +150,8 @@ export function Collector({
     if (screen === 'loading') return;
     const initial = !entered.current;
     entered.current = true;
-    if (screen === 'error' || (initial && screen === 'welcome')) return;
+    // A first screen never steals focus; an alert announces a first error.
+    if (initial && (screen === 'error' || screen === 'welcome')) return;
     const target =
       (pendingFocus.current && document.getElementById(pendingFocus.current)) ||
       document.getElementById(focusTarget);
@@ -159,6 +162,16 @@ export function Collector({
   // A pending move never outlives the screen it was scheduled on.
   useEffect(() => () => window.clearTimeout(advanceTimer.current), [screen]);
   useQuestionKeys(screen === 'step-' + index && !frozen, cardField, answerForm);
+  // Quiet retries can take a while; say so rather than look stuck.
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    if (!intake.loading) return;
+    const timer = window.setTimeout(() => setSlow(true), 4000);
+    return () => {
+      window.clearTimeout(timer);
+      setSlow(false);
+    };
+  }, [intake.loading]);
   useEffect(() => {
     if (confirmation) dialog.current?.showModal();
     else dialog.current?.close();
@@ -330,8 +343,16 @@ export function Collector({
       </p>
       {intake.loading ? (
         <div className="intake-loading" role="status">
-          Opening your form…
+          {slow
+            ? 'Still opening. This is taking longer than usual…'
+            : 'Opening your form…'}
         </div>
+      ) : screen === 'error' ? (
+        <LoadFailed
+          message={intake.error || loadFailureMessage(null, false, true)}
+          business={business}
+          onRetry={intake.retry}
+        />
       ) : (
         <>
           {messages.length > 0 && (
@@ -339,15 +360,6 @@ export function Collector({
               {messages.map((message) => (
                 <p key={message}>{message}</p>
               ))}
-              {!intake.form && (
-                <button
-                  type="button"
-                  className="intake-text-button"
-                  onClick={intake.retry}
-                >
-                  Retry loading
-                </button>
-              )}
               {['conflict', 'blocked'].includes(status || '') && !review && (
                 <button
                   type="button"
