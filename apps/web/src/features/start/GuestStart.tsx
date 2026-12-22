@@ -19,6 +19,7 @@ import {
   readGuestDraft,
   type GuestDraft,
 } from './guest-draft';
+import { MessageCard } from './MessageCard';
 import './start.css';
 
 // Browser storage can be missing or full; building still works without it.
@@ -42,6 +43,9 @@ function save(draft: GuestDraft | null) {
 const addable = (Object.keys(blockNames) as Block['type'][]).filter(
   (type) => type !== 'file',
 );
+
+// Selects the intro in the outline; every other entry has its own id.
+const intro = 'intro';
 
 function Frame({
   children,
@@ -134,7 +138,7 @@ export function GuestStart() {
   );
 }
 
-function GuestEditor({
+export function GuestEditor({
   draft,
   stored,
   onChange,
@@ -155,10 +159,28 @@ function GuestEditor({
   const [resetting, setResetting] = useState(false);
   const numbers = questionNumbers(definition);
   const block = blocks.find((item) => item.id === selected);
+  const ending = definition.endings.find((item) => item.id === selected);
+  // From the intro or a thank-you message, new questions join the end.
   const page =
     definition.pages.find((item) =>
       item.blocks.some((entry) => entry.id === selected),
-    ) ?? definition.pages[0];
+    ) ?? definition.pages[definition.pages.length - 1];
+  const outline = [
+    { id: intro, mark: '·', caption: 'Intro' },
+    ...blocks.map((item) => ({
+      id: item.id,
+      mark: String(numbers.get(item.id) ?? '·'),
+      caption: blockCaption(item) || blockNames[item.type],
+    })),
+    ...definition.endings.map((item) => ({
+      id: item.id,
+      mark: '·',
+      caption:
+        item.id === definition.defaultEndingId
+          ? 'Thank-you message'
+          : item.title || 'Another message',
+    })),
+  ];
   const update = (next: Block) =>
     onChange({
       ...draft,
@@ -283,17 +305,17 @@ function GuestEditor({
         </div>
       )}
       <div className="start-grid">
-        <nav className="start-outline" aria-label="Questions">
+        <nav className="start-outline" aria-label="Form outline">
           <ol>
-            {blocks.map((item) => (
-              <li key={item.id}>
+            {outline.map(({ id, mark, caption }) => (
+              <li key={id}>
                 <button
                   type="button"
-                  aria-pressed={selected === item.id}
-                  onClick={() => setSelected(item.id)}
+                  aria-pressed={selected === id}
+                  onClick={() => setSelected(id)}
                 >
-                  <span aria-hidden="true">{numbers.get(item.id) ?? '·'}</span>
-                  <span>{blockCaption(item) || blockNames[item.type]}</span>
+                  <span aria-hidden="true">{mark}</span>
+                  <span>{caption}</span>
                 </button>
               </li>
             ))}
@@ -329,6 +351,41 @@ function GuestEditor({
                 </button>
               </div>
             </>
+          ) : selected === intro ? (
+            <MessageCard
+              id={intro}
+              name="Intro"
+              note="Clients see this before the first question."
+              title={definition.title}
+              titleLimit={120}
+              description={definition.description}
+              onChange={(message) =>
+                onChange({
+                  ...draft,
+                  definition: { ...definition, ...message },
+                })
+              }
+            />
+          ) : ending ? (
+            <MessageCard
+              id={ending.id}
+              name="Thank-you message"
+              note="Clients see this after they send their answers."
+              title={ending.title}
+              titleLimit={500}
+              description={ending.description}
+              onChange={(message) =>
+                onChange({
+                  ...draft,
+                  definition: {
+                    ...definition,
+                    endings: definition.endings.map((item) =>
+                      item.id === ending.id ? { ...item, ...message } : item,
+                    ),
+                  },
+                })
+              }
+            />
           ) : (
             <div className="editor-empty">
               <h2>What would you like to ask?</h2>

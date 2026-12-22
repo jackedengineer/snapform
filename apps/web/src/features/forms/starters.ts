@@ -1,5 +1,4 @@
 import type { Block, FormDefinition } from '@snapform/contracts/form';
-import type { Condition } from '@snapform/contracts/rules';
 
 // Picker copy is for the form owner; each form's own title faces respondents.
 export const starters = [
@@ -21,23 +20,23 @@ export const starters = [
   {
     id: 'startup',
     title: 'Demo request',
-    description: 'Team size, use case and timing. Small teams self-serve.',
+    description: 'Team size, use case and timing.',
   },
 ] as const;
 export type StarterId = (typeof starters)[number]['id'];
 
+type Currency = 'INR' | 'USD';
 type Question = { label: string; help?: string; optional?: true } & (
   | { type: 'short-text' | 'long-text' | 'email' }
-  | { type: 'single-choice'; options: string[] }
+  | { type: 'single-choice'; options: string[] | Record<Currency, string[]> }
 );
-type Ending = { title: string; description: string };
 type Spec = {
   title: string;
   description: string;
   pages: { title: string; questions: Question[] }[];
-  // The first ending is the default; the rule sends any listed answer to the second.
-  endings: [Ending, Ending];
-  route: Record<string, string[]>;
+  // Clients read this as the owner's own words, so it neither turns anyone
+  // away nor promises a reply time. Owners add their own rules and messages.
+  ending: { title: string; description: string };
 };
 
 const decisionRole: Question = {
@@ -73,13 +72,22 @@ const specs: Record<StarterId, Spec> = {
             type: 'single-choice',
             label: 'What’s your budget?',
             help: 'A range is fine. It helps us suggest the right scope.',
-            options: [
-              'Under USD 5,000',
-              'USD 5,000 to 15,000',
-              'USD 15,000 to 50,000',
-              'Over USD 50,000',
-              'Not sure yet',
-            ],
+            options: {
+              INR: [
+                'Under ₹50,000',
+                '₹50,000 to ₹2,00,000',
+                '₹2,00,000 to ₹5,00,000',
+                'Over ₹5,00,000',
+                'Not sure yet',
+              ],
+              USD: [
+                'Under USD 5,000',
+                'USD 5,000 to 15,000',
+                'USD 15,000 to 50,000',
+                'Over USD 50,000',
+                'Not sure yet',
+              ],
+            },
           },
           {
             type: 'single-choice',
@@ -109,19 +117,10 @@ const specs: Record<StarterId, Spec> = {
         ],
       },
     ],
-    endings: [
-      {
-        title: 'Thanks, here’s what happens next',
-        description:
-          'We’ll read your brief and reply within one working day, with a few questions or a time to talk.',
-      },
-      {
-        title: 'Thanks, we may not be the right fit',
-        description:
-          'Our projects usually start at USD 5,000. For a smaller budget, a good template or an independent freelancer is often a lighter way to start. We’ll still read your brief and reply if we can help.',
-      },
-    ],
-    route: { 'What’s your budget?': ['Under USD 5,000'] },
+    ending: {
+      title: 'Thanks, we’ve got your brief',
+      description: 'We’ll read it and get back to you by email.',
+    },
   },
   coach: {
     title: 'Coaching application',
@@ -167,12 +166,20 @@ const specs: Record<StarterId, Spec> = {
           {
             type: 'single-choice',
             label: 'What monthly investment feels comfortable?',
-            options: [
-              'Up to USD 250',
-              'USD 250 to 750',
-              'Over USD 750',
-              'I’d like to talk it through',
-            ],
+            options: {
+              INR: [
+                'Up to ₹5,000',
+                '₹5,000 to ₹15,000',
+                'Over ₹15,000',
+                'I’d like to talk it through',
+              ],
+              USD: [
+                'Up to USD 250',
+                'USD 250 to 750',
+                'Over USD 750',
+                'I’d like to talk it through',
+              ],
+            },
           },
         ],
       },
@@ -181,19 +188,10 @@ const specs: Record<StarterId, Spec> = {
         questions: [name, { type: 'email', label: 'Email' }],
       },
     ],
-    endings: [
-      {
-        title: 'Thanks for applying',
-        description:
-          'We’ll read your answers and reply within two working days to arrange a short introductory call.',
-      },
-      {
-        title: 'Thanks, there’s no rush',
-        description:
-          'It sounds like you’re still exploring, which is a good place to start. We’ll send a few free resources, and you’re welcome to apply again when the timing feels right.',
-      },
-    ],
-    route: { 'How ready are you to commit?': ['Just exploring for now'] },
+    ending: {
+      title: 'Thanks for applying',
+      description: 'We’ll read your answers and get back to you by email.',
+    },
   },
   consultant: {
     title: 'Discovery questions',
@@ -235,33 +233,29 @@ const specs: Record<StarterId, Spec> = {
           {
             type: 'single-choice',
             label: 'What budget is set aside?',
-            options: [
-              'Under USD 5,000',
-              'USD 5,000 to 20,000',
-              'Over USD 20,000',
-              'No budget set yet',
-            ],
+            options: {
+              INR: [
+                'Under ₹1,00,000',
+                '₹1,00,000 to ₹5,00,000',
+                'Over ₹5,00,000',
+                'No budget set yet',
+              ],
+              USD: [
+                'Under USD 5,000',
+                'USD 5,000 to 20,000',
+                'Over USD 20,000',
+                'No budget set yet',
+              ],
+            },
           },
           decisionRole,
         ],
       },
       { title: 'About you', questions: [name, workEmail, company] },
     ],
-    endings: [
-      {
-        title: 'Thanks, let’s find a time to talk',
-        description:
-          'We’ll review your answers and email you within one working day with times for a short discovery call.',
-      },
-      {
-        title: 'Thanks, it may be a little early',
-        description:
-          'From your answers, a paid engagement may be early for now. We’ll send a few ideas to help you prepare, and we’d be glad to talk when timing and budget are clearer.',
-      },
-    ],
-    route: {
-      'When do you need results?': ['Just exploring'],
-      'What budget is set aside?': ['No budget set yet'],
+    ending: {
+      title: 'Thanks, we’ve got your answers',
+      description: 'We’ll read them and get back to you by email.',
     },
   },
   startup: {
@@ -315,23 +309,17 @@ const specs: Record<StarterId, Spec> = {
         ],
       },
     ],
-    endings: [
-      {
-        title: 'Thanks, we’ll be in touch about your demo',
-        description:
-          'We’ll read your answers and email you within one working day with a few times that suit your timeline.',
-      },
-      {
-        title: 'Thanks, you can start today',
-        description:
-          'Teams your size usually get going fastest on their own. We’ll email you a setup guide within one working day, and you can still ask for a walkthrough by replying to it.',
-      },
-    ],
-    route: { 'How many people would use it?': ['Just me', '2 to 10'] },
+    ending: {
+      title: 'Thanks for your interest',
+      description: 'We’ll read your answers and email you about a demo.',
+    },
   },
 };
 
-function toBlock({ label, help = '', optional, ...rest }: Question): Block {
+function toBlock(
+  { label, help = '', optional, ...rest }: Question,
+  currency: Currency,
+): Block {
   const common = {
     id: crypto.randomUUID(),
     label,
@@ -350,7 +338,10 @@ function toBlock({ label, help = '', optional, ...rest }: Question): Block {
       return {
         ...common,
         type: rest.type,
-        options: rest.options.map((option) => ({
+        options: (Array.isArray(rest.options)
+          ? rest.options
+          : rest.options[currency]
+        ).map((option) => ({
           id: crypto.randomUUID(),
           label: option,
         })),
@@ -358,51 +349,34 @@ function toBlock({ label, help = '', optional, ...rest }: Question): Block {
   }
 }
 
-export function newStarterDefinition(id: StarterId): FormDefinition {
+// Budgets start in the owner's likely currency: rupees in India, US dollars
+// elsewhere. The time zone says where they are; browser languages often don't.
+export function localCurrency(
+  timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone,
+): Currency {
+  return timeZone === 'Asia/Kolkata' || timeZone === 'Asia/Calcutta'
+    ? 'INR'
+    : 'USD';
+}
+
+export function newStarterDefinition(
+  id: StarterId,
+  currency = localCurrency(),
+): FormDefinition {
   const spec = specs[id];
-  const pages = spec.pages.map((page) => ({
-    id: crypto.randomUUID(),
-    title: page.title,
-    blocks: page.questions.map(toBlock),
-  }));
-  const endings = spec.endings.map((ending) => ({
-    id: crypto.randomUUID(),
-    ...ending,
-  }));
-  const conditions = pages.flatMap((page) =>
-    page.blocks.flatMap((block): Condition[] =>
-      block.type === 'single-choice'
-        ? block.options
-            .filter((option) => spec.route[block.label]?.includes(option.label))
-            .map((option) => ({
-              op: 'eq',
-              fieldId: block.id,
-              value: option.id,
-            }))
-        : [],
-    ),
-  );
+  const ending = { id: crypto.randomUUID(), ...spec.ending };
   return {
     contractVersion: 1,
     title: spec.title,
     description: spec.description,
     presentation: 'card',
-    pages,
-    endings,
-    defaultEndingId: endings[0].id,
-    rules: [
-      {
-        id: crypto.randomUUID(),
-        priority: 0,
-        condition:
-          conditions.length === 1 ? conditions[0] : { op: 'or', conditions },
-        // Ending from the last page keeps every answer in the brief.
-        action: {
-          type: 'end',
-          fromPageId: pages[pages.length - 1].id,
-          endingId: endings[1].id,
-        },
-      },
-    ],
+    pages: spec.pages.map((page) => ({
+      id: crypto.randomUUID(),
+      title: page.title,
+      blocks: page.questions.map((question) => toBlock(question, currency)),
+    })),
+    endings: [ending],
+    defaultEndingId: ending.id,
+    rules: [],
   };
 }
