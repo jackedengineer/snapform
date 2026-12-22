@@ -3,6 +3,10 @@ import type { Answer } from '@snapform/contracts/answers';
 import { evaluateForm } from '@snapform/contracts/evaluate';
 import { collectionSteps } from '../intake/steps';
 
+/** Where the author is in the preview; question ids survive logic changes. */
+export type PreviewPlace =
+  | { screen: 'welcome' | 'review' | 'receipt' }
+  | { screen: 'question'; stepId: string; editing?: boolean };
 export function previewState(
   definition: FormDefinition,
   answers: Record<string, Answer>,
@@ -19,6 +23,7 @@ export function previewState(
   const ids = new Set(step?.blocks.map((block) => block.id));
   return {
     ok: true as const,
+    evaluation,
     steps,
     index,
     step,
