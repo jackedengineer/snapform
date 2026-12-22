@@ -934,30 +934,83 @@
   letter-spacing: -0.4px;
   margin: 24px 0 8px;
 }
-.ending-button {
+.settings-group {
   max-width: 680px;
   margin: 0 0 18px;
   padding-top: 18px;
   border-top: 1px solid var(--border-default);
 }
-.ending-button legend {
+.settings-group legend {
   float: left;
   width: 100%;
   padding: 0;
   font-size: 13px;
   font-weight: 550;
 }
-.ending-button legend span {
+.settings-group legend span {
   margin-left: 6px;
   color: var(--text-muted);
   font-weight: 400;
 }
-.ending-button legend + .field-help {
+.settings-group legend + .field-help {
   clear: both;
   margin: 4px 0 14px;
 }
-.ending-button > .field:last-of-type {
+.settings-group > .field:last-of-type {
   margin-bottom: 0;
+}
+/* A swatch to pick with, the code to paste, and a button wearing the result:
+   two labelled columns, the controls level with each other. */
+.brand-colour {
+  display: grid;
+  grid-template-columns: minmax(0, max-content) max-content;
+  justify-content: start;
+  column-gap: 24px;
+}
+.brand-caption {
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 550;
+}
+.brand-colour-inputs {
+  display: flex;
+  gap: 8px;
+}
+.brand-colour-inputs input {
+  width: 148px;
+  min-width: 0;
+  border-radius: 8px;
+}
+.brand-colour-inputs input[type='color'] {
+  flex: none;
+  width: 47px;
+  min-height: 0;
+  height: auto;
+  padding: 4px;
+  cursor: pointer;
+}
+.brand-colour-inputs input[type='color']:disabled {
+  cursor: not-allowed;
+}
+/* A specimen, not a control: it shows the text the colour will carry. */
+.brand-sample {
+  padding: 0 18px;
+  display: flex;
+  align-items: center;
+  border-radius: 8px;
+  background: var(--form-accent, var(--action-primary));
+  color: var(--form-on-accent, #ffffff);
+  font-size: 14px;
+  font-weight: 550;
+  user-select: none;
+}
+.brand-colour + p {
+  margin: 10px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  align-items: baseline;
+  gap: 4px 10px;
 }
 
 .rule-card {

@@ -472,6 +472,7 @@ function Editor({ snapshot }: { snapshot: FormSnapshot }) {
             onChange={(settings) => {
               form.setFieldValue('description', settings.description);
               form.setFieldValue('presentation', settings.presentation);
+              form.setFieldValue('accent', settings.accent);
               form.setFieldValue('endings', settings.endings);
               form.setFieldValue('defaultEndingId', settings.defaultEndingId);
             }}

@@ -278,3 +278,28 @@ describe('a next step on a completion message', () => {
     expect(accepts('https://cal.com/priya')).toBe(false);
   });
 });
+describe('a brand colour on a form', () => {
+  it('is optional and stored as one readable colour', () => {
+    expect(formDefinitionSchema.safeParse(definition()).success).toBe(true);
+    expect(
+      formDefinitionSchema.safeParse({ ...definition(), accent: '#0f766e' })
+        .success,
+    ).toBe(true);
+  });
+  it('refuses colours that are unreadable, misspelt or not colours', () => {
+    for (const accent of [
+      '#ffd400',
+      '#FFFFFF',
+      '#0F766E',
+      '#0f7',
+      'teal',
+      'var(--x)',
+      '',
+      null,
+      { colour: '#0f766e' },
+    ])
+      expect(
+        formDefinitionSchema.safeParse({ ...definition(), accent }).success,
+      ).toBe(false);
+  });
+});

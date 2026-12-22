@@ -97,3 +97,17 @@ it('holds a completion button to a checked https link inside workerd', () => {
     expect(compileDefinition(withButton(button).definition).ok).toBe(false);
   }
 });
+it('saves and publishes only a brand colour clients can read, inside workerd', () => {
+  const { definition } = formFixture();
+  const coloured = (accent: unknown) => ({
+    operationId: crypto.randomUUID(),
+    expectedRevision: 1,
+    definition: { ...definition, accent },
+  });
+  expect(saveDraftSchema.safeParse(coloured('#0f766e')).success).toBe(true);
+  expect(compileDefinition(coloured('#0f766e').definition).ok).toBe(true);
+  for (const accent of ['#ffd400', '#0F766E', 'teal', 'url(//evil.example)']) {
+    expect(saveDraftSchema.safeParse(coloured(accent)).success).toBe(false);
+    expect(compileDefinition(coloured(accent).definition).ok).toBe(false);
+  }
+});
