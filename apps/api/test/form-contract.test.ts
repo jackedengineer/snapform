@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
-import { blockSchema } from '@snapform/contracts/form';
+import { blockSchema, nextStepLink } from '@snapform/contracts/form';
+import { saveDraftSchema } from '@snapform/contracts/draft';
 import { decodeAnswer } from '@snapform/contracts/answers';
 import { conditionSchema } from '@snapform/contracts/rules';
 import { compileDefinition } from '@snapform/contracts/compile';
@@ -47,4 +48,52 @@ it('compiles the same bounded definition fixture inside the Worker runtime', () 
   });
   expect(result.ok && result.complete).toBe(true);
   if (result.ok) expect(result.values[ids.budget]).toBe(0);
+});
+it('holds a completion button to a checked https link inside workerd', () => {
+  // The rule leans on the runtime's URL parser, so it is proven in this one.
+  const safe: [string, string][] = [
+    ['https://cal.com/priya', 'https://cal.com/priya'],
+    ['https://Cal.COM', 'https://cal.com/'],
+    [
+      'https://bücher.example/bestellen',
+      'https://xn--bcher-kva.example/bestellen',
+    ],
+  ];
+  for (const [typed, kept] of safe) expect(nextStepLink(typed)).toBe(kept);
+  for (const refused of [
+    'http://cal.com/priya',
+    'javascript:alert(1)',
+    'data:text/html,<script>alert(1)</script>',
+    'https://cal.com@evil.example/',
+    'https://203.0.113.7/pay',
+    'https://2130706433/',
+    'https://0x7f.1/',
+    'https://[2001:db8::1]/pay',
+    'https://intranet/pay',
+    'https:\\\\evil.example\\@cal.com',
+    'https://cal.com/\npriya',
+  ])
+    expect(nextStepLink(refused)).toBeNull();
+  const { definition } = formFixture();
+  const withButton = (button: unknown) => ({
+    operationId: crypto.randomUUID(),
+    expectedRevision: 1,
+    definition: {
+      ...definition,
+      endings: [{ ...definition.endings[0], button }],
+    },
+  });
+  const book = { label: 'Book a call', url: 'https://cal.com/priya' };
+  // Saving and publishing both read the button through the same contract.
+  expect(saveDraftSchema.safeParse(withButton(book)).success).toBe(true);
+  expect(compileDefinition(withButton(book).definition).ok).toBe(true);
+  for (const button of [
+    { ...book, url: 'javascript:alert(1)' },
+    { ...book, url: 'https://Cal.COM' },
+    { ...book, label: '' },
+    { ...book, onclick: 'alert(1)' },
+  ]) {
+    expect(saveDraftSchema.safeParse(withButton(button)).success).toBe(false);
+    expect(compileDefinition(withButton(button).definition).ok).toBe(false);
+  }
 });

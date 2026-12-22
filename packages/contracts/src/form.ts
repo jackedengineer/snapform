@@ -110,6 +110,56 @@ export const blockSchema = z.discriminatedUnion('type', [
 export type Block = z.infer<typeof blockSchema>;
 export type Field = Exclude<Block, { type: 'heading' | 'help' }>;
 
+/**
+ * The one form of a link a completion message's button may open, or null. It
+ * must be the https address of a named site: nothing a browser would run,
+ * no sign-in details before the host, no bare IP address. The result is what
+ * a browser makes of the address, so what is checked is what is opened.
+ */
+export function nextStepLink(input: unknown): string | null {
+  if (
+    typeof input !== 'string' ||
+    input.length > 2048 ||
+    !/^https:\/\//i.test(input) ||
+    /[\p{Cc}\s\\]/u.test(input)
+  )
+    return null;
+  let url: URL;
+  try {
+    url = new URL(input);
+  } catch {
+    return null;
+  }
+  const labels = url.hostname.split('.');
+  return url.protocol === 'https:' &&
+    !url.username &&
+    !url.password &&
+    labels.length > 1 &&
+    labels.every(Boolean) &&
+    /^[a-z][a-z0-9-]*[a-z0-9]$/.test(labels.at(-1) || '') &&
+    url.href.length <= 2048
+    ? url.href
+    : null;
+}
+const endingButtonSchema = z.strictObject({
+  label: plainText(40).check(
+    z.refine(
+      (value) =>
+        value.length > 0 && value === value.trim() && !/\p{Cc}/u.test(value),
+      'Use a short one-line label.',
+    ),
+  ),
+  url: z
+    .string()
+    .check(
+      z.refine(
+        (value) => nextStepLink(value) === value,
+        'Use a full https:// link.',
+      ),
+    ),
+});
+export type EndingButton = z.infer<typeof endingButtonSchema>;
+
 export const formDefinitionSchema = z
   .strictObject({
     contractVersion: z.literal(1),
@@ -123,6 +173,8 @@ export const formDefinitionSchema = z
           id: identity,
           title: label,
           description: plainText(2000),
+          // One next step for the client, such as booking a call.
+          button: z.optional(endingButtonSchema),
         }),
       )
       .check(z.minLength(1), z.maxLength(10)),
