@@ -66,11 +66,16 @@ it('leaves the page to load the form itself when the read fails, is refused or i
 it('gives up after the wait so a sleeping database never holds the page', async () => {
   const backend = api(
     (request) =>
-      new Promise<Response>((_, reject) =>
-        request.signal.addEventListener('abort', () =>
-          reject(request.signal.reason),
-        ),
-      ),
+      new Promise<Response>((resolve, reject) => {
+        // A database that answers far too late. Its timer also holds the
+        // request, as a real fetch does: with nothing holding it, a garbage
+        // collection before the wait ends would leave this test hanging.
+        const late = setTimeout(() => resolve(Response.json({ form })), 60_000);
+        request.signal.addEventListener('abort', () => {
+          clearTimeout(late);
+          reject(request.signal.reason);
+        });
+      }),
   );
   expect(await readFormPage(page(), backend, 20)).toBeUndefined();
 });
