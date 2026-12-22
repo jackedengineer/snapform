@@ -330,7 +330,7 @@
   color: var(--text-primary);
 }
 .secondary:hover {
-  background: #e2efab;
+  background: #d9dfff;
 }
 .editor-canvas {
   background: var(--surface-subtle);
