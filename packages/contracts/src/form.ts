@@ -2,6 +2,7 @@ import { z } from './zod.ts';
 import { isStorableText } from './text.ts';
 import { ruleSchema } from './rules.ts';
 import { supportedCurrencyCodes } from './currency.ts';
+import { isAccent } from './form-accent.ts';
 
 const identity = z.pipe(
   z.uuid(),
@@ -166,6 +167,12 @@ export const formDefinitionSchema = z
     title: plainText(120),
     description: plainText(2000),
     presentation: z.enum(['page', 'card']),
+    // The owner's brand colour; Snapform's blue when a form carries none.
+    accent: z.optional(
+      z
+        .string()
+        .check(z.refine(isAccent, 'Use a colour that shows up on the form.')),
+    ),
     rules: z.array(ruleSchema).check(z.maxLength(30)),
     endings: z
       .array(

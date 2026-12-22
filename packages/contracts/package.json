@@ -10,6 +10,7 @@
     "./invitation-token": "./src/invitation-token.ts",
     "./team-rules": "./src/team-rules.ts",
     "./form": "./src/form.ts",
+    "./form-accent": "./src/form-accent.ts",
     "./currency": "./src/currency.ts",
     "./answers": "./src/answers.ts",
     "./rules": "./src/rules.ts",
