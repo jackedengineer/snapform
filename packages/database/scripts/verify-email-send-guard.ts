@@ -7,6 +7,7 @@ import {
   configureEmailNotifications,
   retryOwnerEmail,
 } from '../src/notification-settings.ts';
+import { prepareOwnerEmail } from '../src/notification-delivery.ts';
 import { mutateIntake } from '../src/intake.ts';
 import { scheduleDeletion, cancelDeletion } from '../src/deletion.ts';
 
@@ -30,6 +31,13 @@ try {
           '../migrations/0037_delivery-deletion-fences.sql',
           import.meta.url,
         ),
+        'utf8',
+      );
+      await tx.execute(sql.raw(migration));
+    }
+    if (process.argv.includes('--answers-candidate')) {
+      const migration = await readFile(
+        new URL('../migrations/0048_owner-email-answers.sql', import.meta.url),
         'utf8',
       );
       await tx.execute(sql.raw(migration));
@@ -64,6 +72,17 @@ try {
           sql`select public.prepare_owner_email(${delivery.id}::uuid,${requestedToken}::uuid) as allowed`,
         )
       ).rows[0].allowed;
+    // Jobs may read the answers only while a send is authorized (migration 0048).
+    const answers = async (requestedToken = token) =>
+      (
+        await tx.execute<{
+          definition: { title: string };
+          answers: Record<string, { state: string; value?: unknown }>;
+        }>(
+          sql`select * from public.owner_email_answers(${delivery.id}::uuid,${requestedToken}::uuid)`,
+        )
+      ).rows;
+    assert.deepEqual(await answers(), [], 'no answers before a claim');
     await lease();
     await tx.execute(
       sql`update public.response_email_delivery set first_attempt_at=clock_timestamp()-interval '24 hours' where id=${delivery.id}::uuid`,
@@ -79,6 +98,49 @@ try {
       true,
       'current verified recipient and lease allowed',
     );
+    const [content, ...others] = await answers();
+    assert.equal(others.length, 0, 'one response only');
+    assert.deepEqual(content.answers[f.fieldIds.contact], {
+      state: 'value',
+      value: 'qa@example.invalid',
+    });
+    assert.equal(
+      content.definition.title,
+      f.definition.title,
+      'the published version, not the changed draft',
+    );
+    // The path Jobs takes, from authorization to the rows in the email.
+    const email = await prepareOwnerEmail(tx, {
+      id: delivery.id,
+      leaseToken: token,
+      workspaceId: f.workspaceId,
+      formId: f.formId,
+      sessionId: f.partial,
+      recipient: `${f.actor}@example.invalid`,
+      firstAttemptAt: new Date().toISOString(),
+    });
+    assert.deepEqual(email?.answers, {
+      rows: [
+        { label: 'Business', answer: 'Not answered' },
+        { label: 'Budget', answer: 'INR 0' },
+        { label: 'Context', answer: 'Not answered' },
+        { label: 'Email', answer: 'qa@example.invalid' },
+      ],
+      more: 0,
+    });
+    assert.deepEqual(
+      await answers(crypto.randomUUID()),
+      [],
+      'forged lease reads no answers',
+    );
+    await tx.execute(
+      sql`update public.form_email_settings set enabled=false where form_id=${f.formId}::uuid`,
+    );
+    await lease();
+    assert.deepEqual(await answers(), [], 'emails off reads no answers');
+    await tx.execute(
+      sql`update public.form_email_settings set enabled=true where form_id=${f.formId}::uuid`,
+    );
     assert.equal(
       await prepare(crypto.randomUUID()),
       false,
@@ -87,6 +149,7 @@ try {
     await tx.execute(
       sql`update public.response_email_delivery set lease_until=clock_timestamp()-interval '1 second' where id=${delivery.id}::uuid`,
     );
+    assert.deepEqual(await answers(), [], 'expired lease reads no answers');
     assert.equal(await prepare(), false, 'expired lease denied');
     await lease();
     await tx.execute(
@@ -123,6 +186,7 @@ try {
     assert.equal(await prepare(), false, 'deletion cancels claimed work');
     // Even a stale scheduler must not revive work for a pending target.
     await lease();
+    assert.deepEqual(await answers(), [], 'pending deletion reads no answers');
     assert.equal(
       await prepare(),
       false,

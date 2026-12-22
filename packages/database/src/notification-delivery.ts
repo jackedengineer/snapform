@@ -1,4 +1,8 @@
 import { sql } from 'drizzle-orm';
+import { emailAnswers } from '@snapform/contracts/response-display';
+import type { EmailAnswers } from '@snapform/contracts/response-display';
+import type { Answer } from '@snapform/contracts/answers';
+import type { FormDefinition } from '@snapform/contracts/form';
 import type { EmailOutcome } from '@snapform/contracts/notifications';
 import type { ProviderEmailReceipt } from '@snapform/contracts/provider-receipt';
 import type { Database, Transaction } from './client.ts';
@@ -45,15 +49,18 @@ export async function recordOwnerEmail(
     throw Error('Invalid email attempt receipt');
   return rows[0].recorded;
 }
-// Owner-visible fields only: never the answers themselves.
+// What the owner's email shows. Never log it: it holds the client's answers.
 export type OwnerEmailSummary = {
   formTitle: string;
   submittedAt: string;
   respondentName: string | null;
   respondentEmail: string | null;
+  answers: EmailAnswers;
 };
 const optionalText = (value: unknown) =>
   value === null || typeof value === 'string';
+const isObject = (value: unknown) =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
 export async function prepareOwnerEmail(
   db: Database | Transaction,
   claim: OwnerEmailClaim,
@@ -84,11 +91,28 @@ export async function prepareOwnerEmail(
     !Number.isFinite(new Date(row.submitted_at).getTime())
   )
     throw Error('Invalid email summary receipt');
+  // Migration 0048. The same fences apply, so a cancelled send reads nothing.
+  const content = await db.execute<{
+    definition: FormDefinition;
+    answers: Record<string, Answer>;
+  }>(
+    sql`select * from public.owner_email_answers(${claim.id}::uuid,${claim.leaseToken}::uuid)`,
+  );
+  if (content.rows.length === 0) return null;
+  const { definition, answers } = content.rows[0];
+  if (
+    content.rows.length !== 1 ||
+    !isObject(definition) ||
+    !Array.isArray(definition.pages) ||
+    !isObject(answers)
+  )
+    throw Error('Invalid email answers receipt');
   return {
     formTitle: row.form_title ?? '',
     submittedAt: new Date(row.submitted_at).toISOString(),
     respondentName: row.respondent_name,
     respondentEmail: row.respondent_email,
+    answers: emailAnswers(definition, answers),
   };
 }
 export async function recordOwnerProviderStatus(

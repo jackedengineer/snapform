@@ -8,7 +8,7 @@ function Privacy() {
   return (
     <PublicInfo
       title="Your information, explained."
-      intro="How Snapform handles information. Updated 13 November 2026."
+      intro="How Snapform handles information. Updated 22 December 2026."
     >
       <section>
         <h2>Who manages your information</h2>
@@ -45,10 +45,11 @@ function Privacy() {
         <p>
           Cloudflare hosts the application, protects public collection with
           Turnstile and stores encrypted backups in private R2 storage. Neon
-          stores the PostgreSQL database. Resend handles account and enabled
-          notification emails. An enabled business webhook sends response data
-          to the destination configured by that business. No AI provider
-          processes responses.
+          stores the PostgreSQL database. Resend sends account emails and, when
+          a business has email notifications on, an email to that business with
+          the answers in each new response. Uploaded files are not attached. An
+          enabled business webhook sends response data to the destination
+          configured by that business. No AI provider processes responses.
         </p>
       </section>
       <section>
@@ -61,7 +62,9 @@ function Privacy() {
           configured to expire after 30 days, and recovery tooling rejects older
           signed copies. Private operator copies require controlled cleanup. A
           deletion request must also be applied before recovered data is made
-          accessible.
+          accessible. Deleting a response does not remove emails already sent: a
+          copy stays in the business’s inbox and with Resend for as long as each
+          keeps it.
         </p>
       </section>
       <section>

@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
 import {
+  emailAnswers,
   formatRelativeTime,
   formatResponseAnswer,
 } from './response-display.ts';
@@ -94,4 +95,92 @@ it('describes submission times relative to now without future drift', () => {
     ['2024-11-13T12:00:00Z', '2 years ago'],
   ] as const)
     expect(formatRelativeTime(iso, now)).toBe(expected);
+});
+it('lists every question that applied, in form order, for the owner’s email', () => {
+  const { definition, ids } = formFixture();
+  expect(
+    emailAnswers(definition, {
+      [ids.kind]: { state: 'not-applicable' },
+      [ids.budget]: { state: 'value', value: 50000 },
+      [ids.detail]: { state: 'refused' },
+      [ids.contact]: { state: 'value', value: 'client@example.invalid' },
+    }),
+  ).toEqual({
+    rows: [
+      { label: 'Budget', answer: 'INR 50,000' },
+      { label: 'Context', answer: 'Prefer not to answer' },
+      { label: 'Email', answer: 'client@example.invalid' },
+    ],
+    more: 0,
+  });
+  // Nothing stored for a question still shows that it was asked.
+  expect(emailAnswers(definition, {}).rows).toContainEqual({
+    label: 'Context',
+    answer: 'Not answered',
+  });
+});
+it('counts uploaded files in the email instead of naming or linking them', () => {
+  const { definition } = formFixture();
+  const id = crypto.randomUUID(),
+    files = [crypto.randomUUID(), crypto.randomUUID()];
+  definition.pages[0].blocks = [
+    {
+      id,
+      type: 'file',
+      label: 'Logo',
+      description: '',
+      required: false,
+      aiEnabled: false,
+      maxFiles: 3,
+    },
+  ];
+  definition.pages.splice(1);
+  const shown = (value: string[]) =>
+    emailAnswers(definition, { [id]: { state: 'value', value } }).rows[0]
+      .answer;
+  expect(shown(files.slice(1))).toBe('1 file. Open the response to see it.');
+  expect(shown(files)).toBe('2 files. Open the response to see them.');
+});
+it('cuts long answers and long responses before mail clients clip the message', () => {
+  const { definition, ids } = formFixture();
+  const long = emailAnswers(definition, {
+    [ids.detail]: { state: 'value', value: '😀'.repeat(5000) },
+  }).rows.find((row) => row.label === 'Context');
+  expect(long?.answer).toBe(
+    `${'😀'.repeat(2000)}… (cut short, open the response for the rest)`,
+  );
+  const exact = 'x'.repeat(2000);
+  expect(
+    emailAnswers(definition, {
+      [ids.detail]: { state: 'value', value: exact },
+    }).rows,
+  ).toContainEqual({ label: 'Context', answer: exact });
+  const base = definition.pages[0].blocks.find(
+    (block) => block.type === 'long-text',
+  );
+  if (!base) throw Error('Fixture field required');
+  const blocks = Array.from({ length: 100 }, (_, index) => ({
+    ...base,
+    id: crypto.randomUUID(),
+    label: `Question ${index + 1}`,
+  }));
+  definition.pages[0].blocks = blocks;
+  definition.pages.splice(1);
+  const few = emailAnswers(definition, {});
+  expect(few.rows).toHaveLength(60);
+  expect(few.more).toBe(40);
+  const heavy = emailAnswers(
+    definition,
+    Object.fromEntries(
+      blocks.map((block) => [block.id, { state: 'value', value: exact }]),
+    ),
+  );
+  expect(heavy.rows.length + heavy.more).toBe(100);
+  expect(heavy.rows[0].answer).toBe(exact);
+  expect(
+    heavy.rows.reduce(
+      (sum, row) => sum + row.label.length + row.answer.length,
+      0,
+    ),
+  ).toBeLessThanOrEqual(20000);
 });
