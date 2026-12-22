@@ -77,7 +77,7 @@ export function AuthPage({
             : complete
               ? mode === 'reset'
                 ? 'Your password is updated. Sign in with your new password.'
-                : `If eligible, a ${mode === 'forgot' ? 'reset' : 'verification'} link will arrive at ${sentTo}. Check spam too. The link expires after 15 minutes.`
+                : `If eligible, a ${mode === 'forgot' ? 'reset' : 'verification'} link will arrive at ${sentTo}. Check spam too. The link expires after 15 minutes.${mode === 'signup' ? ' Open it in this browser and you’ll be signed in straight away.' : ''}`
               : text.description}
         </p>
         {!complete && (mode === 'signup' || mode === 'login') && (

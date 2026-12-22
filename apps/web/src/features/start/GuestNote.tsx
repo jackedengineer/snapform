@@ -20,7 +20,7 @@ export function GuestNote({ signup }: { signup: boolean }) {
     <p className="guest-note">
       <strong>“{title}” is saved on this device.</strong>{' '}
       {signup
-        ? 'Create your account and confirm your email, then sign in here to publish it.'
+        ? 'Create your account, then open the verification link in this browser to publish it.'
         : 'Sign in to publish it.'}
     </p>
   );

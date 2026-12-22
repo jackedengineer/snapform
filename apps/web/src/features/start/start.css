@@ -312,6 +312,31 @@
   font-size: 14px;
   color: var(--text-secondary);
 }
+.guest-welcome h2 {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.guest-welcome h2::before {
+  content: '';
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 3px;
+  border: 2px solid var(--border-selected);
+  border-top-color: var(--action-primary);
+  border-radius: 50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .guest-welcome h2::before {
+    animation: guest-welcome-spin 0.7s linear infinite;
+  }
+  @keyframes guest-welcome-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}
 .guest-import-actions {
   display: flex;
   flex-wrap: wrap;
