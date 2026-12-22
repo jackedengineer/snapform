@@ -4,6 +4,7 @@ import { fromNodeHeaders, toNodeHandler } from 'better-auth/node';
 import { openDatabase } from '@snapform/database';
 import { createAuth } from './auth.ts';
 import { makeAuthMailer } from './email.ts';
+import { signedUpHere } from './signup-browser.ts';
 import { requestScope } from './request-context.ts';
 import {
   isPrivatePath,
@@ -126,6 +127,17 @@ async function handleAuth(
         }
       },
       backgroundTask: (promise) => scope.context.waitUntil(promise),
+      // An emailed link signs in only the browser that created the account.
+      signInOnConfirm:
+        req.method === 'GET' &&
+        req.path === '/api/auth/verify-email' &&
+        (await signedUpHere({
+          secret: settings.BETTER_AUTH_SECRET,
+          cookies: req.headers.cookie,
+          secure: new URL(settings.BETTER_AUTH_URL).protocol === 'https:',
+          token: req.query.token,
+          now: Date.now(),
+        })),
     });
     if (isPrivatePath(req.path)) {
       const session = await auth.api.getSession({
