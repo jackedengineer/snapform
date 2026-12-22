@@ -68,6 +68,15 @@
   border-color: var(--action-primary);
   background: var(--surface-action-tint);
 }
+.choice-row input {
+  /* The shared input rule is full width, which squeezes the label. */
+  flex: none;
+  width: 20px;
+  height: 20px;
+  min-height: 20px;
+  margin: 0;
+  accent-color: var(--action-primary);
+}
 .choice-row input:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
