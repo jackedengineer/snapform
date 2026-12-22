@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { evaluateForm } from '@snapform/contracts/evaluate';
-import type { Block, Field } from '@snapform/contracts/form';
+import type { Block } from '@snapform/contracts/form';
 import type { Answer } from '@snapform/contracts/answers';
 import { useQuery } from '@tanstack/react-query';
 import { hasFileQuestion } from '@snapform/contracts/uploads';
@@ -9,8 +9,14 @@ import { useIntake } from './use-intake';
 import { listFiles } from './files';
 import { FieldControl } from './FieldControl';
 import { Turnstile } from './Turnstile';
-import { collectionSteps } from './steps';
-import { choiceAdvances, optionIndexForKey } from './choice-keys';
+import { collectionSteps, unfinishedStep } from './steps';
+import { choiceAdvances } from './choice-keys';
+import {
+  isField,
+  QuestionForm,
+  StepProgress,
+  useQuestionKeys,
+} from './question';
 import type { CollectionStep } from './steps';
 import { resolvePosition } from './navigation';
 import type { CollectorSearch } from './navigation';
@@ -38,7 +44,6 @@ const saveLabels = {
   blocked: 'Saving unavailable',
   submitted: 'Saved',
 };
-const isField = (block: Block): block is Field => 'required' in block;
 const fieldIds = (step: CollectionStep) =>
   step.blocks.filter(isField).map((block) => block.id);
 export function Collector({
@@ -153,37 +158,7 @@ export function Collector({
   }, [screen, session?.id]);
   // A pending move never outlives the screen it was scheduled on.
   useEffect(() => () => window.clearTimeout(advanceTimer.current), [screen]);
-  useEffect(() => {
-    if (screen !== 'step-' + index || frozen) return;
-    function onKey(event: KeyboardEvent) {
-      if (event.defaultPrevented || event.isComposing) return;
-      if (event.metaKey || event.ctrlKey || event.altKey) return;
-      const target = event.target instanceof Element ? event.target : null;
-      const choosing = target?.matches(
-        'input[type=radio], input[type=checkbox]',
-      );
-      const typing = target?.closest(
-        'input, textarea, select, button, a, [contenteditable="true"], dialog[open]',
-      );
-      if (typing && !choosing) return;
-      if (event.key === 'Enter') {
-        event.preventDefault();
-        answerForm.current?.requestSubmit();
-        return;
-      }
-      if (!cardField || !('options' in cardField)) return;
-      const option = optionIndexForKey(event.key, cardField.options.length);
-      if (option === -1) return;
-      event.preventDefault();
-      const input = document.getElementById(
-        'answer-' + cardField.id + '-' + option,
-      );
-      input?.focus();
-      input?.click();
-    }
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [screen, index, frozen, cardField]);
+  useQuestionKeys(screen === 'step-' + index && !frozen, cardField, answerForm);
   useEffect(() => {
     if (confirmation) dialog.current?.showModal();
     else dialog.current?.close();
@@ -198,13 +173,8 @@ export function Collector({
   useEffect(() => {
     document.title = pageTitle;
   }, [pageTitle]);
-  function firstUnfinished() {
-    if (!evaluation?.ok) return -1;
-    const ids = new Set(evaluation.issues.map((issue) => issue.targetId));
-    return steps.findIndex((item) => fieldIds(item).some((id) => ids.has(id)));
-  }
   function continueToReview() {
-    const blocked = firstUnfinished();
+    const blocked = evaluation?.ok ? unfinishedStep(steps, evaluation) : -1;
     if (blocked === -1 || !evaluation?.ok) {
       pendingFocus.current = returnFocus.current;
       onNavigate({ step: 'review' });
@@ -245,7 +215,7 @@ export function Collector({
   async function send() {
     if (!evaluation?.ok || sending || frozen) return;
     // The server repeats validation; this only routes to an unfinished question.
-    if (!evaluation.complete && firstUnfinished() !== -1) {
+    if (!evaluation.complete && unfinishedStep(steps, evaluation) !== -1) {
       returnFocus.current = '';
       continueToReview();
       return;
@@ -347,18 +317,6 @@ export function Collector({
       ? definition.endings.find((ending) => ending.id === evaluation.endingId)
       : undefined;
   const pageHeading = cardField ? cardField.label : step?.title;
-  const back = !editing && index > 0 && (
-    <button
-      type="button"
-      className="button intake-secondary intake-back"
-      onClick={() => onNavigate({ step: index })}
-      disabled={frozen}
-    >
-      ← Back
-    </button>
-  );
-  // Untitled pages still need an H2 before any section headings (H3).
-  const StepLabel = review || pageHeading ? 'p' : 'h2';
   return (
     <RespondentFrame
       business={business}
@@ -497,38 +455,14 @@ export function Collector({
           )}
           {session && !submitted && evaluation?.ok && step && (
             <>
-              <div className="intake-progress-line">
-                <StepLabel
-                  id={review || pageHeading ? undefined : focusTarget}
-                  tabIndex={-1}
-                >
-                  {review ? (
-                    'One last look'
-                  ) : (
-                    <>
-                      <span className="visually-hidden">
-                        {card ? 'Question ' : 'Step '}
-                      </span>
-                      {index + 1} of {steps.length}
-                    </>
-                  )}
-                </StepLabel>
-                <p role="status">{status && saveLabels[status]}</p>
-              </div>
-              <div
-                className="intake-progress"
-                role="progressbar"
-                aria-label="Form progress"
-                aria-valuemin={0}
-                aria-valuemax={steps.length}
-                aria-valuenow={review ? steps.length : index}
-              >
-                <span
-                  style={{
-                    transform: `scaleX(${review ? 1 : Math.max(index / steps.length, 0.04)})`,
-                  }}
-                />
-              </div>
+              <StepProgress
+                index={index}
+                count={steps.length}
+                card={card}
+                review={review}
+                headed={Boolean(review || pageHeading)}
+                status={status && saveLabels[status]}
+              />
               {review ? (
                 <Review
                   sections={reviewSections(steps, evaluation, uploaded.data)}
@@ -541,55 +475,29 @@ export function Collector({
                   onSend={() => void send()}
                 />
               ) : (
-                <form
+                <QuestionForm
                   key={step.id}
-                  ref={answerForm}
-                  data-direction={direction}
-                  noValidate
-                  onSubmit={next}
-                  className={
-                    'intake-answer-form' +
-                    (cardField ? ' intake-card-question' : '')
+                  step={step}
+                  cardField={cardField}
+                  action={
+                    editing
+                      ? 'Back to review'
+                      : index + 1 === steps.length
+                        ? 'Review answers'
+                        : 'Continue'
                   }
+                  direction={direction}
+                  frozen={frozen}
+                  formRef={answerForm}
+                  onBack={
+                    !editing && index > 0
+                      ? () => onNavigate({ step: index })
+                      : undefined
+                  }
+                  onSubmit={next}
                 >
-                  {pageHeading && (
-                    <h2 id={focusTarget} tabIndex={-1}>
-                      {pageHeading}
-                    </h2>
-                  )}
-                  {cardField && !cardField.required && (
-                    <p className="intake-card-requirement">Optional</p>
-                  )}
-                  <fieldset
-                    disabled={Boolean(frozen)}
-                    className="intake-controls"
-                  >
-                    {fields(step.blocks)}
-                  </fieldset>
-                  <div className="intake-actions">
-                    {!cardField && back}
-                    <button
-                      className="button primary"
-                      type="submit"
-                      disabled={frozen}
-                    >
-                      {editing
-                        ? 'Back to review'
-                        : index + 1 === steps.length
-                          ? 'Review answers'
-                          : 'Continue'}
-                      <span aria-hidden="true">→</span>
-                    </button>
-                    {cardField && (
-                      <>
-                        <span className="intake-enter-hint" aria-hidden="true">
-                          or press <kbd>Enter ↵</kbd>
-                        </span>
-                        {back}
-                      </>
-                    )}
-                  </div>
-                </form>
+                  {fields(step.blocks)}
+                </QuestionForm>
               )}
             </>
           )}
