@@ -612,18 +612,6 @@
     padding-inline: 4px;
   }
 }
-.check-control {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  font-size: 13px;
-}
-.check-control input {
-  width: 18px;
-  height: 18px;
-  accent-color: var(--action-primary);
-}
 .block-actions {
   display: flex;
   flex-wrap: wrap;
@@ -1010,7 +998,7 @@
 .publication-panel .definition-checks {
   margin: 16px 0;
 }
-.publication-panel label:not(.check-control) {
+.publication-panel label {
   display: block;
   font-size: 12px;
   font-weight: 600;
