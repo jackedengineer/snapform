@@ -59,9 +59,7 @@ try {
       await tx.execute(
         sql`update public.form_webhook_settings set enabled=true where configuration_id=${configId}::uuid`,
       );
-      await tx.execute(
-        sql`insert into public.form_email_settings(workspace_id,form_id,enabled,updated_by) values(${workspaceId}::uuid,${formId}::uuid,true,${actor})`,
-      );
+      // The first publish above already turned owner emails on.
       const sessions = [
         { id: crypto.randomUUID(), age: 8, submitted: false, expired: true },
         { id: crypto.randomUUID(), age: 1, submitted: false, expired: false },

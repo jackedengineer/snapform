@@ -51,7 +51,6 @@ function render(enabled: boolean, owner: boolean) {
           formId,
           userId: 'qa-user',
           owner,
-          onDone: () => {},
         }),
       ),
     );
@@ -59,19 +58,21 @@ function render(enabled: boolean, owner: boolean) {
     client.clear();
   }
 }
-it('offers owner emails after a first publish, checked until the author says no', () => {
-  const html = render(false, true);
-  expect(html).toContain('Email me when someone responds');
-  expect(html).toMatch(/<input[^>]*type="checkbox"[^>]*checked=""/);
-  expect(html).toContain('>Save<');
-});
-it('names the workspace owner for editors and stays quiet when already on', () => {
-  expect(render(false, false)).toContain(
-    'Email the workspace owner when someone responds',
+it('says a first publish turned emails on, what they carry and how to stop them', () => {
+  const html = render(true, true);
+  expect(html).toContain(
+    'New responses are emailed to you, with the client’s answers.',
   );
-  const on = render(true, true);
-  expect(on).not.toContain('type="checkbox"');
-  expect(on).toContain('Email notifications are on.');
+  expect(html).toContain('>Turn off emails<');
+  expect(html).not.toContain('type="checkbox"');
+  expect(render(true, false)).toContain(
+    'New responses are emailed to the workspace owner, with the client’s answers.',
+  );
+});
+it('shows when emails are off and turns them back on in one step', () => {
+  const html = render(false, true);
+  expect(html).toContain('New responses are not emailed to you.');
+  expect(html).toContain('>Turn on emails<');
 });
 function offer(embed: boolean | null) {
   const workspaceId = crypto.randomUUID();

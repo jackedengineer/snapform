@@ -1,4 +1,4 @@
-import type { Field } from './form.ts';
+import type { Field, FormDefinition } from './form.ts';
 import type { Answer } from './answers.ts';
 const states = {
   missing: 'Not answered',
@@ -51,4 +51,41 @@ export function formatResponseAnswer(
   }
   if (typeof value === 'boolean') return value ? 'Yes' : 'No';
   return Array.isArray(value) ? value.join('\n') : String(value);
+}
+// Mail clients clip long messages, which would hide the link below the answers.
+const EMAIL_ROWS = 60,
+  EMAIL_ANSWER = 2000,
+  EMAIL_TEXT = 20000;
+export type EmailAnswers = {
+  rows: { label: string; answer: string }[];
+  /** Questions left out to keep the message short. */
+  more: number;
+};
+/** Every question that applied, in form order. Files are counted, never linked. */
+export function emailAnswers(
+  definition: FormDefinition,
+  answers: Readonly<Record<string, Answer>>,
+): EmailAnswers {
+  const asked = definition.pages
+    .flatMap((page) => page.blocks)
+    .filter((block) => 'required' in block)
+    .filter((field) => answers[field.id]?.state !== 'not-applicable');
+  const rows: EmailAnswers['rows'] = [];
+  let length = 0;
+  for (const field of asked.slice(0, EMAIL_ROWS)) {
+    const stored = answers[field.id];
+    let answer = formatResponseAnswer(field, stored);
+    if (field.type === 'file' && stored?.state === 'value') {
+      const count = Array.isArray(stored.value) ? stored.value.length : 1;
+      answer = `${count} ${count === 1 ? 'file' : 'files'}. Open the response to see ${count === 1 ? 'it' : 'them'}.`;
+    }
+    // Cut on whole characters, so an emoji is never split.
+    const characters = Array.from(answer);
+    if (characters.length > EMAIL_ANSWER)
+      answer = `${characters.slice(0, EMAIL_ANSWER).join('')}… (cut short, open the response for the rest)`;
+    length += field.label.length + answer.length;
+    if (length > EMAIL_TEXT) break;
+    rows.push({ label: field.label, answer });
+  }
+  return { rows, more: asked.length - rows.length };
 }

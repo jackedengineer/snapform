@@ -284,16 +284,14 @@ export function PublicationControls({
   onLinkFocused,
   onIssue,
   emailOffer,
-  onEmailOfferDone,
 }: {
   publication: Publication;
   issues: PublishingIssue[];
   focusLink: boolean;
   onLinkFocused: () => void;
   onIssue: (issue: PublishingIssue) => void;
-  /** Set after a first publish; owner chooses the "Email me" wording. */
+  /** Set after a first publish; owner chooses the "emailed to you" wording. */
   emailOffer: { owner: boolean } | null;
-  onEmailOfferDone: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null),
     link = useRef<HTMLInputElement>(null),
@@ -422,7 +420,6 @@ export function PublicationControls({
                   formId={publication.formId}
                   userId={publication.userId}
                   owner={emailOffer.owner}
-                  onDone={onEmailOfferDone}
                 />
               )}
             </>
@@ -480,21 +477,18 @@ export function PublicationControls({
     </section>
   );
 }
-// Shown once after a first publish. Nothing changes until the author saves.
+// Shown once after a first publish, which turns owner emails on.
 export function EmailOffer({
   workspaceId,
   formId,
   userId,
   owner,
-  onDone,
 }: {
   workspaceId: string;
   formId: string;
   userId: string;
   owner: boolean;
-  onDone: () => void;
 }) {
-  const [wanted, setWanted] = useState(true);
   const overview = useQuery({
     queryKey: ['email-notifications', userId, workspaceId, formId],
     queryFn: ({ signal }) => fetchEmailOverview(workspaceId, formId, signal),
@@ -502,38 +496,32 @@ export function EmailOffer({
   const change = useMutation({
     mutationFn: saveEmailSettings.bind(null, workspaceId, formId),
     retry: false,
-    onSuccess: () => void overview.refetch(),
+    onSettled: () => overview.refetch(),
   });
-  if (!overview.isSuccess) return null;
-  const { settings } = overview.data;
-  if (settings.enabled)
-    return <p className="email-offer">Email notifications are on.</p>;
+  if (!overview.data) return null;
+  const { enabled, revision } = overview.data.settings,
+    reader = owner ? 'you' : 'the workspace owner';
   return (
     <div className="email-offer">
-      <label className="check-control">
-        <input
-          type="checkbox"
-          checked={wanted}
-          onChange={(event) => setWanted(event.target.checked)}
-        />
-        {owner
-          ? 'Email me when someone responds'
-          : 'Email the workspace owner when someone responds'}
-      </label>
+      <p role="status">
+        {enabled
+          ? `New responses are emailed to ${reader}, with the client’s answers.`
+          : `New responses are not emailed to ${reader}.`}
+      </p>
       <button
         type="button"
         className="text-button"
-        disabled={change.isPending}
-        onClick={() =>
-          wanted
-            ? change.mutate({
-                enabled: true,
-                expectedRevision: settings.revision,
-              })
-            : onDone()
-        }
+        aria-disabled={change.isPending}
+        onClick={() => {
+          if (!change.isPending)
+            change.mutate({ enabled: !enabled, expectedRevision: revision });
+        }}
       >
-        {change.isPending ? 'Saving…' : 'Save'}
+        {change.isPending
+          ? 'Saving…'
+          : enabled
+            ? 'Turn off emails'
+            : 'Turn on emails'}
       </button>
       {change.isError && <p role="alert">{change.error.message}</p>}
     </div>

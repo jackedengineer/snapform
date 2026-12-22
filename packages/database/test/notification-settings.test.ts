@@ -74,24 +74,35 @@ async function withNotificationForm(
     await close();
   }
 }
-it('opts in only future submissions and projects the verified owner snapshot', async () => {
+it('emails the owner from the first publish, and only for later submissions once turned back on', async () => {
   await withNotificationForm(
     async ({ tx, actor, formId, email, workspace, submit }) => {
+      expect(await getEmailOverview(tx, actor, workspace.id, formId)).toEqual({
+        settings: { enabled: true, revision: 1 },
+        deliveries: [],
+      });
+      expect(
+        await configureEmailNotifications(tx, actor, workspace.id, formId, {
+          enabled: false,
+          expectedRevision: 1,
+        }),
+      ).toEqual({ enabled: false, revision: 2 });
+      // Publishing again keeps the owner’s choice.
+      await publishForm(tx, actor, workspace.id, formId, {
+        versionId: crypto.randomUUID(),
+        expectedRevision: 1,
+      });
       expect(await getEmailSettings(tx, actor, workspace.id, formId)).toEqual({
         enabled: false,
-        revision: 0,
-      });
-      expect(await getEmailOverview(tx, actor, workspace.id, formId)).toEqual({
-        settings: { enabled: false, revision: 0 },
-        deliveries: [],
+        revision: 2,
       });
       await submit();
       expect(
         await configureEmailNotifications(tx, actor, workspace.id, formId, {
           enabled: true,
-          expectedRevision: 0,
+          expectedRevision: 2,
         }),
-      ).toEqual({ enabled: true, revision: 1 });
+      ).toEqual({ enabled: true, revision: 3 });
       expect(
         (
           await tx.execute(
@@ -128,7 +139,7 @@ it('opts in only future submissions and projects the verified owner snapshot', a
           recipient_user_id: actor,
           recipient_email: email,
           status: 'pending',
-          settings_revision: 1,
+          settings_revision: 3,
         },
       ]);
     },
@@ -292,6 +303,38 @@ it('gives Jobs only a bounded owner email summary for a delivery it holds', asyn
         config: ['search_path=pg_catalog'],
         result:
           'TABLE(form_title text, submitted_at timestamp with time zone, respondent_name text, respondent_email text)',
+      },
+    ]);
+  } finally {
+    await close();
+  }
+});
+it('gives Jobs one response’s answers only through the delivery it holds', async () => {
+  if (!process.env.DATABASE_URL) throw Error('Runtime database required');
+  const { db, close } = await openDatabase(process.env.DATABASE_URL);
+  try {
+    await expect(
+      db.execute(
+        sql`select * from public.owner_email_answers(${crypto.randomUUID()}::uuid,${crypto.randomUUID()}::uuid)`,
+      ),
+    ).rejects.toMatchObject({ cause: { code: '42501' } });
+    expect(
+      (
+        await db.execute(sql`select
+          has_function_privilege('snapform_jobs','public.owner_email_answers(uuid,uuid)','EXECUTE') as jobs,
+          has_function_privilege(current_user,'public.owner_email_answers(uuid,uuid)','EXECUTE') as app,
+          p.prosecdef as definer,p.provolatile as volatility,p.proconfig as config,
+          pg_get_function_result(p.oid) as result
+          from pg_proc p where p.oid='public.owner_email_answers(uuid,uuid)'::regprocedure`)
+      ).rows,
+    ).toEqual([
+      {
+        jobs: true,
+        app: false,
+        definer: true,
+        volatility: 's',
+        config: ['search_path=pg_catalog'],
+        result: 'TABLE(definition jsonb, answers jsonb)',
       },
     ]);
   } finally {

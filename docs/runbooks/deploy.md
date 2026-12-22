@@ -69,7 +69,8 @@ Deploy `apps/jobs/wrangler.jsonc` separately. Its `DATABASE_URL` uses the restri
 `snapform_jobs` identity; never copy API auth secrets or the migration owner.
 Owner notifications also require the sending-only `RESEND_API_KEY` and dedicated
 `RESEND_WEBHOOK_SECRET`. `EMAIL_FROM` is public configuration. Owner emails are
-opt-in per form and go to every owner who turns them on: the QA-only
+on from a form's first publish and carry the client's answers, so apply
+migration 0048 before deploying Jobs. They reach every owner: the QA-only
 `EMAIL_ALLOWED_RECIPIENT` was removed from production on 19 November 2026, when
 no delivery was pending and no form had email on. Setting it again holds every
 other owner's email as `needs_action`. Each new response sends one email, so

@@ -1,6 +1,7 @@
 import { expect, it, vi } from 'vitest';
 import { dispatchOwnerEmails } from '../src/email-dispatch';
 import type { Database } from '@snapform/database';
+import { formFixture } from '../../../packages/contracts/test/form-fixture';
 import { prepareOwnerEmail } from '@snapform/database/notification-delivery';
 import type {
   OwnerEmailClaim,
@@ -11,6 +12,7 @@ const summary: OwnerEmailSummary = {
   submittedAt: new Date().toISOString(),
   respondentName: 'Ada Lovelace',
   respondentEmail: 'ada@example.invalid',
+  answers: { rows: [{ label: 'Budget', answer: 'INR 50,000' }], more: 0 },
 };
 const prepare = async () => summary;
 const claim: OwnerEmailClaim = {
@@ -137,7 +139,12 @@ function database(...receipts: unknown[][]) {
   }));
   return { db: { execute } as unknown as Database, execute };
 }
-it('reads the bounded summary only after the send is authorized', async () => {
+const { definition, ids } = formFixture();
+const content = {
+  definition,
+  answers: { [ids.budget]: { state: 'value', value: 50000 } },
+};
+it('reads the respondent and their answers only after the send is authorized', async () => {
   const denied = database([{ allowed: false }]);
   expect(await prepareOwnerEmail(denied.db, claim)).toBeNull();
   expect(denied.execute).toHaveBeenCalledOnce();
@@ -151,14 +158,19 @@ it('reads the bounded summary only after the send is authorized', async () => {
         respondent_email: null,
       },
     ],
+    [content],
   );
-  expect(await prepareOwnerEmail(allowed.db, claim)).toEqual({
+  expect(await prepareOwnerEmail(allowed.db, claim)).toMatchObject({
     formTitle: 'Website enquiry',
     submittedAt: '2026-10-29T11:58:00.000Z',
     respondentName: 'Ada Lovelace',
     respondentEmail: null,
+    answers: {
+      rows: expect.arrayContaining([{ label: 'Budget', answer: 'INR 50,000' }]),
+      more: 0,
+    },
   });
-  expect(allowed.execute).toHaveBeenCalledTimes(2);
+  expect(allowed.execute).toHaveBeenCalledTimes(3);
   expect(
     await prepareOwnerEmail(database([{ allowed: true }], []).db, claim),
   ).toBeNull();
@@ -183,4 +195,19 @@ it('rejects malformed authorization and summary receipts', async () => {
     await expect(
       prepareOwnerEmail(database([{ allowed: true }], receipt).db, claim),
     ).rejects.toThrow('Invalid email summary receipt');
+  // Cancelled between the two reads: send nothing rather than half an email.
+  expect(
+    await prepareOwnerEmail(database([{ allowed: true }], [row], []).db, claim),
+  ).toBeNull();
+  for (const receipt of [
+    [content, content],
+    [{ ...content, definition: null }],
+    [{ ...content, answers: 'text' }],
+  ])
+    await expect(
+      prepareOwnerEmail(
+        database([{ allowed: true }], [row], receipt).db,
+        claim,
+      ),
+    ).rejects.toThrow('Invalid email answers receipt');
 });

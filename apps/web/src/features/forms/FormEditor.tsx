@@ -463,7 +463,6 @@ function Editor({ snapshot }: { snapshot: FormSnapshot }) {
             onLinkFocused={linkFocused}
             onIssue={showIssue}
             emailOffer={emailOffer ? { owner: role === 'owner' } : null}
-            onEmailOfferDone={() => setEmailOffer(false)}
           />
         </div>
         <div hidden={panel !== 'settings'}>

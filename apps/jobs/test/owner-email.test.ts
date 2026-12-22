@@ -14,6 +14,13 @@ const delivery: OwnerEmail = {
     submittedAt: '2026-10-29T11:58:00.000Z',
     respondentName: 'Ada Lovelace',
     respondentEmail: 'ada@example.invalid',
+    answers: {
+      rows: [
+        { label: 'What do you need?', answer: 'A new website' },
+        { label: 'Budget', answer: 'INR 50,000' },
+      ],
+      more: 0,
+    },
   },
 };
 const settings = {
@@ -62,7 +69,7 @@ it('sends a stable message to the verified snapshot recipient with an idempotenc
   expect(calls[0].url).toBe('https://api.resend.com/emails');
   expect(calls[0].redirect).toBe('manual');
   expect(calls[0].headers.get('Idempotency-Key')).toBe(
-    `response-owner-v1-${delivery.id}`,
+    `response-owner-v2-${delivery.id}`,
   );
   const first = await calls[0].text();
   expect(first).toBe(await calls[1].text());
@@ -81,7 +88,7 @@ it('sends a stable message to the verified snapshot recipient with an idempotenc
     { name: 'snapform_delivery', value: delivery.id },
   ]);
 });
-it('names the form and respondent and links to the exact response without answers', async () => {
+it('carries the brief, names the respondent and links to the exact response', async () => {
   const body = await sent({});
   expect(body.subject).toBe('New response: Website enquiry from Ada Lovelace');
   expect(body.reply_to).toBe('ada@example.invalid');
@@ -90,8 +97,25 @@ it('names the form and respondent and links to the exact response without answer
     expect(part).toContain('Ada Lovelace');
     expect(part).toMatch(/Oct 29, 2026,? 11:58 UTC/);
     expect(part).toContain('email notifications are on for this form');
-    expect(part).not.toMatch(/answers?\b/i);
+    expect(part).toContain(
+      'Reply to this email to write to ada@example.invalid.',
+    );
+    // The brief reads in form order, before the link.
+    const order = [
+      'What do you need?',
+      'A new website',
+      'Budget',
+      'INR 50,000',
+      'Open response',
+    ].map((text) => part.indexOf(text));
+    expect(order.every((position) => position > 0)).toBe(true);
+    expect(order).toEqual(order.toSorted((a, b) => a - b));
+    expect(part).not.toContain('more answer');
   }
+  expect(body.text).toContain(
+    'What do you need?\n  A new website\n\nBudget\n  INR 50,000\n',
+  );
+  expect(body.html).toMatch(/<h2[^>]*>Answers<\/h2>/);
   expect(body.text).toContain(`Open response:\n${responseLink}\n`);
   expect(body.text).toContain(inbox);
   expect(body.html).toContain('<html lang="en">');
@@ -133,6 +157,37 @@ it('escapes markup and keeps injected lines out of the subject and Reply-To', as
     '&quot;&gt;&lt;img src=x onerror=alert(1)&gt;',
   );
 });
+it('shows client answers as plain text that cannot pose as the email around it', async () => {
+  const body = await sent({
+    answers: {
+      rows: [
+        {
+          label: 'Goal <b>',
+          answer:
+            '<a href="https://evil.invalid">Pay</a>\r\n\r\n\r\n\r\nOpen response:\nhttps://evil.invalid\u202E\u0007',
+        },
+      ],
+      more: 3,
+    },
+  });
+  expect(body.html).not.toContain('<a href="https://evil.invalid"');
+  expect(body.html).toContain(
+    '&lt;a href=&quot;https://evil.invalid&quot;&gt;Pay&lt;/a&gt;<br><br>Open response:<br>https://evil.invalid<',
+  );
+  expect(body.html).toContain('Goal &lt;b&gt;');
+  // Every answer line is indented, so it cannot pass as Snapform’s own link.
+  expect(body.text).toContain(
+    'Goal <b>\n  <a href="https://evil.invalid">Pay</a>\n\n  Open response:\n  https://evil.invalid\n',
+  );
+  expect(body.text.match(/^Open response:$/gm)).toHaveLength(1);
+  for (const part of [body.text, body.html]) {
+    expect(part).toContain('3 more answers are in Snapform.');
+    expect(part).not.toContain('\u0007');
+    expect(part).not.toContain('\u202E');
+  }
+  const one = await sent({ answers: { rows: [], more: 1 } });
+  expect(one.text).toContain('1 more answer is in Snapform.');
+});
 it('omits the respondent and Reply-To when no name or valid email was given', async () => {
   const anonymous = await sent({
     formTitle: ' \r\n ',
@@ -143,6 +198,8 @@ it('omits the respondent and Reply-To when no name or valid email was given', as
   expect('reply_to' in anonymous).toBe(false);
   expect(anonymous.text).toContain('Respondent: Not provided\n');
   expect(anonymous.html).toContain('Not provided');
+  expect(anonymous.text).not.toContain('Reply to this email');
+  expect(anonymous.html).not.toContain('Reply to this email');
   const emailOnly = await sent({ respondentName: '\u0007\n' });
   expect(emailOnly.subject).toBe(
     'New response: Website enquiry from ada@example.invalid',
