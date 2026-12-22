@@ -95,6 +95,7 @@
 }
 .intake-privacy-lead {
   color: var(--text-secondary);
+  overflow-wrap: anywhere;
   margin: 24px 0 16px;
 }
 .intake-turnstile {

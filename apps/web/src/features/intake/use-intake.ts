@@ -10,6 +10,7 @@ import { newRecovery } from './recovery';
 import { IntakeProgress } from './progress';
 import type { ProgressState } from './progress';
 import {
+  loadFailureMessage,
   readPublicForm,
   readIntakeConfiguration,
   readIntakeRequest,
@@ -34,6 +35,8 @@ export function useIntake(publicId: string) {
   const controller = useRef<IntakeProgress | null>(null);
   const lifecycle = useRef<Promise<unknown>>(Promise.resolve());
   const replaceSaved = useRef(false);
+  // A load that failed offline is tried again once the browser reconnects.
+  const offline = useRef(false);
   const actions = useRef<{
     start: ((token: string) => Promise<void>) | null;
     forget: (() => Promise<void>) | null;
@@ -53,7 +56,7 @@ export function useIntake(publicId: string) {
     setUnavailable(null);
     setProgress(null);
     setForm(null);
-    setLabel({});
+    offline.current = false;
     function attach(
       record: IntakeRecovery,
       acknowledged: NonNullable<IntakeRecovery['session']>['answers'],
@@ -78,7 +81,7 @@ export function useIntake(publicId: string) {
       if (!active) return;
       if (access === 'busy') {
         setError(
-          'This form is already open in another tab. Close that tab, then retry here.',
+          'This form is already open in another tab. Close that tab, then try again here.',
         );
         setLoading(false);
         return;
@@ -124,11 +127,12 @@ export function useIntake(publicId: string) {
               readIntakeRequest(publicId, record.identity),
               readPublicForm(publicId).then(
                 ({ business, plan }) => ({ business, plan }),
-                () => ({}),
+                () => null,
               ),
             ]);
             if (!active) return;
-            setLabel(named);
+            // A failed read keeps the name an earlier load already showed.
+            if (named) setLabel(named);
             const recovery = reconcileRecovery(
               record,
               session,
@@ -242,11 +246,11 @@ export function useIntake(publicId: string) {
         )
           setUnavailable(failure.code);
         else if (active) {
-          const message =
-            failure instanceof IntakeRequestError
-              ? failure.message
-              : 'We couldn’t load this form. Your browser copy has not been cleared.';
-          setError(message);
+          const online = navigator.onLine !== false;
+          offline.current = !online;
+          setError(
+            loadFailureMessage(failure, Boolean(record.session), online),
+          );
           if (record.session) {
             const retained = attach(record, record.session.answers);
             retained.state.status = 'blocked';
@@ -278,7 +282,7 @@ export function useIntake(publicId: string) {
           () => {
             if (active) {
               setError(
-                'This browser couldn’t open the saved form. Retry to continue.',
+                'This browser couldn’t open the saved form. Try again to continue.',
               );
               setLoading(false);
             }
@@ -291,7 +295,10 @@ export function useIntake(publicId: string) {
     };
   }, [publicId, query, reload]);
   useEffect(() => {
-    const flush = () => void controller.current?.flush();
+    const flush = () => {
+      if (offline.current) setReload((value) => value + 1);
+      else void controller.current?.flush();
+    };
     const leave = (event: BeforeUnloadEvent) => {
       if (
         controller.current &&

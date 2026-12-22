@@ -102,6 +102,37 @@ export function EmbedUnavailable({ publicId }: { publicId: string }) {
     </section>
   );
 }
+// The form or a saved response did not load after the quiet retries.
+export function LoadFailed({
+  message,
+  business,
+  onRetry,
+}: {
+  message: string;
+  business?: string;
+  onRetry: () => void;
+}) {
+  const contact = business || 'whoever sent you the link';
+  return (
+    <section className="intake-unavailable">
+      <h1 id={focusTarget} tabIndex={-1}>
+        We couldn’t open this form
+      </h1>
+      <p role="alert" className="intake-description">
+        {message}
+      </p>
+      <div className="intake-start">
+        <button type="button" className="button primary" onClick={onRetry}>
+          Try again
+        </button>
+      </div>
+      <p className="intake-privacy-lead">
+        If it keeps happening, tell {contact}
+        {/[.!?]$/.test(contact) ? '' : '.'}
+      </p>
+    </section>
+  );
+}
 export function Unavailable({ closed }: { closed: boolean }) {
   return (
     <section className="intake-unavailable">

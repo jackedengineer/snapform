@@ -37,11 +37,33 @@ const closed = () =>
     'closed',
     'This form isn’t accepting responses right now.',
   );
+/**
+ * What a respondent reads when the form or their saved response did not load.
+ * Someone who has typed nothing is not told about answers; someone with saved
+ * answers sees them below this message.
+ */
+export function loadFailureMessage(
+  failure: unknown,
+  saved: boolean,
+  online: boolean,
+) {
+  if (failure instanceof IntakeRequestError && failure.code !== 'unavailable')
+    return failure.message;
+  if (!online)
+    return saved
+      ? 'You’re offline, so your saved response couldn’t be opened.'
+      : 'You’re offline. Reconnect and this form will open.';
+  return saved
+    ? 'We couldn’t reach Snapform to open your saved response.'
+    : 'Something went wrong on our side, not with your link. Try again in a moment.';
+}
+const limit = 20000;
 async function request<T>(
   path: string,
   init: RequestInit,
   decode: (value: unknown) => T,
   absent: 'missing' | 'closed' | 'expired' = 'expired',
+  timeout = limit,
 ): Promise<T> {
   try {
     const response = await fetch(path, {
@@ -49,7 +71,7 @@ async function request<T>(
       credentials: 'omit',
       cache: 'no-store',
       redirect: 'error',
-      signal: AbortSignal.timeout(20000),
+      signal: AbortSignal.timeout(timeout),
     });
     if (!response.ok) {
       if (response.status === 404 && absent === 'missing')
@@ -63,7 +85,7 @@ async function request<T>(
       if (response.status === 429)
         throw new IntakeRequestError(
           'rate-limited',
-          'Too many requests. Wait a minute, then retry.',
+          'Too many requests. Wait a minute, then try again.',
         );
       const body: unknown = await response.json();
       const error =
@@ -102,6 +124,27 @@ async function request<T>(
     throw unavailable();
   }
 }
+// A read is safe to repeat, so a brief outage should not reach the
+// respondent: up to three tries inside the time one try was already allowed.
+const pauses = [1000, 2000];
+async function reread<T>(read: (timeout: number) => Promise<T>): Promise<T> {
+  const deadline = Date.now() + limit;
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await read(Math.min(10000, deadline - Date.now()));
+    } catch (failure) {
+      const pause = pauses[attempt];
+      if (
+        !(failure instanceof IntakeRequestError) ||
+        failure.code !== 'unavailable' ||
+        pause === undefined ||
+        Date.now() + pause >= deadline
+      )
+        throw failure;
+      await new Promise((resolve) => setTimeout(resolve, pause));
+    }
+  }
+}
 const root = (publicId: string) =>
   '/api/v1/public/forms/' + encodeURIComponent(publicId);
 const sessionPath = (publicId: string, identity: IntakeIdentity) =>
@@ -110,15 +153,24 @@ const bearer = (identity: IntakeIdentity) => ({
   Authorization: 'Bearer ' + identity.capability,
 });
 export const readPublicForm = (publicId: string) =>
-  request(
-    root(publicId),
-    {},
-    (value) => publicFormEnvelopeSchema.parse(value).form,
-    'missing',
+  reread((timeout) =>
+    request(
+      root(publicId),
+      {},
+      (value) => publicFormEnvelopeSchema.parse(value).form,
+      'missing',
+      timeout,
+    ),
   );
 export const readIntakeConfiguration = () =>
-  request('/api/v1/public/intake-config', {}, (value) =>
-    intakeConfigurationSchema.parse(value),
+  reread((timeout) =>
+    request(
+      '/api/v1/public/intake-config',
+      {},
+      (value) => intakeConfigurationSchema.parse(value),
+      'expired',
+      timeout,
+    ),
   );
 export function startIntakeRequest(
   publicId: string,
@@ -142,15 +194,19 @@ export function startIntakeRequest(
   );
 }
 export function readIntakeRequest(publicId: string, identity: IntakeIdentity) {
-  return request(
-    sessionPath(publicId, identity),
-    { headers: bearer(identity) },
-    (value) => {
-      const session = intakeEnvelopeSchema.parse(value).session;
-      if (session.id !== identity.id || session.publicId !== publicId)
-        throw unavailable();
-      return session;
-    },
+  return reread((timeout) =>
+    request(
+      sessionPath(publicId, identity),
+      { headers: bearer(identity) },
+      (value) => {
+        const session = intakeEnvelopeSchema.parse(value).session;
+        if (session.id !== identity.id || session.publicId !== publicId)
+          throw unavailable();
+        return session;
+      },
+      'expired',
+      timeout,
+    ),
   );
 }
 export function writeIntakeRequest(
