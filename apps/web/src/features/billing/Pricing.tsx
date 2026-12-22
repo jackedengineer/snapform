@@ -57,7 +57,9 @@ export function Pricing() {
           <li>Embed forms on your website</li>
           <li>Coming soon: file uploads</li>
         </ul>
-        <Link to="/app">Upgrade from your workspace</Link>
+        <Link to="/app" search={{ plan: 'pro' }}>
+          Upgrade to Pro
+        </Link>
       </section>
       <section aria-labelledby="both-plans">
         <h2 id="both-plans">Both plans</h2>

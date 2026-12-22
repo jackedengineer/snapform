@@ -5,15 +5,26 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { createWorkspaceSchema } from '@snapform/contracts/workspace';
 import type { Workspace } from '@snapform/contracts/workspace';
 import { createWorkspaceRequest, fetchWorkspaces } from './api';
+import { onlyOwned } from './upgrade';
 const segments = {
   agency: 'Agency',
   coach: 'Coaching',
   consultant: 'Consulting',
   startup: 'Startup',
 };
-export function WorkspaceHome({ userId }: { userId: string }) {
+export function WorkspaceHome({
+  userId,
+  upgrading = false,
+}: {
+  userId: string;
+  /** Arrived from "Upgrade to Pro" on /pricing: open billing, not forms. */
+  upgrading?: boolean;
+}) {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
+  const open = upgrading
+    ? '/workspaces/$workspaceId/billing'
+    : '/workspaces/$workspaceId';
   const key = ['workspaces', userId];
   const query = useQuery({
     queryKey: key,
@@ -25,11 +36,25 @@ export function WorkspaceHome({ userId }: { userId: string }) {
   const [created, setCreated] = useState('');
   const createButton = useRef<HTMLButtonElement>(null);
   const confirmation = useRef<HTMLParagraphElement>(null);
+  const only = upgrading && query.data ? onlyOwned(query.data) : null;
+  useEffect(() => {
+    // One workspace to upgrade needs no choosing.
+    if (only)
+      void navigate({
+        to: '/workspaces/$workspaceId/billing',
+        params: { workspaceId: only },
+        replace: true,
+      });
+  }, [only, navigate]);
   return (
     <section className="workspace-section" aria-labelledby="workspaces-title">
       <div className="workspace-heading">
         <div>
-          <h2 id="workspaces-title">Your workspaces</h2>
+          <h2 id="workspaces-title">
+            {upgrading && query.data?.length
+              ? 'Choose a workspace to upgrade'
+              : 'Your workspaces'}
+          </h2>
         </div>
         {!adding && (
           <button
@@ -71,15 +96,15 @@ export function WorkspaceHome({ userId }: { userId: string }) {
             void queryClient.invalidateQueries({ queryKey: key });
             // A new workspace is empty; take its owner straight to it.
             void navigate({
-              to: '/workspaces/$workspaceId',
+              to: open,
               params: { workspaceId: workspace.id },
             });
           }}
         />
       )}
-      {query.isPending ? (
+      {query.isPending || only ? (
         <p role="status" className="workspace-empty">
-          Loading your workspaces…
+          {only ? 'Opening Plan and billing…' : 'Loading your workspaces…'}
         </p>
       ) : query.isError ? (
         <div className="workspace-empty">
@@ -113,9 +138,15 @@ export function WorkspaceHome({ userId }: { userId: string }) {
             <li key={workspace.id}>
               <Link
                 className="workspace-open"
-                to="/workspaces/$workspaceId"
+                to={
+                  workspace.role === 'owner' ? open : '/workspaces/$workspaceId'
+                }
                 params={{ workspaceId: workspace.id }}
-                aria-label={`Open ${workspace.name}`}
+                aria-label={
+                  upgrading && workspace.role === 'owner'
+                    ? `Upgrade ${workspace.name}`
+                    : `Open ${workspace.name}`
+                }
               >
                 <span className="workspace-monogram" aria-hidden="true">
                   {[...workspace.name][0]?.toUpperCase()}
