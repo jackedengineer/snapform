@@ -2,7 +2,6 @@ import { useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
 import { resizeMessage } from './embed';
 import { responseReference } from './reference';
-import { responseTitle } from './titles';
 import type { ReviewRow, ReviewSection } from './summary';
 import type { ProgressState } from './progress';
 // Screens move keyboard and screen-reader focus to this element.
@@ -13,8 +12,6 @@ const newTab = (
     <span className="visually-hidden"> (opens in a new tab)</span>
   </>
 );
-export const documentTitle = (title?: string, business?: string) =>
-  title && business ? `${title} · ${business}` : responseTitle;
 export function RespondentFrame({
   business,
   title,

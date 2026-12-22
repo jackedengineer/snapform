@@ -7,6 +7,7 @@ import {
   EmbedOffer,
   embedAllowed,
   embedCode,
+  whatsAppShare,
 } from './PublicationControls';
 import { request } from './api';
 
@@ -151,5 +152,23 @@ it('gives a paste-ready embed snippet for the current Snapform origin', () => {
   );
   expect(embedCode('http://127.0.0.1:5173', publicId)).toContain(
     'src="http://127.0.0.1:5173/embed.js"',
+  );
+});
+
+it('opens WhatsApp with a message the owner can edit, carrying the exact form link', () => {
+  const link = 'https://snapform.test/f/3f9a1c2e-0b4d-4e8f-9a7b-112233445566';
+  const share = new URL(whatsAppShare(link));
+  expect(share.origin + share.pathname).toBe('https://wa.me/');
+  expect([...share.searchParams.keys()]).toEqual(['text']);
+  expect(share.searchParams.get('text')).toBe(
+    'Please fill in this form: ' + link,
+  );
+  // Anything unusual in a link is carried as text, never as a second parameter.
+  expect(
+    new URL(
+      whatsAppShare('https://snapform.test/f/x?a=1&text=other#top'),
+    ).searchParams.get('text'),
+  ).toBe(
+    'Please fill in this form: https://snapform.test/f/x?a=1&text=other#top',
   );
 });

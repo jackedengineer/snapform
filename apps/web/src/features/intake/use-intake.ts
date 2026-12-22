@@ -18,11 +18,17 @@ import {
   writeIntakeRequest,
   IntakeRequestError,
 } from './api';
-export function useIntake(publicId: string) {
+export function useIntake(publicId: string, served?: PublicForm) {
   const query = useQueryClient();
+  // The form the page arrived with answers the first load only; a retry or a
+  // fresh start asks the server again.
+  const arrived = useRef(served);
   const [form, setForm] = useState<PublicForm | null>(null),
-    // What the public form says about its owner: name and plan flags.
-    [label, setLabel] = useState<Pick<PublicForm, 'business' | 'plan'>>({}),
+    // What the public form says about its owner: name and plan flags. A page
+    // that arrived with its form knows them before anything loads.
+    [label, setLabel] = useState<Pick<PublicForm, 'business' | 'plan'>>(
+      served ? { business: served.business, plan: served.plan } : {},
+    ),
     [siteKey, setSiteKey] = useState(''),
     [progress, setProgress] = useState<ProgressState | null>(null);
   const [loading, setLoading] = useState(true),
@@ -77,6 +83,10 @@ export function useIntake(publicId: string) {
       setProgress({ ...next.state });
       return next;
     }
+    const first = arrived.current;
+    arrived.current = undefined;
+    const readForm = () =>
+      first ? Promise.resolve(first) : readPublicForm(publicId);
     async function run(access: TabAccess) {
       if (!active) return;
       if (access === 'busy') {
@@ -125,7 +135,7 @@ export function useIntake(publicId: string) {
             // wording and earlier footer and embed behaviour stay.
             const [session, named] = await Promise.all([
               readIntakeRequest(publicId, record.identity),
-              readPublicForm(publicId).then(
+              readForm().then(
                 ({ business, plan }) => ({ business, plan }),
                 () => null,
               ),
@@ -171,7 +181,7 @@ export function useIntake(publicId: string) {
           const [published, configuration] = await Promise.all([
             query.fetchQuery({
               queryKey: ['public-form', publicId],
-              queryFn: () => readPublicForm(publicId),
+              queryFn: readForm,
             }),
             query.fetchQuery({
               queryKey: ['intake-config'],
