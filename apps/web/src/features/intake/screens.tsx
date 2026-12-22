@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
+import { nextStepLink } from '@snapform/contracts/form';
+import type { EndingButton } from '@snapform/contracts/form';
 import { resizeMessage } from './embed';
 import { responseReference } from './reference';
 import type { ReviewRow, ReviewSection } from './summary';
@@ -242,10 +244,16 @@ export function Receipt({
   onClear,
 }: {
   sessionId: string;
-  ending?: { title: string; description: string };
+  ending?: { title: string; description: string; button?: EndingButton };
   onAnother: () => void;
   onClear?: () => void;
 }) {
+  // The owner's link is checked again here, where it becomes something a
+  // client can press: only the https address the shared rule accepts.
+  const next =
+    ending?.button && nextStepLink(ending.button.url) === ending.button.url
+      ? ending.button
+      : undefined;
   return (
     <section className="intake-completion">
       <span className="intake-check" aria-hidden="true">
@@ -259,6 +267,20 @@ export function Receipt({
       <p className="intake-description">
         {ending?.description || 'Your response was sent to the business.'}
       </p>
+      {next && (
+        <>
+          <a
+            className="button primary"
+            href={next.url}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {next.label}
+            {newTab}
+          </a>
+          <p className="intake-next-site">Opens {new URL(next.url).hostname}</p>
+        </>
+      )}
       <div className="intake-reference">
         <p>Your reference</p>
         <p className="intake-reference-code">{responseReference(sessionId)}</p>

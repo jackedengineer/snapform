@@ -1,6 +1,12 @@
 import { useState } from 'react';
 import type { FormDefinition } from '@snapform/contracts/form';
-import { addEnding, canRemoveEnding, removeEnding } from './endings';
+import {
+  addEnding,
+  canRemoveEnding,
+  readButton,
+  removeEnding,
+  setButton,
+} from './endings';
 type Settings = Pick<
   FormDefinition,
   'description' | 'presentation' | 'endings' | 'defaultEndingId'
@@ -18,6 +24,36 @@ export function FormSettings({
   const ending =
     definition.endings.find((item) => item.id === selectedId) ||
     definition.endings[0];
+  // What is being typed for the selected message's button. Half-typed text
+  // lives here only; the form keeps a button once it is complete.
+  const [typed, setTyped] = useState<{
+    id: string;
+    label: string;
+    link: string;
+    left: boolean;
+  } | null>(null);
+  const button =
+    typed?.id === ending.id
+      ? typed
+      : {
+          id: ending.id,
+          label: ending.button?.label ?? '',
+          link: ending.button?.url ?? '',
+          left: false,
+        };
+  const read = readButton(button.label, button.link);
+  // A problem is pointed out once the owner has moved on, not mid-word.
+  const problem = button.left ? read.problem : '';
+  function typeButton(patch: { label?: string; link?: string }) {
+    const next = { ...button, ...patch };
+    setTyped(next);
+    const kept = readButton(next.label, next.link).button;
+    if (
+      kept?.label !== ending.button?.label ||
+      kept?.url !== ending.button?.url
+    )
+      onChange(setButton(definition, ending.id, kept));
+  }
   function updateEnding(patch: Partial<typeof ending>) {
     onChange({
       ...definition,
@@ -101,6 +137,61 @@ export function FormSettings({
           }
         />
       </div>
+      <fieldset
+        className="ending-button"
+        onBlur={(event) => {
+          if (event.currentTarget.contains(event.relatedTarget)) return;
+          // A finished button shows what was kept: trimmed, with a full link.
+          setTyped(read.button || !typed ? null : { ...button, left: true });
+        }}
+      >
+        <legend>
+          Next step button <span>Optional</span>
+        </legend>
+        <p className="field-help">
+          One button under this message, such as “Book a call” or “See our
+          work”.
+        </p>
+        <div className="field">
+          <label htmlFor="ending-button-label">Button label</label>
+          <input
+            id="ending-button-label"
+            maxLength={40}
+            readOnly={!editable}
+            value={button.label}
+            aria-describedby="ending-button-status"
+            aria-invalid={problem.includes('label') || undefined}
+            onChange={(event) => typeButton({ label: event.target.value })}
+          />
+        </div>
+        <div className="field">
+          <label htmlFor="ending-button-link">Button link</label>
+          <input
+            id="ending-button-link"
+            inputMode="url"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
+            maxLength={2048}
+            readOnly={!editable}
+            value={button.link}
+            aria-describedby="ending-button-status"
+            aria-invalid={(problem && !problem.includes('label')) || undefined}
+            onChange={(event) => typeButton({ link: event.target.value })}
+          />
+        </div>
+        <p
+          id="ending-button-status"
+          className={problem ? 'field-error' : 'field-help'}
+          role="status"
+        >
+          {problem
+            ? `${problem} Clients won’t see a button until this is fixed.`
+            : read.button
+              ? `Clients see “${read.button.label}”. It opens ${new URL(read.button.url).hostname} in a new tab.`
+              : 'Use an https:// link. It opens in a new tab.'}
+        </p>
+      </fieldset>
       {editable && (
         <div className="page-actions">
           <button

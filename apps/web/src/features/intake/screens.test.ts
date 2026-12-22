@@ -221,6 +221,61 @@ it('gives a short reference and a way to start over after sending', () => {
   expect(headings(markup, 1)).toBe(0);
   expect(markup).toMatch(/<h2[^>]*>Thank you<\/h2>/);
 });
+const receipt = (button?: { label: string; url: string }) =>
+  html(
+    createElement(Receipt, {
+      sessionId: '3f9a1c2e-0b4d-4e8f-9a7b-112233445566',
+      ending: { title: 'Thank you', description: '', button },
+      onAnother: none,
+      onClear: none,
+    }),
+  );
+it('offers the owner’s next step after sending and says where it leads', () => {
+  const markup = receipt({
+    label: 'Book a call',
+    url: 'https://cal.com/priya/intro?from=form',
+  });
+  const link = markup.match(/<a [^>]*href="https:\/\/cal\.com[^>]*>/)?.[0];
+  expect(link).toContain('href="https://cal.com/priya/intro?from=form"');
+  expect(link).toContain('target="_blank"');
+  expect(link).toContain('rel="noopener noreferrer"');
+  expect(markup).toMatch(/Book a call[\s\S]*\(opens in a new tab\)/);
+  // The site is named in plain text, whatever the button itself says.
+  expect(markup).toContain('Opens cal.com');
+  // The next step comes before the reference and the way to start over.
+  expect(markup.indexOf('Book a call')).toBeLessThan(
+    markup.indexOf('Your reference'),
+  );
+  expect(markup).toContain('Submit another response');
+});
+it('shows no next step when the message has none', () => {
+  const markup = receipt();
+  expect(markup).not.toContain('Opens ');
+  expect(markup.match(/<a /g)).toBeNull();
+});
+it('never renders a next step that is not a checked https link', () => {
+  for (const url of [
+    'javascript:alert(1)',
+    'http://cal.com/priya',
+    'https://cal.com@evil.example/',
+    'https://Cal.COM',
+    'data:text/html,<script>alert(1)</script>',
+    '',
+  ]) {
+    const markup = receipt({ label: 'Book a call', url });
+    expect(markup).not.toContain('Book a call');
+    expect(markup.match(/<a /g)).toBeNull();
+  }
+});
+it('shows a hostile label as text and the true site beside it', () => {
+  const markup = receipt({
+    label: '<img src=x onerror=alert(1)>paypal.com',
+    url: 'https://xn--pypal-4ve.example/login',
+  });
+  expect(markup).not.toContain('<img');
+  expect(markup).toContain('&lt;img src=x onerror=alert(1)&gt;paypal.com');
+  expect(markup).toContain('Opens xn--pypal-4ve.example');
+});
 it('summarizes answers with labelled edit actions and sends after saving', () => {
   const sections = [
     {

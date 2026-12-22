@@ -607,6 +607,22 @@
   min-width: 240px;
   justify-content: center;
 }
+/* The owner's next step: the one filled button on the page, with the site it
+   opens named underneath in plain text. */
+.intake-completion > a.button {
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 28px;
+  gap: 10px;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.intake-next-site {
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
 .intake-dialog {
   width: min(100% - 32px, 480px);
   border: 1px solid var(--border-default);
@@ -726,7 +742,8 @@
   }
   .intake-actions .button,
   .intake-start .button,
-  .intake-completion > .button {
+  .intake-completion > .button,
+  .intake-completion > a.button {
     flex: none;
     width: 100%;
     padding: 16px;
