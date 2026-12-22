@@ -3,7 +3,6 @@ import type { ReactElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, it } from 'vitest';
 import {
-  documentTitle,
   EmbedUnavailable,
   LoadFailed,
   Receipt,
@@ -12,6 +11,7 @@ import {
   Unavailable,
   Welcome,
 } from './screens';
+import { documentTitle } from './titles';
 const html = (element: ReactElement) => renderToStaticMarkup(element);
 const none = () => undefined;
 const headings = (markup: string, level: number) =>

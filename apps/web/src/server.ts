@@ -3,6 +3,7 @@ import handler, { createServerEntry } from '@tanstack/react-start/server-entry';
 import { withTransportSecurity } from './transport';
 import { formatExportDownload } from './export-download';
 import { contentSecurityPolicy } from './content-security';
+import { readFormPage } from './features/intake/served-form';
 import styles from './styles.css?url';
 
 export default createServerEntry({
@@ -16,9 +17,11 @@ export default createServerEntry({
       return withTransportSecurity(response, request.url);
     }
     const nonce = crypto.randomUUID();
+    // A form's page is sent already knowing its form (routes/f.$publicId.tsx).
+    const formPage = await readFormPage(request, env.API);
     const response = await handler.fetch(request, {
       ...options,
-      context: { nonce },
+      context: { nonce, formPage },
     });
     const secured = new Response(response.body, response);
     secured.headers.set('Cache-Control', 'no-store, no-transform');

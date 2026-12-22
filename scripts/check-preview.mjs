@@ -99,7 +99,13 @@ const embedScript = await fetch(base + '/embed.js');
 assert.equal(embedScript.status, 200);
 assert.match(embedScript.headers.get('content-type') || '', /javascript/);
 assert.ok((await embedScript.text()).length < 2048);
-assert.match(await collector.text(), /Opening your form/);
+const collectorPage = await collector.text();
+assert.match(collectorPage, /Opening your form/);
+// The form's page asks the API for its form before it is sent. Nothing is
+// published under this identity, so the page says so and previews nothing.
+assert.match(collectorPage, /<title>Form unavailable · Snapform<\/title>/);
+assert.match(collectorPage, /<meta name="robots" content="noindex, nofollow"/);
+assert.doesNotMatch(collectorPage, /og:title/);
 const second = await fetch(base);
 assert.notEqual(
   second.headers.get('content-security-policy'),

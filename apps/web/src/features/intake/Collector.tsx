@@ -23,7 +23,6 @@ import type { CollectorSearch } from './navigation';
 import { reviewSections } from './summary';
 import type { ReviewRow } from './summary';
 import {
-  documentTitle,
   EmbedUnavailable,
   focusTarget,
   LoadFailed,
@@ -33,7 +32,8 @@ import {
   Unavailable,
   Welcome,
 } from './screens';
-import { unavailableTitle } from './titles';
+import { documentTitle, unavailableTitle } from './titles';
+import type { PublicForm } from '@snapform/contracts/public-form';
 import { loadFailureMessage } from './api';
 // Only forms with a file question load the upload control.
 const FileField = lazy(() => import('./FileField'));
@@ -50,14 +50,17 @@ const fieldIds = (step: CollectionStep) =>
   step.blocks.filter(isField).map((block) => block.id);
 export function Collector({
   publicId,
+  served,
   search,
   onNavigate,
 }: {
   publicId: string;
+  /** The published form, when the page arrived with it. */
+  served?: PublicForm;
   search: CollectorSearch;
   onNavigate: (search: CollectorSearch, replace?: boolean) => void;
 }) {
-  const intake = useIntake(publicId),
+  const intake = useIntake(publicId, served),
     [token, setToken] = useState(''),
     [checkFailed, setCheckFailed] = useState(false),
     [checkAttempt, setCheckAttempt] = useState(0),
@@ -182,7 +185,8 @@ export function Collector({
   const business = intake.business?.name;
   const pageTitle = intake.unavailable
     ? unavailableTitle
-    : documentTitle(definition?.title, business);
+    : // While answers load, the tab keeps the title the page arrived with.
+      documentTitle(definition?.title ?? served?.definition.title, business);
   useEffect(() => {
     document.title = pageTitle;
   }, [pageTitle]);
