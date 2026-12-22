@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import type { FormDefinition } from '@snapform/contracts/form';
 import {
   addEnding,
@@ -7,9 +7,12 @@ import {
   removeEnding,
   setButton,
 } from './endings';
+import { colourNote, readColour } from './brand-colour';
+import { readAccent } from '@snapform/contracts/form-accent';
+import { paintFormColours } from '../intake/form-colours';
 type Settings = Pick<
   FormDefinition,
-  'description' | 'presentation' | 'endings' | 'defaultEndingId'
+  'description' | 'presentation' | 'accent' | 'endings' | 'defaultEndingId'
 >;
 export function FormSettings({
   definition,
@@ -54,6 +57,38 @@ export function FormSettings({
     )
       onChange(setButton(definition, ending.id, kept));
   }
+  // What is being typed as the form's colour. The form takes a colour once
+  // it is one clients can read; until then it keeps the one it has.
+  const [typedColour, setTypedColour] = useState<{
+    text: string;
+    left: boolean;
+  } | null>(null);
+  const colourText = typedColour?.text ?? definition.accent ?? '';
+  const colour = readColour(colourText);
+  // Pointed out once the owner has moved on or typed a whole code, not
+  // mid-word, so the shade offered in its place is the next stop for Tab.
+  const colourProblem =
+    typedColour?.left || colourText.replace(/[#\s]/g, '').length >= 6
+      ? colour.problem
+      : '';
+  const sample = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    if (sample.current)
+      paintFormColours(sample.current.style, definition.accent);
+  }, [definition.accent]);
+  function typeColour(text: string, left = false) {
+    setTypedColour({ text, left });
+    const read = readColour(text);
+    // An empty field goes back to Snapform's blue.
+    if (read.accent !== definition.accent && (read.accent || !text.trim()))
+      onChange({ ...definition, accent: read.accent });
+  }
+  function applyColour(accent: string | undefined) {
+    onChange({ ...definition, accent });
+    setTypedColour(null);
+    // The button just used gives way to another; the field shows the result.
+    document.getElementById('brand-colour-hex')?.focus();
+  }
   function updateEnding(patch: Partial<typeof ending>) {
     onChange({
       ...definition,
@@ -94,6 +129,77 @@ export function FormSettings({
           <option value="card">One question at a time</option>
         </select>
       </div>
+      <fieldset className="settings-group">
+        <legend>
+          Brand colour <span>Optional</span>
+        </legend>
+        <p className="field-help">
+          Buttons, selected answers and the progress bar on this form use it.
+        </p>
+        <div className="brand-colour">
+          <label htmlFor="brand-colour-hex">Colour</label>
+          <span className="brand-caption" aria-hidden="true">
+            On your form
+          </span>
+          <span className="brand-colour-inputs">
+            <input
+              type="color"
+              aria-label="Pick a colour"
+              disabled={!editable}
+              value={readAccent(colourText) ?? definition.accent ?? '#2b4cff'}
+              onChange={(event) => typeColour(event.target.value, true)}
+            />
+            <input
+              id="brand-colour-hex"
+              placeholder="#2b4cff"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              maxLength={9}
+              readOnly={!editable}
+              value={colourText}
+              aria-describedby="brand-colour-status"
+              aria-invalid={Boolean(colourProblem) || undefined}
+              onChange={(event) => typeColour(event.target.value)}
+              onBlur={() =>
+                setTypedColour(
+                  colour.problem ? { text: colourText, left: true } : null,
+                )
+              }
+            />
+          </span>
+          <span ref={sample} className="brand-sample" aria-hidden="true">
+            Continue
+          </span>
+        </div>
+        <p className={colourProblem ? 'field-error' : 'field-help'}>
+          <span id="brand-colour-status" role="status">
+            {colourProblem || colourNote(definition.accent)}
+          </span>{' '}
+          {editable && colourProblem && colour.instead ? (
+            <button
+              key="instead"
+              className="text-button"
+              type="button"
+              onClick={() => applyColour(colour.instead)}
+            >
+              Use {colour.instead} instead
+            </button>
+          ) : (
+            editable &&
+            !colourProblem &&
+            definition.accent && (
+              <button
+                className="text-button"
+                type="button"
+                onClick={() => applyColour(undefined)}
+              >
+                Use Snapform blue
+              </button>
+            )
+          )}
+        </p>
+      </fieldset>
       <h2>Completion messages</h2>
       <p className="field-help">
         Shown after a response is saved. Use the default unless a routing rule
@@ -138,7 +244,7 @@ export function FormSettings({
         />
       </div>
       <fieldset
-        className="ending-button"
+        className="settings-group"
         onBlur={(event) => {
           if (event.currentTarget.contains(event.relatedTarget)) return;
           // A finished button shows what was kept: trimmed, with a full link.
