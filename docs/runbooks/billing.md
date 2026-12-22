@@ -87,14 +87,14 @@ dashboard keeps Pro only until its paid period ends.
 Every delivery from Razorpay leaves one `billing_webhook_completed` line in
 the API Worker's logs (Cloudflare → Workers → snapform-api → Observability):
 
-| Line | Meaning |
-| --- | --- |
-| `status: 200`, `outcome: applied` | The event changed the workspace's plan. |
-| `status: 200`, `outcome: ignored` | Not one of the six events, or for a subscription Snapform doesn't know. |
-| `status: 200`, `outcome: duplicate` | Razorpay sent the same event again; nothing to do. |
-| `status: 401` | The signature didn't verify: `RAZORPAY_WEBHOOK_SECRET` differs from the webhook's secret in the dashboard. |
-| `status: 503` with a `type` | The database was unavailable; Razorpay retries. |
-| `status: 503` without a `type` | Billing isn't configured in this mode. |
+| Line                                | Meaning                                                                                                    |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `status: 200`, `outcome: applied`   | The event changed the workspace's plan.                                                                    |
+| `status: 200`, `outcome: ignored`   | Not one of the six events, or for a subscription Snapform doesn't know.                                    |
+| `status: 200`, `outcome: duplicate` | Razorpay sent the same event again; nothing to do.                                                         |
+| `status: 401`                       | The signature didn't verify: `RAZORPAY_WEBHOOK_SECRET` differs from the webhook's secret in the dashboard. |
+| `status: 503` with a `type`         | The database was unavailable; Razorpay retries.                                                            |
+| `status: 503` without a `type`      | Billing isn't configured in this mode.                                                                     |
 
 No line at all means Razorpay never reached Snapform: check the webhook is
 enabled and look at its deliveries in the Razorpay dashboard. The lines carry
