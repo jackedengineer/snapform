@@ -1,63 +1,22 @@
 import { describe, expect, it } from 'vitest';
 import type { Field, FormDefinition } from '@snapform/contracts/form';
-import type { Condition } from '@snapform/contracts/rules';
 import { compileDefinition } from '@snapform/contracts/compile';
 import { evaluateForm } from '@snapform/contracts/evaluate';
-import { newStarterDefinition, starters } from './starters';
+import { localCurrency, newStarterDefinition, starters } from './starters';
 
-type Predicate = Extract<Condition, { fieldId: string }>;
 const fields = (form: FormDefinition) =>
   form.pages.flatMap((page) =>
     page.blocks.filter((block): block is Field => 'required' in block),
-  );
-const predicates = (condition: Condition): Predicate[] =>
-  condition.op === 'and' || condition.op === 'or'
-    ? condition.conditions.flatMap(predicates)
-    : condition.op === 'not'
-      ? predicates(condition.condition)
-      : [condition];
-const routed = (form: FormDefinition) =>
-  new Set(
-    form.rules.flatMap((rule) =>
-      predicates(rule.condition).map((predicate) =>
-        'value' in predicate ? predicate.value : undefined,
-      ),
-    ),
   );
 const field = (form: FormDefinition, label: string) => {
   const match = fields(form).find((item) => item.label === label);
   if (!match) throw new Error(`Missing question: ${label}`);
   return match;
 };
-const option = (form: FormDefinition, label: string, choice: string) => {
+const choices = (form: FormDefinition, label: string) => {
   const question = field(form, label);
-  const match =
-    question.type === 'single-choice' &&
-    question.options.find((item) => item.label === choice);
-  if (!match) throw new Error(`Missing option: ${label} / ${choice}`);
-  return match.id;
-};
-// Valid synthetic answers that avoid every routed option unless one is picked.
-function answers(form: FormDefinition, picks: Record<string, string> = {}) {
-  const avoid = routed(form);
-  return Object.fromEntries(
-    fields(form).map((item) => {
-      let value: string = 'Synthetic answer';
-      if (item.type === 'email') value = 'synthetic@example.com';
-      if (item.type === 'single-choice')
-        value =
-          item.id in picks
-            ? picks[item.id]
-            : item.options.find((choice) => !avoid.has(choice.id))!.id;
-      return [item.id, { state: 'value', value }];
-    }),
-  );
-}
-const endingFor = (form: FormDefinition, picks: Record<string, string>) => {
-  const result = evaluateForm(form, answers(form, picks));
-  if (!result.ok || !result.complete)
-    throw new Error('Starter answers did not evaluate as complete');
-  return form.endings.find((ending) => ending.id === result.endingId)?.title;
+  if (question.type !== 'single-choice') throw new Error('Expected choices');
+  return question.options.map((option) => option.label);
 };
 
 describe('editable starter forms', () => {
@@ -79,52 +38,39 @@ describe('editable starter forms', () => {
         expect(email?.required).toBe(true);
         expect(fields(form).length).toBeGreaterThanOrEqual(6);
       });
-      it('routes to one of at least two endings with valid references', () => {
-        expect(form.rules.length).toBeGreaterThanOrEqual(1);
-        expect(form.endings.length).toBeGreaterThanOrEqual(2);
-        const endings = new Set(form.endings.map((ending) => ending.id));
-        const pages = new Set(form.pages.map((page) => page.id));
-        expect(endings.has(form.defaultEndingId)).toBe(true);
-        for (const rule of form.rules) {
-          expect(rule.action.type).toBe('end');
-          if (rule.action.type !== 'end') continue;
-          expect(pages.has(rule.action.fromPageId)).toBe(true);
-          expect(endings.has(rule.action.endingId)).toBe(true);
-          expect(rule.action.endingId).not.toBe(form.defaultEndingId);
-          for (const predicate of predicates(rule.condition)) {
-            const source = fields(form).find(
-              (item) => item.id === predicate.fieldId,
-            );
-            expect(source?.type).toBe('single-choice');
-            expect(predicate.op).toBe('eq');
-            expect(
-              source?.type === 'single-choice' &&
-                source.options.some(
-                  (choice) =>
-                    'value' in predicate && choice.id === predicate.value,
-                ),
-            ).toBe(true);
-          }
+      // Clients read these words as the owner's own, so a starter never turns
+      // anyone away or promises a reply time the owner has not chosen.
+      it('thanks every client the same way, whatever they answer', () => {
+        expect(form.rules).toEqual([]);
+        expect(form.endings.map((ending) => ending.id)).toEqual([
+          form.defaultEndingId,
+        ]);
+        for (const pick of [0, -1]) {
+          const answers = Object.fromEntries(
+            fields(form).map((item) => [
+              item.id,
+              {
+                state: 'value',
+                value:
+                  item.type === 'email'
+                    ? 'synthetic@example.com'
+                    : item.type === 'single-choice'
+                      ? item.options.at(pick)!.id
+                      : 'Synthetic answer',
+              },
+            ]),
+          );
+          expect(evaluateForm(form, answers)).toMatchObject({
+            ok: true,
+            complete: true,
+            endingId: form.defaultEndingId,
+          });
         }
-      });
-      it('reaches the default ending and every routed ending through the rule engine', () => {
-        const fallback = form.endings.find(
-          (ending) => ending.id === form.defaultEndingId,
-        )?.title;
-        expect(endingFor(form, {})).toBe(fallback);
-        for (const rule of form.rules)
-          for (const predicate of predicates(rule.condition)) {
-            if (!('value' in predicate) || typeof predicate.value !== 'string')
-              continue;
-            const routedTitle = form.endings.find(
-              (ending) =>
-                rule.action.type === 'end' &&
-                ending.id === rule.action.endingId,
-            )?.title;
-            expect(
-              endingFor(form, { [predicate.fieldId]: predicate.value }),
-            ).toBe(routedTitle);
-          }
+        const { title, description } = form.endings[0];
+        expect(title).toMatch(/^Thanks/);
+        expect(title + description).not.toMatch(
+          /\bday|week|hour|fit\b|early|USD|₹|freelancer/i,
+        );
       });
       it('keeps labels short and copy free of em dashes', () => {
         for (const item of fields(form))
@@ -148,87 +94,39 @@ describe('editable starter forms', () => {
       ['short-text', 'Company', true],
       ['short-text', 'Website', false],
     ]);
-    const service = field(form, 'What do you need help with?');
-    expect(
-      service.type === 'single-choice' &&
-        service.options.map((item) => item.label),
-    ).toEqual([
+    expect(choices(form, 'What do you need help with?')).toEqual([
       'A new website',
       'A website redesign',
       'Brand identity',
       'Ongoing support',
       'Something else',
     ]);
-    const role = field(form, 'What’s your role in the decision?');
-    expect(
-      role.type === 'single-choice' && role.options.map((item) => item.label),
-    ).toEqual(['I decide', 'I recommend', 'I’m gathering options']);
-    const budget = field(form, 'What’s your budget?');
-    const pick = (choice: string) => ({
-      [budget.id]: option(form, 'What’s your budget?', choice),
-    });
-    expect(endingFor(form, pick('Under USD 5,000'))).toBe(
-      'Thanks, we may not be the right fit',
-    );
-    for (const choice of ['USD 5,000 to 15,000', 'Not sure yet'])
-      expect(endingFor(form, pick(choice))).toBe(
-        'Thanks, here’s what happens next',
-      );
-    expect(
-      form.endings.find((ending) => ending.id === form.defaultEndingId)
-        ?.description,
-    ).toContain('within one working day');
+    expect(choices(form, 'What’s your role in the decision?')).toEqual([
+      'I decide',
+      'I recommend',
+      'I’m gathering options',
+    ]);
   });
 
-  it('holds consultant discovery until budget and timing are real', () => {
-    const form = newStarterDefinition('consultant');
-    const budget = field(form, 'What budget is set aside?');
-    const timeline = field(form, 'When do you need results?');
-    const notYet = 'Thanks, it may be a little early';
-    expect(
-      endingFor(form, {
-        [budget.id]: option(form, budget.label, 'No budget set yet'),
-      }),
-    ).toBe(notYet);
-    expect(
-      endingFor(form, {
-        [timeline.id]: option(form, timeline.label, 'Just exploring'),
-      }),
-    ).toBe(notYet);
-    expect(
-      endingFor(form, {
-        [budget.id]: option(form, budget.label, 'USD 5,000 to 20,000'),
-        [timeline.id]: option(form, timeline.label, 'In 1 to 3 months'),
-      }),
-    ).toBe('Thanks, let’s find a time to talk');
-  });
-
-  it('gives coaching applicants who are still exploring a gentle ending', () => {
-    const form = newStarterDefinition('coach');
-    const commitment = field(form, 'How ready are you to commit?');
-    const pick = (choice: string) => ({
-      [commitment.id]: option(form, commitment.label, choice),
-    });
-    expect(endingFor(form, pick('Just exploring for now'))).toBe(
-      'Thanks, there’s no rush',
-    );
-    expect(endingFor(form, pick('Ready to start now'))).toBe(
-      'Thanks for applying',
-    );
-  });
-
-  it('routes small teams asking for a demo to self-serve', () => {
-    const form = newStarterDefinition('startup');
-    const size = field(form, 'How many people would use it?');
-    const pick = (choice: string) => ({
-      [size.id]: option(form, size.label, choice),
-    });
-    for (const choice of ['Just me', '2 to 10'])
-      expect(endingFor(form, pick(choice))).toBe('Thanks, you can start today');
-    for (const choice of ['11 to 50', 'More than 200'])
-      expect(endingFor(form, pick(choice))).toBe(
-        'Thanks, we’ll be in touch about your demo',
-      );
+  it('asks about budget in the owner’s own currency', () => {
+    expect(localCurrency('Asia/Kolkata')).toBe('INR');
+    expect(localCurrency('Asia/Calcutta')).toBe('INR');
+    expect(localCurrency('Europe/London')).toBe('USD');
+    for (const [id, label] of [
+      ['agency', 'What’s your budget?'],
+      ['coach', 'What monthly investment feels comfortable?'],
+      ['consultant', 'What budget is set aside?'],
+    ] as const) {
+      const rupees = choices(newStarterDefinition(id, 'INR'), label);
+      const dollars = choices(newStarterDefinition(id, 'USD'), label);
+      expect(rupees).toHaveLength(dollars.length);
+      expect(rupees.join()).toContain('₹');
+      expect(rupees.join()).not.toContain('USD');
+      expect(dollars.join()).toContain('USD');
+      expect(dollars.join()).not.toContain('₹');
+      // The way out for anyone without a number stays the same.
+      expect(rupees.at(-1)).toBe(dollars.at(-1));
+    }
   });
 
   it('makes independent identities and editable copies on every creation', () => {
