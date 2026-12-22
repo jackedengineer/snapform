@@ -266,6 +266,13 @@ export function EmbedOffer({
     </p>
   );
 }
+/**
+ * Opens WhatsApp with the link in a message the owner can reword and send to
+ * whoever they choose. The link's preview there names the form and business.
+ */
+export const whatsAppShare = (link: string) =>
+  'https://wa.me/?text=' +
+  encodeURIComponent('Please fill in this form: ' + link);
 export const embedCode = (origin: string, publicId: string) =>
   `<div data-snapform="${publicId}"></div>\n<script async src="${origin}/embed.js"></script>`;
 const summaries = {
@@ -383,6 +390,14 @@ export function PublicationControls({
                 >
                   Copy link
                 </button>
+                <a
+                  className="button secondary compact-button"
+                  href={whatsAppShare(url)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Share on WhatsApp ↗
+                </a>
                 <a href={url} target="_blank" rel="noopener noreferrer">
                   Open published form ↗
                 </a>

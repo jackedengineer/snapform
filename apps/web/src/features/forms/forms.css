@@ -1060,10 +1060,13 @@
   gap: 20px;
   margin: 16px 0;
 }
-.publication-actions a {
+.publication-actions a:not(.button) {
   font-size: 13px;
   min-height: 44px;
   display: flex;
   align-items: center;
   text-underline-offset: 4px;
+}
+.publication-actions a.button {
+  text-decoration: none;
 }
