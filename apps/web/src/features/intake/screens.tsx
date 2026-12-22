@@ -1,8 +1,9 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
 import { nextStepLink } from '@snapform/contracts/form';
 import type { EndingButton } from '@snapform/contracts/form';
 import { resizeMessage } from './embed';
+import { paintFormColours } from './form-colours';
 import { responseReference } from './reference';
 import type { ReviewRow, ReviewSection } from './summary';
 import type { ProgressState } from './progress';
@@ -21,10 +22,13 @@ export function RespondentFrame({
   embed = false,
   badge = true,
   preview = false,
+  accent,
   children,
 }: {
   business?: string;
   title?: string;
+  /** The form's brand colour; Snapform's blue without one. */
+  accent?: string;
   card?: boolean;
   embed?: boolean;
   /** False only when the workspace plan removes "Powered by Snapform". */
@@ -35,6 +39,10 @@ export function RespondentFrame({
 }) {
   const Main = preview ? 'div' : 'main';
   const shell = useRef<HTMLDivElement>(null);
+  // Before paint, so a form never shows a frame in the wrong colour.
+  useLayoutEffect(() => {
+    if (shell.current) paintFormColours(shell.current.style, accent);
+  }, [accent]);
   useEffect(() => {
     const element = shell.current;
     if (!embed || !element || window.parent === window) return;

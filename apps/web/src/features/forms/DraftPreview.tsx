@@ -115,7 +115,12 @@ export function PreviewForm({
   }
   if (!state.ok)
     return (
-      <RespondentFrame business={business} badge={badge} preview>
+      <RespondentFrame
+        business={business}
+        badge={badge}
+        accent={definition.accent}
+        preview
+      >
         <h1>Almost ready to preview</h1>
         <ul className="preview-issues">
           {publishingIssues(definition).map(({ message }) => (
@@ -148,6 +153,7 @@ export function PreviewForm({
       title={place.screen === 'welcome' ? undefined : definition.title}
       card={card && place.screen !== 'review'}
       badge={badge}
+      accent={definition.accent}
       preview
     >
       {place.screen === 'welcome' ? (

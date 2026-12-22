@@ -3,9 +3,15 @@
      carries its own. */
   --form-accent: var(--brand-cobalt);
   --form-on-accent: #ffffff;
+  /* Buttons, links and focus rings inside the form follow it. */
+  --action-primary: var(--form-accent);
+  --focus: var(--form-accent);
   min-height: 100svh;
   padding-top: 32px;
   background: var(--surface-canvas);
+}
+.intake-shell .primary {
+  color: var(--form-on-accent);
 }
 /* Shared with the landing and help pages. */
 .intake-header {
@@ -401,8 +407,8 @@
   padding: 16px;
 }
 .intake-files[data-over='true'] {
-  border-color: var(--action-primary);
-  background: var(--surface-action-tint);
+  border-color: var(--form-accent);
+  background: color-mix(in srgb, var(--form-accent) 8%, var(--surface-panel));
 }
 .intake-field .intake-files input[type='file'] {
   min-height: 48px;
@@ -537,7 +543,8 @@
 }
 .intake-summary-edit .intake-text-button {
   font-size: 14px;
-  color: var(--action-primary);
+  /* Small text needs more contrast than a button: a darker shade if so. */
+  color: var(--form-accent-text, var(--form-accent));
   padding-inline: 4px;
 }
 .intake-section-heading {

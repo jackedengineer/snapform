@@ -183,6 +183,7 @@ export function Collector({
     setTouched(new Set());
   }, [session?.id]);
   const business = intake.business?.name;
+  const accent = definition?.accent ?? served?.definition.accent;
   const pageTitle = intake.unavailable
     ? unavailableTitle
     : // While answers load, the tab keeps the title the page arrived with.
@@ -316,13 +317,18 @@ export function Collector({
   const badge = intake.plan?.badge !== false;
   if (intake.unavailable)
     return (
-      <RespondentFrame business={business} embed={embed} badge={badge}>
+      <RespondentFrame
+        business={business}
+        embed={embed}
+        badge={badge}
+        accent={accent}
+      >
         <Unavailable closed={intake.unavailable === 'closed'} />
       </RespondentFrame>
     );
   if (embed && intake.plan?.embed === false)
     return (
-      <RespondentFrame business={business} embed badge={badge}>
+      <RespondentFrame business={business} embed badge={badge} accent={accent}>
         <EmbedUnavailable publicId={publicId} />
       </RespondentFrame>
     );
@@ -341,6 +347,7 @@ export function Collector({
       card={card && !review}
       embed={embed}
       badge={badge}
+      accent={accent}
     >
       <p role="status" className="intake-cleared">
         {cleared}
