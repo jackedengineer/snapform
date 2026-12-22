@@ -6,7 +6,8 @@ import type { Block } from '@snapform/contracts/form';
 import type { FormSnapshot } from '@snapform/contracts/draft';
 import { can } from '@snapform/contracts/workspace';
 import { useAccountUser } from '../auth/AccountLayout';
-import { fetchForm } from './api';
+import { fetchWorkspaces } from '../workspaces/api';
+import { fetchForm, request } from './api';
 import {
   PublicationControls,
   PublishAction,
@@ -35,7 +36,7 @@ import { RuleControls } from './RuleControls';
 import { moveBlockToPage } from './pages';
 import { insertQuestion } from './insert-question';
 import { DraftPreview } from './DraftPreview';
-import './preview.css';
+import { badgeRequired } from './plan-features';
 export function FormEditor({
   workspaceId,
   formId,
@@ -70,6 +71,38 @@ export function FormEditor({
       </div>
     );
   return <Editor key={query.data.id} snapshot={query.data} />;
+}
+// Clients see the workspace's name and, on Free, the Snapform badge. Until
+// they load, the preview uses the same generic wording as the live form.
+function WorkspacePreview({
+  workspaceId,
+  ...preview
+}: {
+  workspaceId: string;
+  definition: FormSnapshot['definition'];
+  onClose: () => void;
+}) {
+  const user = useAccountUser();
+  const workspaces = useQuery({
+    queryKey: ['workspaces', user.id],
+    queryFn: ({ signal }) => fetchWorkspaces(signal),
+  });
+  const badge = useQuery({
+    queryKey: ['badge', user.id, workspaceId],
+    queryFn: ({ signal }) =>
+      request(
+        `/api/v1/workspaces/${encodeURIComponent(workspaceId)}/billing`,
+        { signal },
+        badgeRequired,
+      ),
+  });
+  return (
+    <DraftPreview
+      {...preview}
+      business={workspaces.data?.find(({ id }) => id === workspaceId)?.name}
+      badge={badge.data}
+    />
+  );
 }
 function Editor({ snapshot }: { snapshot: FormSnapshot }) {
   const { rules: initialRules, ...initialValues } = snapshot.definition;
@@ -416,7 +449,8 @@ function Editor({ snapshot }: { snapshot: FormSnapshot }) {
           </button>
         </nav>
         {previewOpen && (
-          <DraftPreview
+          <WorkspacePreview
+            workspaceId={snapshot.workspaceId}
             definition={definition}
             onClose={() => setPreviewOpen(false)}
           />

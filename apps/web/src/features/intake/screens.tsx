@@ -21,6 +21,7 @@ export function RespondentFrame({
   card = false,
   embed = false,
   badge = true,
+  preview = false,
   children,
 }: {
   business?: string;
@@ -29,8 +30,11 @@ export function RespondentFrame({
   embed?: boolean;
   /** False only when the workspace plan removes "Powered by Snapform". */
   badge?: boolean;
+  /** Shown over the editor, which already has the page's main landmark. */
+  preview?: boolean;
   children?: ReactNode;
 }) {
+  const Main = preview ? 'div' : 'main';
   const shell = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const element = shell.current;
@@ -56,9 +60,12 @@ export function RespondentFrame({
           {title && <h1>{title}</h1>}
         </header>
       )}
-      <main id="main" className={'intake-main' + (card ? ' intake-card' : '')}>
+      <Main
+        id={preview ? undefined : 'main'}
+        className={'intake-main' + (card ? ' intake-card' : '')}
+      >
         {children}
-      </main>
+      </Main>
       <footer className="intake-footer">
         <nav aria-label="Help and privacy">
           <a href="/privacy" target="_blank" rel="noopener">
@@ -115,15 +122,18 @@ function Privacy({
   onClear,
 }: {
   children: ReactNode;
-  onClear: () => void;
+  /** A preview saves nothing, so it has nothing to clear. */
+  onClear?: () => void;
 }) {
   return (
     <details className="intake-privacy">
       <summary>Saving and privacy</summary>
       <p>{children}</p>
-      <button type="button" className="intake-text-button" onClick={onClear}>
-        Clear saved answers
-      </button>
+      {onClear && (
+        <button type="button" className="intake-text-button" onClick={onClear}>
+          Clear saved answers
+        </button>
+      )}
     </details>
   );
 }
@@ -145,7 +155,7 @@ export function Welcome({
   busy: boolean;
   onStart: () => void;
   onRetryCheck: () => void;
-  onClear: () => void;
+  onClear?: () => void;
   children?: ReactNode;
 }) {
   return (
@@ -206,7 +216,7 @@ export function Receipt({
   sessionId: string;
   ending?: { title: string; description: string };
   onAnother: () => void;
-  onClear: () => void;
+  onClear?: () => void;
 }) {
   return (
     <section className="intake-completion">

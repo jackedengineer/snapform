@@ -426,6 +426,7 @@ export function GuestEditor({
       {previewing && (
         <DraftPreview
           definition={definition}
+          business={draft.business.trim() || undefined}
           onClose={() => setPreviewing(false)}
         />
       )}
