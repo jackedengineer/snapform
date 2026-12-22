@@ -13,6 +13,7 @@ import type { Database, Transaction } from './client.ts';
 import { inWorkspace } from './workspaces.ts';
 import { formDraft } from './form-schema.ts';
 import { formVersion, formPublication } from './publication-schema.ts';
+import { formEmailSettings } from './notification-schema.ts';
 type Connection = Database | Transaction;
 const identity = publishFormSchema.shape.versionId;
 async function readPublication(
@@ -190,6 +191,13 @@ export async function publishForm(
         },
       })
       .catch(liveFormLimit);
+    // A first publish turns owner emails on, so no enquiry goes unseen. A choice
+    // already saved, and every later publish, is left alone.
+    if (number === 1)
+      await tx
+        .insert(formEmailSettings)
+        .values({ workspaceId, formId, enabled: true, updatedBy: actor })
+        .onConflictDoNothing();
     return {
       versionId: input.versionId,
       number,

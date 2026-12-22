@@ -89,7 +89,7 @@ Viewer is intentionally allowed sensitive intake access; label this in the invit
 
 **FR-24 — Export.** Authorized asynchronous CSV with stable IDs, original versioned labels, typed values, status and version; temporary signed download. Accept: safe spreadsheet handling for formula-leading cells; exports enforce tenant scope and deletion state; large exports do not block submission traffic. Historical field meanings are never inferred from current labels.
 
-**FR-25 — Email notification.** Send to verified workspace member recipients after submission; minimal metadata and authenticated response link by default. Accept: delivery attempt/remote ID recorded; suppression/bounce visible; notifications cannot send arbitrary respondent text to an unverified address. Optional respondent receipts and campaigns are deferred.
+**FR-25 — Email notification.** Send to the verified workspace owner after submission, with the client’s answers and an authenticated response link; on from a form’s first publish, and the owner can turn it off (decided 22 December 2026, replacing metadata-only emails). Uploaded files are counted, never attached or linked. Accept: delivery attempt/remote ID recorded; suppression/bounce visible; notifications cannot send arbitrary respondent text to an unverified address. Optional respondent receipts and campaigns are deferred.
 
 **FR-26 — Outbound webhook.** One endpoint per form initially, HTTPS, versioned payload, HMAC event/timestamp/body signature and documented retry contract. Accept: preview and test event; stable event ID; SSRF controls at registration and connection, redirects disabled; network timeouts bounded; failures retain response and delivery evidence.
 

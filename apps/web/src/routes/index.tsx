@@ -32,7 +32,7 @@ const proof = [
   ],
   [
     'Every response, safely delivered',
-    'Each response is saved before the client sees a confirmation. Read it in your inbox, export CSV, get an email alert or send it on with signed webhooks and a delivery history.',
+    'Each response is saved before the client sees a confirmation. Read it in your inbox, get it by email, export CSV or send it on with signed webhooks and a delivery history.',
   ],
 ];
 

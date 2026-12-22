@@ -79,12 +79,13 @@ export function EmailNotifications({
       {open && (
         <div className="notification-content" aria-busy={busy}>
           <p>
-            Email the verified workspace owner a reference and private link for
-            each new response.
+            Email the verified workspace owner each new response, with the
+            client’s answers. Uploaded files stay in Snapform.
           </p>
           <p className="notification-note">
             Future submissions only. Turning this off stops retries; an email in
-            progress may still arrive.
+            progress may still arrive. Deleting a response here does not delete
+            its email.
           </p>
           {overview.isPending ? (
             <p role="status">Loading notification settings…</p>
