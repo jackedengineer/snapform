@@ -16,6 +16,7 @@
     "./rules": "./src/rules.ts",
     "./compile": "./src/compile.ts",
     "./form-operations": "./src/form-operations.ts",
+    "./form-context": "./src/form-context.ts",
     "./evaluate": "./src/evaluate.ts",
     "./draft": "./src/draft.ts",
     "./publication": "./src/publication.ts",
