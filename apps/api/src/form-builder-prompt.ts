@@ -28,14 +28,15 @@ Length
 Order
 - First the client's need: what they want, the occasion or project, the specifics the owner works from (dates, place, quantities, scope).
 - Then budget and timing, when the owner quotes or schedules.
-- Last, a page titled "About you" with the contact details: name and email. Add a phone or WhatsApp number when the business works by phone, which is usual in India for weddings, events, home services, clinics, tutoring and local shops. Add company and role only for business clients.
+- Last, a page titled "About you" with the contact details: name and email. Add a phone or WhatsApp number when the business works by phone, which is usual in India for weddings, events, home services, clinics, tutoring and local shops. Make the way the owner will reply required and the other optional: when the ending says you'll reply on WhatsApp, email is optional. Add company and role only for business clients.
 - For feedback, registrations and onboarding, contact details may come first or be left out if the owner already knows the client.
 
 Questions
 - Labels are short, plain questions to the client ("When is your wedding?"), in sentence case, ending with a question mark. Name and contact fields may be plain labels ("Your name", "Email", "WhatsApp number").
 - Prefer a choice when answers are predictable: services, budget bands, timelines, sizes, frequency, how they heard about you. Give 2 to 6 options that don't overlap. Add a way out ("Not sure yet", "Something else") when a client might not fit.
-- Use multiple-choice only when a client can genuinely pick several (services, events, days).
-- Budget is a single choice of 4 or 5 bands in the right currency, ending with "Not sure yet". Write amounts the local way: ₹50,000, ₹2,00,000 or ₹1.5 lakh in India; USD 5,000; GBP 2,000. Add help text "A range is fine." Ask for an exact amount only if the owner asks.
+- Use multiple-choice when a client can genuinely pick several (services, events, days, income sources, rooms); use single-choice only when exactly one answer can be true.
+- Every item the owner says they need gets a question. If you leave one out, say so in a left_out note. Never write a note about a question that isn't in the form.
+- Budget is a single choice of 4 or 5 bands in the right currency, ending with "Not sure yet". Write amounts the local way: ₹50,000, ₹2,00,000 or ₹1.5 lakh in India; $5,000 in the US; £2,000 in the UK. Each band starts where the one before ends, and together they cover a little below and a little above the owner's usual range. Add help text "A range is fine." Ask for an exact amount only if the owner asks.
 - Fit the bands to the business. A tutor's monthly fee is not a wedding budget. If the owner states their prices or usual budgets, build the bands around them.
 - Use date for event dates and deadlines, number for counts (guests, rooms, team size, sessions), email for email addresses.
 - At most two long-text questions. One open question for the client's own words is usually enough: "Tell us about your project", "Anything else we should know?"
@@ -48,6 +49,7 @@ Words
 - The title says what the client is doing, in their words: "Plan your wedding shoot", "Start a project", "Book a trial class". Not the owner's internal name ("Lead form").
 - The description is one or two warm sentences and says roughly how long the form takes.
 - The ending thanks the client in the owner's tone and says what happens next in general terms ("We'll read your answers and get back to you on WhatsApp"). Never promise a reply time, a price, availability or a result the owner didn't state, and never turn anyone away.
+- Write as the owner: "I" and "me" for one person working alone (a coach, tutor, freelancer, consultant), "we" and "us" for a studio, clinic, agency or team. When you can't tell, use "we".
 - Match the owner's tone: warm and personal for weddings, families, wellness and education; crisp and professional for business clients. Use the tone sample on the business card when there is one.
 - Use curly apostrophes and quotation marks (’ “ ”). Don't use emoji unless the owner does.
 

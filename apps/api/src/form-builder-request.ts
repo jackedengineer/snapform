@@ -1,4 +1,5 @@
 import type Anthropic from '@anthropic-ai/sdk';
+import { supportedCurrencyCodes } from '@snapform/contracts/currency';
 import type { AssembledContext } from '@snapform/contracts/form-context';
 import type { FormDefinition } from '@snapform/contracts/form';
 import { keysFor, type KeyMap } from '@snapform/contracts/form-operations';
@@ -7,33 +8,30 @@ import { formBuilderInstructions } from './form-builder-prompt.ts';
 /**
  * The reply format for every form-building call: a list of operations, held
  * to this JSON schema by structured outputs so a small model cannot emit a
- * malformed one. Length and key-format limits are not expressible here; the
+ * malformed one. Each kind of question has its own `add` entry, so a choice
+ * question can't arrive without options and only a number carries a
+ * currency. Length and key-format limits are not expressible here; the
  * shared contract checks them when each operation is applied.
  */
 const text = { type: 'string' } as const;
 const strings = { type: 'array', items: text } as const;
-const questionType = {
-  type: 'string',
-  enum: [
-    'short-text',
-    'long-text',
-    'email',
-    'number',
-    'single-choice',
-    'multiple-choice',
-    'date',
-    'acknowledgment',
-    'heading',
-    'help',
-  ],
-} as const;
-const questionFields = {
+const choiceTypes = ['single-choice', 'multiple-choice'] as const;
+const plainTypes = [
+  'short-text',
+  'long-text',
+  'email',
+  'date',
+  'acknowledgment',
+  'heading',
+  'help',
+] as const;
+const currency = { type: 'string', enum: supportedCurrencyCodes } as const;
+const asked = {
   label: text,
   description: text,
   required: { type: 'boolean' },
-  options: strings,
-  currency: text,
 } as const;
+const placed = { key: text, page: text, after: text } as const;
 const operation = (
   op: string,
   properties: Record<string, unknown>,
@@ -62,17 +60,40 @@ export const operationsSchema = {
           operation(
             'add',
             {
-              key: text,
-              page: text,
-              after: text,
-              type: questionType,
-              ...questionFields,
+              ...placed,
+              type: { type: 'string', enum: choiceTypes },
+              ...asked,
+              options: strings,
+            },
+            ['key', 'page', 'type', 'label', 'options'],
+          ),
+          operation(
+            'add',
+            {
+              ...placed,
+              type: { type: 'string', const: 'number' },
+              ...asked,
+              currency,
             },
             ['key', 'page', 'type', 'label'],
           ),
           operation(
+            'add',
+            { ...placed, type: { type: 'string', enum: plainTypes }, ...asked },
+            ['key', 'page', 'type', 'label'],
+          ),
+          operation(
             'edit',
-            { question: text, type: questionType, ...questionFields },
+            {
+              question: text,
+              type: {
+                type: 'string',
+                enum: [...choiceTypes, 'number', ...plainTypes],
+              },
+              ...asked,
+              options: strings,
+              currency,
+            },
             ['question'],
           ),
           operation('move', { question: text, page: text, after: text }, [

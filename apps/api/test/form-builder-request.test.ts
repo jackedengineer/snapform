@@ -34,31 +34,45 @@ describe('the worked example in the instructions', () => {
 
   it('only uses fields the reply schema allows', () => {
     const { operations } = JSON.parse(examplePart) as {
-      operations: { op: string }[];
+      operations: Record<string, unknown>[];
     };
-    const variants = operationsSchema.properties.operations.items.anyOf;
     for (const operation of operations) {
       expect(formOperationSchema.safeParse(operation).success).toBe(true);
-      const variant = variants.find(
-        (candidate) => candidate.properties.op.const === operation.op,
-      );
-      expect(variant).toBeDefined();
-      for (const field of Object.keys(operation))
-        expect(Object.keys(variant!.properties)).toContain(field);
-      for (const field of variant!.required)
-        expect(Object.keys(operation)).toContain(field);
+      expect(fits(operation)).toBe(true);
     }
   });
 });
 
+type Variant = {
+  properties: Record<string, { const?: string; enum?: readonly string[] }>;
+  required: readonly string[];
+  additionalProperties: boolean;
+};
+const variants = operationsSchema.properties.operations.items
+  .anyOf as readonly Variant[];
+
+/** Whether some variant of the reply format accepts this operation. */
+const fits = (operation: Record<string, unknown>) =>
+  variants.some(
+    (variant) =>
+      Object.entries(operation).every(([field, value]) => {
+        const rule = variant.properties[field];
+        if (!rule) return false;
+        if (rule.const !== undefined) return rule.const === value;
+        if (rule.enum) return rule.enum.includes(value as string);
+        return true;
+      }) && variant.required.every((field) => field in operation),
+  );
+
 describe('operationsSchema', () => {
-  it('has one variant per operation the contract accepts, with no extras', () => {
-    const variants = operationsSchema.properties.operations.items.anyOf;
+  it('has a variant per operation, with a separate one per kind of question', () => {
     expect(variants.map((variant) => variant.properties.op.const)).toEqual([
       'form',
       'add_page',
       'page',
       'remove_page',
+      'add',
+      'add',
       'add',
       'edit',
       'move',
@@ -68,6 +82,39 @@ describe('operationsSchema', () => {
     ]);
     for (const variant of variants)
       expect(variant.additionalProperties).toBe(false);
+  });
+
+  it('cannot express a choice question without options, or a currency on text', () => {
+    const base = { op: 'add', key: 'q1', page: 'p1', label: 'Budget' };
+    expect(fits({ ...base, type: 'single-choice' })).toBe(false);
+    expect(
+      fits({ ...base, type: 'single-choice', currency: 'INR', options: ['A'] }),
+    ).toBe(false);
+    expect(fits({ ...base, type: 'short-text', options: ['A'] })).toBe(false);
+    expect(fits({ ...base, type: 'short-text', currency: 'INR' })).toBe(false);
+    expect(fits({ ...base, type: 'number', currency: 'XYZ' })).toBe(false);
+    expect(fits({ ...base, type: 'number', currency: 'INR' })).toBe(true);
+  });
+
+  it('accepts only questions that Snapform can build', () => {
+    const blank = blankForm();
+    const minimal = variants
+      .filter((variant) => variant.properties.op.const === 'add')
+      .flatMap((variant) => variant.properties.type.enum ?? [])
+      .map((type, index) => ({
+        op: 'add',
+        key: `q${index + 1}`,
+        page: 'p1',
+        type,
+        label: 'A question',
+        ...(type === 'single-choice' || type === 'multiple-choice'
+          ? { options: ['Yes', 'No'] }
+          : {}),
+      }));
+    expect(minimal.every(fits)).toBe(true);
+    expect(
+      applyOperations(blank.definition, blank.keys, minimal).skipped,
+    ).toEqual([]);
   });
 });
 
