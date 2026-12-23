@@ -24,9 +24,11 @@ An owner should get a publishable form from one or two sentences, typed or dicta
 
 | Step                                                                 | Starting model                                      | Escalation                                 |
 | -------------------------------------------------------------------- | --------------------------------------------------- | ------------------------------------------ |
-| Build a new form from a description                                  | Haiku 5.5, compared with Sonnet 5.6 on the test set | Sonnet when Haiku's draft fails the checks |
+| Build a new form from a description                                  | Sonnet 5.6, at low effort                           | Opus only on test-set evidence             |
 | The one repair pass, and changes that restructure a form             | Sonnet 5.6                                          | Opus only on test-set evidence             |
 | Small changes and reading the business card from what the owner said | Haiku 5.5                                           | Sonnet when the change fails the checks    |
+
+**First test-set result, 23 December 2026.** On 30 made-up businesses (`apps/api/eval/form-builder/`), judged blind by Claude Opus 5.6 against frozen Opus forms, Sonnet 5.6 at low effort built forms about as good as Opus (the judge preferred neither in most pairs) in less time. Haiku 5.5 fell well short even at high effort, where it was also slower than Sonnet, so new forms start on Sonnet. Haiku stays the candidate for small changes once a test set for changes exists. One judging pass over 30 cases can't separate small differences; rerun the set with repetitions before changing a model on a narrow margin.
 
 The model's reply is constrained to a JSON schema of the operation vocabulary (structured outputs), so a small model cannot produce malformed operations; the server still checks each one. Effort is set explicitly on every call and is part of what the test set compares. Sonnet requests send server-side refusal fallbacks. If Opus is ever used, its 30-day data retention must be stated on the privacy page.
 
