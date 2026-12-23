@@ -125,3 +125,19 @@ version to stop new webhook claims without deleting its ledger, then roll back
 API/web if needed. Preserve the expanded schema and signing material. Expired
 sending leases become Unknown; reconcile before explicitly replaying them.
 A code rollback cannot undo an external receiver's action.
+
+## AI form building
+
+Owners build forms from a description through `POST /api/v1/workspaces/:id/forms/build`
+(ADR-026). It runs only when `AI_FORM_BUILDING` is `"on"` in
+`apps/api/wrangler.jsonc` **and** the `ANTHROPIC_API_KEY` secret is set;
+`GET /api/v1/features` tells the browser whether to show the box.
+
+- The key belongs to the **Snapform** workspace in the Claude Console, which has
+  a monthly spend limit. Never use a key from another workspace, or the limit
+  doesn't apply. Set it with `wrangler secret put` from private stdin.
+- To switch it off at once, set `AI_FORM_BUILDING` to `"off"` and deploy the API,
+  or delete the secret. The box disappears; nothing else changes.
+- When the limit is reached, Anthropic refuses requests and owners see "Couldn't
+  build it this time". Logs carry the `ai_form_build` event with token counts,
+  never the description or the form.
