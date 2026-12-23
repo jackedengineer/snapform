@@ -33,6 +33,7 @@ export default defineConfig({
         'packages/contracts/src/compile.ts',
         'packages/contracts/src/form-operations.ts',
         'packages/contracts/src/form-context.ts',
+        'packages/contracts/src/form-build.ts',
         'packages/contracts/src/evaluate.ts',
         'packages/contracts/src/draft.ts',
         'packages/contracts/src/intake-progress.ts',

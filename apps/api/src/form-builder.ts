@@ -1,9 +1,7 @@
 import Anthropic from '@anthropic-ai/sdk';
 import type { Request, Response } from 'express';
-import {
-  assembleContext,
-  buildRequestSchema,
-} from '@snapform/contracts/form-context';
+import { assembleContext } from '@snapform/contracts/form-context';
+import { buildRequestSchema } from '@snapform/contracts/form-build';
 import { applyOperations } from '@snapform/contracts/form-operations';
 import {
   blankForm,
@@ -155,6 +153,17 @@ export async function buildForm({
   } catch {
     return fail('AI_FAILED');
   }
+}
+
+/** What GET /api/v1/features tells the browser; it shows the describe box only when true. */
+export function featuresBody(settings: {
+  AI_FORM_BUILDING?: string;
+  ANTHROPIC_API_KEY?: string;
+}) {
+  return {
+    formBuilding:
+      settings.AI_FORM_BUILDING === 'on' && !!settings.ANTHROPIC_API_KEY,
+  };
 }
 
 const routePattern =
