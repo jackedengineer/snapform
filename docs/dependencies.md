@@ -83,3 +83,9 @@ a fresh Node process imported it in 8.01 ms; parsing 1,000 listing entries took
 Browser/API/Jobs bundle cost remains zero and is checked by the application build.
 Its [documented parser](https://github.com/rgrove/parse-xml) does not resolve external
 DTDs/entities; the reader also rejects DOCTYPE before parsing and bounds body size.
+
+## AI form building (ADR-026)
+
+`@anthropic-ai/sdk` 1.25.0 (Apache-2.0) is the official client for the Claude API, the only AI provider (ADR-026). It is an API Worker dependency and never reaches a browser. It supplies typed request and response shapes, streaming with structured outputs, retries with backoff and typed errors; a hand-written `fetch` client would have to re-implement and keep up with all of those as the API changes. Its three transitive dependencies are `standardwebhooks`, `json-schema-to-ts` and `@opentelemetry/api`. The first slice imports only its types, so it adds nothing to the Worker bundle yet; the bundle size is measured and recorded here when the first call lands.
+
+`@opentelemetry/api` 1.10.0 (Apache-2.0) is a root development dependency for one reason: the SDK depends on it, and it is also an optional peer of Drizzle and Better Auth. Without it at the workspace root, pnpm installs two copies of Drizzle (one per peer set) and their types no longer match. Declaring it once keeps a single copy. Snapform's code does not import it.

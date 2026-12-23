@@ -9,6 +9,7 @@
     "test:integration": "node --env-file-if-exists=.dev.vars ../../node_modules/vitest/vitest.mjs run --config vitest.integration.config.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "1.25.0",
     "@better-auth/drizzle-adapter": "1.7.14",
     "@snapform/contracts": "workspace:*",
     "@snapform/database": "workspace:*",
