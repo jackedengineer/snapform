@@ -13,7 +13,7 @@
 7. Supported first-source import with compatibility/path review and controlled cutover.
 8. Retention/deletion, abuse reporting, monitoring, audit, access review, tested backups/restores, accessibility/security/performance evidence and operating ownership.
 
-No generic CRM, form payments, bookings, signatures, voice, offline client, enterprise controls or broad connector catalog in V1. Native file scanning uses a gated Cloudflare workload; if it cannot meet requirements, file release is blocked rather than silently changing platform.
+No generic CRM, form payments, bookings, signatures, voice for clients (owners may dictate forms, ADR-026), offline client, enterprise controls or broad connector catalog in V1. Native file scanning uses a gated Cloudflare workload; if it cannot meet requirements, file release is blocked rather than silently changing platform.
 
 ## Order of delivery
 

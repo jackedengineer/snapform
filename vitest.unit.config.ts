@@ -3,6 +3,7 @@ export default defineConfig({
   test: {
     include: [
       'packages/contracts/**/*.test.ts',
+      'apps/api/eval/**/*.test.ts',
       'apps/web/src/*.test.ts',
       'apps/web/src/features/auth/api.test.ts',
       'apps/web/src/features/auth/redirect.test.ts',
@@ -30,6 +31,8 @@ export default defineConfig({
         'packages/contracts/src/answers.ts',
         'packages/contracts/src/rules.ts',
         'packages/contracts/src/compile.ts',
+        'packages/contracts/src/form-operations.ts',
+        'packages/contracts/src/form-context.ts',
         'packages/contracts/src/evaluate.ts',
         'packages/contracts/src/draft.ts',
         'packages/contracts/src/intake-progress.ts',

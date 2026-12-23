@@ -12,7 +12,7 @@
 
 1. Trust comes from visible state: saved, proposed, confirmed, published and delivered mean different things.
 2. The primary action belongs to the current job: add/edit in Build, verify in Test, commit in Publish, review in intake, recover in Deliveries.
-3. AI appears as optional assistance. It cannot occupy the whole editor or hide ordinary fields.
+3. Describing a form is the default way to start (ADR-026). Manual building stays one tap away, every AI change is an ordinary highlighted, undoable edit, and nothing depends on AI being available.
 4. Keep operational screens dense enough to work; give respondent screens space to think.
 5. Use plain factual copy, specific validation errors and evidence-linked interpretation.
 

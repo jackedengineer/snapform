@@ -101,7 +101,7 @@ Viewer is intentionally allowed sensitive intake access; label this in the invit
 
 ## 8. AI — P0 with per-form opt-in
 
-**FR-30 — Authoring generation.** Prompt/pasted brief produces supported typed operations against a base revision. Accept: at most one bounded repair pass; compiled proposal diff before apply; unsupported requirements listed; stale proposal requires rebase/review; AI never publishes or alters billing/destination authorization.
+**FR-30 — Authoring generation.** Prompt/pasted brief produces supported typed operations against a base revision. Accept: at most one bounded repair pass; compiled result applied to the draft with the changes highlighted and one-step undo (ADR-026); unsupported requirements listed; stale proposal requires rebase/review; AI never publishes or alters billing/destination authorization.
 
 **FR-31 — Guided completion.** Standard fields are default; respondent may select guided help. English only; ≤12 user turns/session, ≤2 clarification follow-ups per field and ≤4 total, ≤30k input/3k output tokens cumulative, with a stricter monetary reservation cap. Accept: no duplicate accepted turn on retry; corrections recompute applicability; timeout, refusal, limit and provider outage preserve committed answers and expose fields immediately. These limits are initial policy values subject to evaluation.
 
