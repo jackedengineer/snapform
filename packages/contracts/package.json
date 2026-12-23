@@ -15,6 +15,7 @@
     "./answers": "./src/answers.ts",
     "./rules": "./src/rules.ts",
     "./compile": "./src/compile.ts",
+    "./form-operations": "./src/form-operations.ts",
     "./evaluate": "./src/evaluate.ts",
     "./draft": "./src/draft.ts",
     "./publication": "./src/publication.ts",
