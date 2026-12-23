@@ -11,6 +11,8 @@ import { useAccountUser } from '../auth/AccountLayout';
 import { fetchForms, createFormRequest, FormRequestError } from './api';
 import { newBlankDefinition } from './new-form';
 import { starters, newStarterDefinition, type StarterId } from './starters';
+import { DescribeForm } from './DescribeForm';
+import { formBuildingAvailable } from './form-building';
 import { RetentionSettings } from './RetentionSettings';
 import './retention.css';
 import {
@@ -80,6 +82,11 @@ export function WorkspaceForms({ workspaceId }: { workspaceId: string }) {
     busy = useRef(false);
   const mutation = useMutation({
     mutationFn: (input: CreateForm) => createFormRequest(workspaceId, input),
+  });
+  const building = useQuery({
+    queryKey: ['features'],
+    queryFn: formBuildingAvailable,
+    staleTime: 5 * 60 * 1000,
   });
   async function create(starter?: StarterId) {
     if (busy.current || blocksWrites) return;
@@ -195,6 +202,33 @@ export function WorkspaceForms({ workspaceId }: { workspaceId: string }) {
               </button>
             </p>
           )}
+          {can(query.data.workspace.role, 'forms.write') &&
+            building.data === true && (
+              <DescribeForm
+                workspaceId={workspaceId}
+                disabled={blocksWrites}
+                save={async (definition) => {
+                  const form = await createFormRequest(workspaceId, {
+                    id: crypto.randomUUID(),
+                    definition,
+                  });
+                  cache.setQueryData(
+                    ['draft', user.id, workspaceId, form.id],
+                    form,
+                  );
+                  void cache.invalidateQueries({
+                    queryKey: ['forms', user.id, workspaceId],
+                  });
+                  return form.id;
+                }}
+                open={(formId) =>
+                  void navigate({
+                    to: '/workspaces/$workspaceId/forms/$formId',
+                    params: { workspaceId, formId },
+                  })
+                }
+              />
+            )}
           {can(query.data.workspace.role, 'forms.write') && (
             <section className="form-starters" aria-labelledby="starter-title">
               <div className="starter-heading">
