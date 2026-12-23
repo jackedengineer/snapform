@@ -5,7 +5,7 @@ import type { Block, FormDefinition } from './form.ts';
 import type { Condition, Rule } from './rules.ts';
 
 /**
- * The small instructions an AI model writes, one JSON object per line, to
+ * The small instructions an AI model writes, as a list of JSON objects, to
  * build or change a form (ADR-026). The model never sees real identities: it
  * refers to pages, questions and endings by short keys (p1, q3, e1) and picks
  * new q and p keys for what it adds. Everything here is untrusted input until
