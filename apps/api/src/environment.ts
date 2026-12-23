@@ -10,6 +10,9 @@ export interface AuthEnvironment extends RazorpayEnvironment {
   TURNSTILE_SITE_KEY?: string;
   TURNSTILE_SECRET_KEY?: string;
   AUTH_ALLOWED_RECIPIENT?: string;
+  // AI form building (ADR-026): off unless AI_FORM_BUILDING is "on".
+  ANTHROPIC_API_KEY?: string;
+  AI_FORM_BUILDING?: string;
   AUTH_RATE_LIMIT: RateLimit;
   WRITE_RATE_LIMIT: RateLimit;
   PRIVATE_IP_RATE_LIMIT: RateLimit;

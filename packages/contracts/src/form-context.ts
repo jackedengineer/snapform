@@ -201,3 +201,8 @@ function words(text: string) {
     .filter((word) => word.length >= 3 && !ignored.has(word))
     .map((word) => word.replace(/s$/, ''));
 }
+
+/** What the owner sends to have a form built: their description, typed or dictated. */
+export const buildRequestSchema = z.strictObject({
+  request: z.string().check(z.minLength(3), z.maxLength(4000)),
+});

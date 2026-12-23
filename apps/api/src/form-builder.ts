@@ -1,0 +1,236 @@
+import Anthropic from '@anthropic-ai/sdk';
+import type { Request, Response } from 'express';
+import {
+  assembleContext,
+  buildRequestSchema,
+} from '@snapform/contracts/form-context';
+import { applyOperations } from '@snapform/contracts/form-operations';
+import {
+  blankForm,
+  formBuilderMessages,
+  operationsSchema,
+} from './form-builder-request.ts';
+import { operationReader } from './form-builder-stream.ts';
+
+/** One call to Claude: the reply's text as it streams, then how it ended. */
+export type WriteForm = (
+  request: ReturnType<typeof formBuilderMessages>,
+  signal: AbortSignal,
+) => {
+  text: AsyncIterable<string>;
+  final: () => Promise<{
+    stopReason: string | null;
+    model: string;
+    usage: { input_tokens: number; output_tokens: number };
+  }>;
+};
+
+// Chosen on the form-building test set (ADR-026, apps/api/eval/form-builder).
+const model = 'claude-sonnet-5-6';
+
+export function makeFormWriter(apiKey: string): WriteForm {
+  const client = new Anthropic({ apiKey, maxRetries: 1, timeout: 60_000 });
+  return ({ system, messages }, signal) => {
+    const stream = client.beta.messages.stream(
+      {
+        model,
+        max_tokens: 16000,
+        system,
+        messages,
+        thinking: { type: 'adaptive' },
+        output_config: {
+          effort: 'low',
+          format: { type: 'json_schema', schema: operationsSchema },
+        },
+        betas: ['server-side-fallback-2026-07-01'],
+        fallbacks: 'default',
+      },
+      { signal },
+    );
+    return {
+      text: (async function* () {
+        for await (const event of stream)
+          if (
+            event.type === 'content_block_delta' &&
+            event.delta.type === 'text_delta'
+          )
+            yield event.delta.text;
+      })(),
+      final: async () => {
+        const message = await stream.finalMessage();
+        return {
+          stopReason: message.stop_reason,
+          model: message.model,
+          usage: message.usage,
+        };
+      },
+    };
+  };
+}
+
+type Summary = {
+  outcome: 'built' | 'failed';
+  code?: 'INCOMPLETE' | 'REFUSED' | 'EMPTY' | 'AI_FAILED';
+  model?: string;
+  usage?: { input_tokens: number; output_tokens: number };
+  operations: number;
+  skipped: number;
+};
+
+/**
+ * Builds a new form from the owner's description. Each operation is checked
+ * by the shared contract as soon as it has streamed in; the owner gets the
+ * draft after every one that applies, then the finished form. Operations are
+ * re-applied from the blank form each time with the same ids, so every draft
+ * extends the one before.
+ */
+export async function buildForm({
+  request,
+  write,
+  send,
+  signal,
+}: {
+  request: string;
+  write: WriteForm;
+  send: (event: 'draft' | 'done' | 'error', data: unknown) => void;
+  signal: AbortSignal;
+}): Promise<Summary> {
+  const blank = blankForm();
+  const ids: string[] = [];
+  const apply = (operations: unknown[]) => {
+    let next = 0;
+    return applyOperations(
+      blank.definition,
+      blank.keys,
+      operations,
+      () => (ids[next++] ??= crypto.randomUUID()),
+    );
+  };
+  const context = assembleContext({ request });
+  const operations: unknown[] = [];
+  let result = apply([]);
+  const fail = (code: NonNullable<Summary['code']>, extra = {}): Summary => {
+    send('error', { code });
+    return {
+      outcome: 'failed',
+      code,
+      operations: operations.length,
+      skipped: result.skipped.length,
+      ...extra,
+    };
+  };
+  try {
+    const reply = write(formBuilderMessages({ request, context }), signal);
+    const read = operationReader();
+    for await (const chunk of reply.text)
+      for (const operation of read(chunk)) {
+        operations.push(operation);
+        result = apply(operations);
+        const applied = !result.skipped.some(
+          (skip) => skip.index === operations.length - 1,
+        );
+        // Notes change nothing on screen; they arrive with the finished form.
+        if (
+          applied &&
+          (operation as { op?: unknown } | undefined)?.op !== 'note'
+        )
+          send('draft', { definition: result.definition });
+      }
+    const ended = await reply.final();
+    const seen = { model: ended.model, usage: ended.usage };
+    if (ended.stopReason === 'refusal') return fail('REFUSED', seen);
+    if (ended.stopReason !== 'end_turn') return fail('INCOMPLETE', seen);
+    if (result.skipped.length === operations.length) return fail('EMPTY', seen);
+    send('done', {
+      definition: result.definition,
+      notes: result.notes,
+      skipped: result.skipped.length,
+    });
+    return {
+      outcome: 'built',
+      ...seen,
+      operations: operations.length,
+      skipped: result.skipped.length,
+    };
+  } catch {
+    return fail('AI_FAILED');
+  }
+}
+
+const routePattern =
+  /^\/api\/v1\/workspaces\/([A-Fa-f0-9-]{36})\/forms\/build$/;
+export function matchFormBuilderRoute(path: string) {
+  const match = path.match(routePattern);
+  return match ? { workspaceId: match[1]!.toLowerCase() } : null;
+}
+const statuses = new Map([
+  ['WORKSPACE_DELETION_PENDING', 409],
+  ['WORKSPACE_NOT_FOUND', 404],
+  ['FORBIDDEN', 403],
+]);
+
+/**
+ * POST /api/v1/workspaces/:id/forms/build streams server-sent events:
+ * `draft` after each applied operation, then `done` or one `error`. Off
+ * unless AI_FORM_BUILDING is "on" and a key is set. Nothing the owner wrote
+ * or Claude returned is logged; the log line carries counts only.
+ */
+export async function handleFormBuilderRequest(
+  req: Request,
+  res: Response,
+  route: { workspaceId: string },
+  settings: {
+    enabled: boolean;
+    write: WriteForm | null;
+    /** Throws WORKSPACE_NOT_FOUND, FORBIDDEN or WORKSPACE_DELETION_PENDING. */
+    authorize: (workspaceId: string) => Promise<unknown>;
+  },
+) {
+  if (req.method !== 'POST') {
+    res.setHeader('Allow', 'POST');
+    res.status(405).json({ error: { code: 'METHOD_NOT_ALLOWED' } });
+    return;
+  }
+  if (!settings.enabled || !settings.write) {
+    res.status(503).json({ error: { code: 'AI_UNAVAILABLE' } });
+    return;
+  }
+  const input = buildRequestSchema.safeParse(req.body);
+  if (!input.success) {
+    res.status(422).json({ error: { code: 'INVALID_REQUEST' } });
+    return;
+  }
+  try {
+    await settings.authorize(route.workspaceId);
+  } catch (error) {
+    const status =
+      error instanceof Error ? statuses.get(error.message) : undefined;
+    if (!status || !(error instanceof Error)) throw error;
+    res.status(status).json({ error: { code: error.message } });
+    return;
+  }
+  res.status(200);
+  res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
+  res.flushHeaders();
+  const abort = new AbortController();
+  res.on('close', () => abort.abort());
+  const started = performance.now();
+  const summary = await buildForm({
+    request: input.data.request,
+    write: settings.write,
+    signal: abort.signal,
+    send: (event, data) => {
+      if (!res.writableEnded)
+        res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
+    },
+  });
+  console.log(
+    JSON.stringify({
+      event: 'ai_form_build',
+      ...summary,
+      aborted: abort.signal.aborted,
+      durationMs: Math.round(performance.now() - started),
+    }),
+  );
+  res.end();
+}

@@ -18,6 +18,7 @@ import {
 import type { Request, Response, RequestHandler } from 'express';
 import type { Database } from '@snapform/database';
 import { handleWorkspaceRequest, workspacePath } from './workspaces.ts';
+import { inWorkspace } from '@snapform/database/workspaces';
 import { matchFormsRoute, handleFormsRequest } from './forms.ts';
 import {
   matchPublicationRoute,
@@ -27,12 +28,18 @@ import { matchDeletionRoute, handleDeletionRequest } from './deletions.ts';
 import { matchBillingRoute, handleBillingRequest } from './billing.ts';
 import { matchTeamRoute, handleTeamRequest, isTeamWrite } from './team.ts';
 import { makeInviteMailer } from './email.ts';
+import {
+  handleFormBuilderRequest,
+  makeFormWriter,
+  matchFormBuilderRoute,
+} from './form-builder.ts';
 
 export function isPrivatePath(path: string) {
   return (
     path === '/api/v1/me' ||
     path === workspacePath ||
     matchFormsRoute(path) !== null ||
+    matchFormBuilderRoute(path) !== null ||
     matchPublicationRoute(path) !== null ||
     matchResponsesRoute(path) !== null ||
     matchResponseFilesRoute(path) !== null ||
@@ -65,6 +72,8 @@ export const privateBody: RequestHandler = (req, res, next) => {
     matchRetentionRoute(req.path) !== null && req.method === 'PUT';
   const isBilling =
     matchBillingRoute(req.path) !== null && req.method === 'POST';
+  const isBuild =
+    matchFormBuilderRoute(req.path) !== null && req.method === 'POST';
   if (
     !isTeamWrite(req) &&
     !isWebhook &&
@@ -74,6 +83,7 @@ export const privateBody: RequestHandler = (req, res, next) => {
     !isDeletion &&
     !isRetention &&
     !isBilling &&
+    !isBuild &&
     (req.path !== workspacePath || req.method !== 'POST')
   )
     return next();
@@ -99,6 +109,7 @@ export async function handlePrivateRequest(
   const retentionRoute = matchRetentionRoute(req.path);
   const billingRoute = matchBillingRoute(req.path);
   const teamRoute = matchTeamRoute(req.path);
+  const buildRoute = matchFormBuilderRoute(req.path);
   if (req.path === '/api/v1/me') {
     if (req.method !== 'GET') {
       res.setHeader('Allow', 'GET');
@@ -106,6 +117,15 @@ export async function handlePrivateRequest(
     } else res.json({ user });
   } else if (req.path === workspacePath) {
     await handleWorkspaceRequest(req, res, db, user.id);
+  } else if (buildRoute) {
+    const settings = requestScope.getStore()?.environment;
+    const key = settings?.ANTHROPIC_API_KEY;
+    await handleFormBuilderRequest(req, res, buildRoute, {
+      enabled: settings?.AI_FORM_BUILDING === 'on',
+      write: key ? makeFormWriter(key) : null,
+      authorize: (workspaceId) =>
+        inWorkspace(db, user.id, workspaceId, 'forms.write', async () => {}),
+    });
   } else if (deletionRoute) {
     await handleDeletionRequest(req, res, db, user.id, deletionRoute);
   } else if (billingRoute) {
