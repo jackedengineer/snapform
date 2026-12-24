@@ -5,8 +5,9 @@ import type { Today, WaitingEnquiry } from '@snapform/contracts/enquiries';
 import { fetchToday, sendReply, setState, undoReply } from './api';
 import { can } from '@snapform/contracts/workspace';
 import { useBriefs } from './use-briefs';
-import { apply, pick, tomorrowMorning } from './today';
+import { apply, capital, pick, tomorrowMorning } from './today';
 import type { Act } from './today';
+import type { Draft } from './brief';
 export type Notice = {
   text: string;
   /** The act Undo reverses, for as long as that is possible. */
@@ -33,7 +34,6 @@ function show(update: () => void, after: () => void, animate: boolean) {
   else document.startViewTransition(run).ready.catch(() => {});
 }
 const recent = 2 * 60 * 1000;
-const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 export function useToday(userId: string, workspaceId: string) {
   const query = useQuery({
     queryKey: ['today', userId, workspaceId],
@@ -183,7 +183,7 @@ export function useToday(userId: string, workspaceId: string) {
     },
     reply(
       item: WaitingEnquiry & { email: string },
-      { id, body }: { id: string; body: string },
+      { id, body, offerCall = false }: Draft,
       animate: boolean,
       sent: () => void,
     ) {
@@ -193,12 +193,18 @@ export function useToday(userId: string, workspaceId: string) {
           index,
           to: 'done',
           at: new Date().toISOString(),
-          reply: { id, body: body.trim() },
+          reply: { id, body: body.trim(), offerCall },
         },
         `Sending to ${name(item)}.`,
         animate,
         async () => {
-          await sendReply(workspaceId, item.id, { id, to: item.email, body });
+          await sendReply(workspaceId, item.id, {
+            id,
+            to: item.email,
+            body,
+            // An API without call times refuses a field it doesn't know.
+            ...(offerCall && { offerCall }),
+          });
           sent();
         },
       );

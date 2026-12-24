@@ -4,6 +4,7 @@ import type {
   BriefReceipt,
 } from '@snapform/contracts/enquiry-assistant';
 import { readBrief, replyChoices, sourcesOf } from './brief';
+import type { Draft } from './brief';
 const brief: AssistantBrief = {
   spam: false,
   summary: { text: 'Three salons want one booking app.', from: [0] },
@@ -25,8 +26,8 @@ it('fills the box with the first reply, signed by whoever sends it', () => {
   );
   expect(body).toBe(ask);
   expect(options).toEqual([
-    { label: 'Ask what’s missing', body: ask },
-    { label: 'Suggest a call', body: call },
+    { label: 'Ask what’s missing', body: ask, offerCall: false },
+    { label: 'Suggest a call', body: call, offerCall: true },
   ]);
   expect(replyChoices({ brief, failed: null }, undefined, ' ').body).toBe(
     'Hi Priya,\n\nWho writes the text?',
@@ -46,7 +47,36 @@ it('keeps typed words one press away after trying a ready reply', () => {
     'Ananya',
   );
   expect(body).toBe(call);
-  expect(options.at(-1)).toEqual({ label: 'Your version', body: 'Hello' });
+  expect(options.at(-1)).toMatchObject({
+    label: 'Your version',
+    body: 'Hello',
+  });
+});
+it('offers a call with the reply that suggests one, until someone decides', () => {
+  const first = { brief: { ...brief, replies: [brief.replies[1]] }, failed };
+  const offers = (item: Parameters<typeof replyChoices>[0], draft?: Draft) =>
+    replyChoices(item, draft, 'Ananya').offerCall;
+  expect(offers({ ...first, failed: null })).toBe(true);
+  expect(offers({ brief, failed: null })).toBe(false);
+  expect(offers({ brief: null, failed: null })).toBe(false);
+  // Their own earlier words were not about this suggestion.
+  expect(offers(first)).toBe(false);
+  const draft = { id: 'a', body: 'Hello' };
+  expect(offers({ ...first, failed: null }, draft)).toBe(false);
+  expect(offers({ brief, failed: null }, { ...draft, offerCall: true })).toBe(
+    true,
+  );
+});
+it('leaves the call behind when someone goes back to their own words', () => {
+  const own = (body: string) =>
+    replyChoices(
+      { brief, failed: null },
+      { id: 'a', body, own: 'Hello', offerCall: true },
+      'Ananya',
+    ).options.at(-1);
+  expect(own(call)).toMatchObject({ body: 'Hello', offerCall: false });
+  // Their own tick, on their own words, stays.
+  expect(own('Hello')).toMatchObject({ offerCall: true });
 });
 it('starts from the words of a reply that failed', () => {
   const start = replyChoices({ brief, failed }, undefined, 'Ananya');

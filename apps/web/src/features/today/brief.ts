@@ -4,8 +4,14 @@ import type {
   BriefReceipt,
 } from '@snapform/contracts/enquiry-assistant';
 /** `own` is what the person last wrote, kept when they try a ready reply. */
-export type Draft = { id: string; body: string; own?: string };
-type Choice = { label: string; body: string };
+export type Draft = {
+  id: string;
+  body: string;
+  own?: string;
+  /** Whether the client gets a button to pick a call time. */
+  offerCall?: boolean;
+};
+type Choice = { label: string; body: string; offerCall: boolean };
 const labels: Record<AssistantBrief['replies'][number]['intent'], string> = {
   answer: 'Answer them',
   ask: 'Ask what’s missing',
@@ -17,19 +23,27 @@ export function replyChoices(
   { brief, failed }: Pick<WaitingEnquiry, 'brief' | 'failed'>,
   draft: Draft | undefined,
   name: string,
-): { body: string; options: Choice[] } {
+): { body: string; offerCall: boolean; options: Choice[] } {
   const ready = (brief?.replies ?? []).map(({ intent, body }) => ({
     label: labels[intent],
     body: `${body}\n\n${name}`.trim(),
+    offerCall: intent === 'call',
   }));
+  const offerCall =
+    draft?.offerCall ?? (!draft && !failed && ready[0]?.offerCall === true);
   const body = draft?.body ?? failed?.body ?? ready[0]?.body ?? '',
     own = draft?.own ?? failed?.body ?? '';
   const options = [...ready];
   if (own.trim() && !ready.some((reply) => reply.body === own))
-    options.push({ label: 'Your version', body: own });
+    options.push({
+      label: 'Your version',
+      body: own,
+      // A call ticked by a suggestion doesn't follow them back to their words.
+      offerCall: offerCall && own === body,
+    });
   // The one reply already in the box is not a choice.
   const same = options.every((option) => option.body === body);
-  return { body, options: same ? [] : options };
+  return { body, offerCall, options: same ? [] : options };
 }
 /** The client's own words behind a line of the brief. */
 export const sourcesOf = (

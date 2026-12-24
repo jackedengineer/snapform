@@ -31,19 +31,27 @@ export function useReplyDrafts(userId: string, workspaceId: string) {
   return {
     draft: (id: string): Draft | undefined => drafts[id],
     // Every reply has its identity before it is sent, so a repeat is harmless.
-    keep(id: string, body: string): Draft {
-      const draft = latest.current[id] ?? { ...blank(), body, own: body };
+    keep(id: string, body: string, offerCall: boolean): Draft {
+      const draft = {
+        ...(latest.current[id] ?? { ...blank(), body, own: body }),
+        offerCall,
+      };
       change(id, draft);
       return draft;
     },
-    write: (id: string, body: string) =>
-      change(id, { ...(latest.current[id] ?? blank()), body, own: body }),
+    write: (id: string, body: string, offerCall: boolean) =>
+      change(id, {
+        ...(latest.current[id] ?? blank()),
+        body,
+        own: body,
+        offerCall,
+      }),
     // A ready reply goes in the box without losing the words already there.
-    choose: (id: string, body: string) =>
-      change(id, { ...(latest.current[id] ?? blank()), body }),
+    choose: (id: string, body: string, offerCall: boolean) =>
+      change(id, { ...(latest.current[id] ?? blank()), body, offerCall }),
     // A withdrawn reply keeps its words and needs a new identity to be sent.
-    reopen: (id: string, body: string) =>
-      change(id, { ...blank(), body, own: body }),
+    reopen: (id: string, body: string, offerCall = false) =>
+      change(id, { ...blank(), body, own: body, offerCall }),
     // Only the reply that went: an undo may already have reopened the words.
     forget(id: string, sent?: string) {
       if (!sent || latest.current[id]?.id === sent) change(id, null);

@@ -6,7 +6,11 @@ export type Act = Person &
   (
     | { to: 'waiting' }
     | { to: 'later'; until: string }
-    | { to: 'done'; at: string; reply?: { id: string; body: string } }
+    | {
+        to: 'done';
+        at: string;
+        reply?: { id: string; body: string; offerCall?: boolean };
+      }
   );
 const summary = ({
   id,
@@ -40,7 +44,9 @@ export function apply(today: Today, acts: Iterable<Act>): Today {
               ...summary(act.item),
               at: act.at,
               by: null,
-              reply: act.reply ? { ...act.reply, status: 'pending' } : null,
+              reply: act.reply
+                ? { id: act.reply.id, body: act.reply.body, status: 'pending' }
+                : null,
             },
         ...done,
       ];
@@ -73,8 +79,9 @@ export const tomorrowMorning = (now: Date) =>
     now.getDate() + 1,
     9,
   ).toISOString();
-export function returnTime(until: string, now: Date, locale?: string): string {
-  const date = new Date(until),
+/** "today at 9:00", "tomorrow at 9:00" or "Fri 26 Dec at 9:00" */
+export function dayTime(at: string, now: Date, locale?: string): string {
+  const date = new Date(at),
     time = date.toLocaleTimeString(locale, { timeStyle: 'short' }),
     day = dayStart(date);
   const name =
@@ -89,7 +96,7 @@ export function returnTime(until: string, now: Date, locale?: string): string {
               month: 'short',
             })
             .replace(',', '');
-  return `Back ${name} at ${time}`;
+  return `${name} at ${time}`;
 }
 const words: Partial<Record<NonNullable<Done['reply']>['status'], string>> = {
   accepted: 'Sent',
@@ -110,3 +117,5 @@ export function replyTime(minutes: number): string {
   if (count === 1 && unit === 'minute') return 'a minute';
   return `${count} ${unit}${count === 1 ? '' : 's'}`;
 }
+export const capital = (text: string) =>
+  text.charAt(0).toUpperCase() + text.slice(1);
