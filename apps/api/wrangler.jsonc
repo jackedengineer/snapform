@@ -37,6 +37,9 @@
     // Briefs and prepared replies on Today (ADR-028). Also needs migration 0050
     // and, in each workspace, the owner to turn it on.
     "AI_ENQUIRY_ASSISTANT": "on",
+    // Clients pick a call time (ADR-030). Needs migration 0051, and the same
+    // value in apps/jobs/wrangler.jsonc, which sends the emails.
+    "CALL_TIMES": "off",
   },
   "ratelimits": [
     {

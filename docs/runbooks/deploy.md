@@ -52,6 +52,13 @@ at once, set it to `"off"` and deploy the API. Today then shows the plain
 card, "Your business" disappears from the menu, and what owners saved is kept.
 A workspace is read only after its owner turns reading on.
 
+Call times (ADR-030) need migration 0051 applied first. Deploy Jobs, then API,
+then web, all with `CALL_TIMES` set to `"off"`. To switch it on, set `"on"` in
+`apps/jobs/wrangler.jsonc` and deploy Jobs, then the same for the API; Jobs goes
+first because it adds the link to a reply. To switch it off, go in reverse: API,
+then Jobs. Links already sent then say that picking a time isn't available, and
+booked calls and saved hours are kept.
+
 ## Web rollback
 
 Record the current verified version before each deployment. Roll back with:
