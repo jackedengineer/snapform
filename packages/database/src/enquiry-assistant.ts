@@ -4,12 +4,10 @@ import type { Answer } from '@snapform/contracts/answers';
 import {
   businessInputSchema,
   businessSchema,
-  enquiryAssistantBriefSchema,
-} from '@snapform/contracts/enquiry-assistant';
-import type {
-  AssistantBrief,
-  Business,
-} from '@snapform/contracts/enquiry-assistant';
+} from '@snapform/contracts/business';
+import type { Business } from '@snapform/contracts/business';
+import { enquiryAssistantBriefSchema } from '@snapform/contracts/enquiry-assistant';
+import type { AssistantBrief } from '@snapform/contracts/enquiry-assistant';
 import { capabilityHashSchema } from '@snapform/contracts/intake';
 import type { FormDefinition } from '@snapform/contracts/form';
 import type { BusinessProfile } from '@snapform/contracts/form-context';

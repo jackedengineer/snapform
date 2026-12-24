@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { businessInputSchema } from './enquiry-assistant.ts';
+import { businessInputSchema } from './business.ts';
 
 const offer = { text: 'Wedding photography in Jaipur', source: 'owner' };
 const save = (readsEnquiries: boolean, fields: object) =>

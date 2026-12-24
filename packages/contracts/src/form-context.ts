@@ -23,7 +23,7 @@ const line = (max: number) =>
     source,
   });
 
-const cardFields = {
+export const cardFields = {
   offer: { label: 'What we do', max: 240 },
   location: { label: 'Where', max: 80 },
   currency: { label: 'Currency', max: 3 },
@@ -37,7 +37,7 @@ const cardFields = {
   neverAsk: { label: 'Never ask', max: 200 },
   nextStep: { label: 'Usual next step', max: 120 },
 } as const;
-type CardField = keyof typeof cardFields;
+export type CardField = keyof typeof cardFields;
 const fieldOrder = Object.keys(cardFields) as CardField[];
 /** The fields named in the "Used:" line an owner sees after a build. */
 const shownAsUsed: readonly CardField[] = [

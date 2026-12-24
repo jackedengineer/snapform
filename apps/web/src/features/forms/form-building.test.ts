@@ -3,7 +3,6 @@ import type { FormDefinition } from '@snapform/contracts/form';
 import {
   BuildError,
   buildFromDescription,
-  formBuildingAvailable,
   serverEvents,
 } from './form-building';
 import { newBlankDefinition } from './new-form';
@@ -129,16 +128,5 @@ describe('buildFromDescription', () => {
       signal: stopped.signal,
     }).catch((error: unknown) => error);
     expect((failure as BuildError).code).toBe('stopped');
-  });
-});
-
-describe('formBuildingAvailable', () => {
-  it('is on only when the API says so', async () => {
-    vi.stubGlobal('fetch', async () => Response.json({ formBuilding: true }));
-    expect(await formBuildingAvailable()).toBe(true);
-    vi.stubGlobal('fetch', async () => Response.json({ formBuilding: 'yes' }));
-    expect(await formBuildingAvailable()).toBe(false);
-    vi.stubGlobal('fetch', async () => new Response(null, { status: 500 }));
-    expect(await formBuildingAvailable()).toBe(false);
   });
 });

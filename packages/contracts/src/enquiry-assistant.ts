@@ -1,5 +1,4 @@
 import { z } from './zod.ts';
-import { businessProfileSchema } from './form-context.ts';
 
 /** What Claude found in one enquiry, after our checks (ADR-028). */
 export const pointKinds = ['fits', 'concern', 'missing', 'asks'] as const;
@@ -50,20 +49,3 @@ export const briefReceiptSchema = z.union([
 export type BriefReceipt = z.infer<typeof briefReceiptSchema>;
 /** Off for everyone, waiting for this owner to turn it on, or on. */
 export const assistantStates = ['off', 'available', 'on'] as const;
-
-/** The owner's "Your business" page. Reading starts only when this is saved on. */
-export const businessInputSchema = z
-  .strictObject({ readsEnquiries: z.boolean(), profile: businessProfileSchema })
-  .check(
-    z.refine(
-      ({ readsEnquiries, profile }) => !readsEnquiries || profile.fields.offer,
-      'Say what your business does first.',
-    ),
-  );
-export type BusinessInput = z.infer<typeof businessInputSchema>;
-export const businessSchema = z.strictObject({
-  canEdit: z.boolean(),
-  readsEnquiries: z.boolean(),
-  profile: z.nullable(businessProfileSchema),
-});
-export type Business = z.infer<typeof businessSchema>;

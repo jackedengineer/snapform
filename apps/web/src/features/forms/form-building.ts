@@ -143,23 +143,3 @@ export async function buildFromDescription(
     throw new BuildError('failed');
   }
 }
-
-/** Whether the API builds forms from descriptions; off when anything is unclear. */
-export async function formBuildingAvailable() {
-  try {
-    const response = await fetch('/api/v1/features', {
-      cache: 'no-store',
-      signal: AbortSignal.timeout(10000),
-    });
-    if (!response.ok) return false;
-    const body: unknown = await response.json();
-    return (
-      !!body &&
-      typeof body === 'object' &&
-      'formBuilding' in body &&
-      body.formBuilding === true
-    );
-  } catch {
-    return false;
-  }
-}

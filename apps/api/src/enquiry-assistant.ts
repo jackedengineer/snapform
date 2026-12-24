@@ -8,12 +8,9 @@ import type {
   BriefClaim,
   BriefResult,
 } from '@snapform/database/enquiry-assistant';
-import { businessInputSchema } from '@snapform/contracts/enquiry-assistant';
-import type {
-  BriefReceipt,
-  Business,
-  BusinessInput,
-} from '@snapform/contracts/enquiry-assistant';
+import { businessInputSchema } from '@snapform/contracts/business';
+import type { Business, BusinessInput } from '@snapform/contracts/business';
+import type { BriefReceipt } from '@snapform/contracts/enquiry-assistant';
 import {
   checkBrief,
   readableEnquiry,
