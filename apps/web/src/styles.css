@@ -76,64 +76,6 @@ button {
   background: var(--brand-cobalt);
   translate: 0 0.04em;
 }
-.preview-badge {
-  margin-left: 12px;
-  padding: 4px 8px;
-  border: 1px solid var(--border-default);
-  border-radius: 5px;
-  color: var(--text-secondary);
-  font-size: 9px;
-  letter-spacing: 1px;
-  font-weight: 600;
-}
-.topbar-note {
-  color: var(--text-secondary);
-  font-size: 13px;
-}
-.intake-layout {
-  width: min(1240px, 90%);
-  margin: 64px auto 72px;
-  display: grid;
-  grid-template-columns: 1fr 1.05fr;
-  gap: clamp(32px, 6vw, 88px);
-  align-items: start;
-}
-.intro {
-  padding: 22px 0;
-}
-.studio {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 1.3px;
-  margin-bottom: 64px;
-}
-.studio-mark {
-  background: var(--surface-dark);
-  color: var(--brand-highlight);
-  width: 42px;
-  height: 42px;
-  display: grid;
-  place-items: center;
-  font-size: 19px;
-  letter-spacing: -2px;
-  border-radius: 50%;
-}
-.studio div span {
-  display: block;
-  font-size: 11px;
-  letter-spacing: 0;
-  color: var(--text-secondary);
-  font-weight: 450;
-  margin-top: 2px;
-}
-.eyebrow {
-  font-size: 10px;
-  font-weight: 650;
-  letter-spacing: 1.5px;
-}
 h1 {
   font-size: clamp(42px, 4.6vw, 68px);
   line-height: 1.06;
@@ -148,77 +90,6 @@ h1 {
   font-size: 17px;
   line-height: 1.7;
   color: var(--text-secondary);
-}
-.intro-note {
-  display: flex;
-  gap: 16px;
-  align-items: center;
-  margin-top: 42px;
-}
-.intro-note > span {
-  width: 48px;
-  height: 48px;
-  background: var(--brand-highlight);
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  font-size: 26px;
-}
-.intro-note p {
-  color: var(--text-secondary);
-  font-size: 13px;
-  line-height: 1.6;
-}
-.intro-note strong {
-  font-weight: 500;
-  color: var(--text-primary);
-}
-.privacy-note {
-  margin-top: 54px;
-  max-width: 340px;
-  font-size: 12px;
-  color: var(--text-muted);
-}
-.brief-panel {
-  background: var(--surface-panel);
-  padding: 32px 36px;
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-panel);
-  box-shadow: 0 6px 18px #191a1b03;
-  min-width: 0;
-}
-.panel-top {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  align-items: center;
-}
-.step-label {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  color: var(--text-muted);
-  letter-spacing: 0.3px;
-}
-.progress {
-  display: flex;
-  list-style: none;
-  padding: 0;
-  margin: 25px 0 30px;
-  gap: 20px;
-  font-size: 12px;
-  color: var(--text-muted);
-}
-.progress li {
-  border-top: 2px solid var(--border-default);
-  padding-top: 10px;
-  flex: 1;
-}
-.progress li.active {
-  border-color: var(--brand-cobalt);
-  color: var(--text-primary);
-}
-.progress span {
-  margin-left: 6px;
 }
 h2 {
   font-size: 31px;
@@ -288,11 +159,6 @@ textarea[aria-invalid='true'] {
 .field-error:empty {
   display: none;
 }
-.budget-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-}
 .button {
   border: 0;
   border-radius: var(--radius-control);
@@ -328,28 +194,12 @@ textarea[aria-invalid='true'] {
   font-size: 20px;
   line-height: 1;
 }
-.form-footnote {
-  text-align: center;
-  color: var(--text-muted);
-  font-size: 11px;
-  margin: 12px 0 0;
-}
 .request-error {
   padding: 12px;
   border-radius: 8px;
   color: var(--status-danger);
   background: var(--bg-danger);
   font-size: 13px;
-}
-.check-label {
-  display: inline-block;
-  background: var(--brand-highlight);
-  padding: 5px 10px;
-  border-radius: 5px;
-  margin-bottom: 18px;
-  font-size: 9px;
-  letter-spacing: 1px;
-  font-weight: 600;
 }
 dl {
   margin: 28px 0;
@@ -367,9 +217,6 @@ dd {
   margin: 0;
   font-size: 17px;
   overflow-wrap: anywhere;
-}
-.goal-answer {
-  white-space: pre-wrap;
 }
 dd small {
   color: var(--text-muted);
@@ -395,25 +242,9 @@ dd small {
   max-width: 720px;
 }
 @media (max-width: 850px) {
-  .intake-layout {
-    grid-template-columns: 1fr;
-    gap: 28px;
-    max-width: 600px;
-    margin-top: 24px;
-  }
-  .studio {
-    margin-bottom: 24px;
-  }
   h1 {
     font-size: 48px;
     letter-spacing: -2px;
-  }
-  .intro-note {
-    display: none;
-  }
-  .privacy-note {
-    margin-top: 20px;
-    max-width: none;
   }
   .intro-copy {
     font-size: 16px;
@@ -421,30 +252,13 @@ dd small {
   .topbar {
     height: 76px;
   }
-  .brief-panel {
-    padding: 28px;
-  }
 }
 @media (max-width: 420px) {
-  .topbar-note {
-    display: none;
-  }
-  .brief-panel {
-    padding: 24px 20px;
-  }
   h1 {
     font-size: 43px;
   }
   h2 {
     font-size: 28px;
-  }
-  .panel-top .eyebrow {
-    font-size: 9px;
-    letter-spacing: 1px;
-  }
-  .budget-row {
-    grid-template-columns: 1fr;
-    gap: 0;
   }
   .site-footer {
     flex-direction: column;
@@ -511,16 +325,6 @@ dd small {
   justify-content: space-between;
   font-size: 9px;
   letter-spacing: 1px;
-}
-.specimen-arrow {
-  display: grid;
-  place-items: center;
-  background: var(--surface-dark);
-  color: white;
-  border-radius: 50%;
-  height: 36px;
-  width: 36px;
-  font-size: 24px;
 }
 .auth-caption {
   color: var(--text-muted);
@@ -632,8 +436,6 @@ dd small {
     margin: 0;
     overflow-wrap: break-word;
   }
-  .auth-intro .eyebrow,
-  .auth-panel > .eyebrow,
   .auth-intro .intro-copy,
   .auth-specimen,
   .auth-caption {
@@ -686,18 +488,14 @@ dd small {
   align-items: center;
   gap: 12px;
 }
-.workspace-heading .eyebrow {
-  margin-top: 0;
-  color: var(--text-secondary);
-}
 .compact-button {
   width: auto;
   flex-shrink: 0;
 }
 .workspace-empty {
   padding: 48px 32px;
-  border: 1px dashed var(--border-control);
-  border-radius: 12px;
+  border-radius: var(--radius-panel);
+  background: var(--surface-panel);
   text-align: center;
   color: var(--text-secondary);
 }
@@ -711,17 +509,6 @@ dd small {
 .workspace-empty p {
   max-width: 360px;
   margin: 8px auto 0;
-}
-.empty-symbol {
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  background: var(--brand-highlight);
-  border-radius: 12px;
-  margin: 0 auto;
-  font-size: 28px;
-  color: var(--text-primary);
 }
 .workspace-create {
   border: 1px solid var(--border-default);
@@ -824,7 +611,6 @@ dd small {
   white-space: nowrap;
   border: 0;
 }
-
 .export-error {
   max-width: 640px;
   margin: 72px auto;

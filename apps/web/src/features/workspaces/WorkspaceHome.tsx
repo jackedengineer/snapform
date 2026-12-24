@@ -113,7 +113,7 @@ export function WorkspaceHome({ userId }: { userId: string }) {
             <li key={workspace.id}>
               <Link
                 className="workspace-open"
-                to="/workspaces/$workspaceId"
+                to="/workspaces/$workspaceId/today"
                 params={{ workspaceId: workspace.id }}
                 aria-label={`Open ${workspace.name}`}
               >

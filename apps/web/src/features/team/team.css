@@ -57,7 +57,6 @@
 .team-note:empty {
   display: none;
 }
-.invite-form .button,
 .invite-ready .button {
   width: auto;
 }
