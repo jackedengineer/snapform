@@ -39,9 +39,17 @@ export const enquiryAssistantBriefSchema = z.strictObject({
     .check(z.maxLength(2)),
 });
 export type AssistantBrief = z.infer<typeof enquiryAssistantBriefSchema>;
-export const briefReceiptSchema = z.strictObject({
-  brief: z.nullable(enquiryAssistantBriefSchema),
-});
+/** 'reading' means ask again shortly; 'none' means carry on without one. */
+export const briefReceiptSchema = z.union([
+  z.strictObject({
+    state: z.literal('ready'),
+    brief: enquiryAssistantBriefSchema,
+  }),
+  z.strictObject({ state: z.enum(['reading', 'none']) }),
+]);
+export type BriefReceipt = z.infer<typeof briefReceiptSchema>;
+/** Off for everyone, waiting for this owner to turn it on, or on. */
+export const assistantStates = ['off', 'available', 'on'] as const;
 
 /** The owner's "Your business" page. Reading starts only when this is saved on. */
 export const businessInputSchema = z

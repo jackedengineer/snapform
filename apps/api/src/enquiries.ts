@@ -14,11 +14,14 @@ import type {
   ReplyState,
   Today,
 } from '@snapform/contracts/enquiries';
+import { briefReceiptSchema } from '@snapform/contracts/enquiry-assistant';
+import type { BriefReceipt } from '@snapform/contracts/enquiry-assistant';
 import { createWorkspaceSchema } from '@snapform/contracts/workspace';
 const identity = createWorkspaceSchema.shape.id;
 type EnquiryRoute =
   | { kind: 'today'; workspaceId: string }
   | { kind: 'state'; workspaceId: string; id: string }
+  | { kind: 'brief'; workspaceId: string; id: string }
   | { kind: 'replies'; workspaceId: string; id: string }
   | { kind: 'reply'; workspaceId: string; id: string; replyId: string };
 export type EnquiryCommands = {
@@ -39,16 +42,19 @@ export type EnquiryCommands = {
     replyId: string,
   ) => Promise<{ undone: boolean }>;
   sendSoon: (replyId: string) => void;
+  /** Null while the assistant is switched off. */
+  brief: ((workspaceId: string, id: string) => Promise<BriefReceipt>) | null;
 };
 const methods = {
   today: 'GET',
   state: 'PUT',
+  brief: 'POST',
   replies: 'POST',
   reply: 'DELETE',
 } as const;
 const id = '([A-Fa-f0-9-]{36})';
 const pattern = new RegExp(
-  `^/api/v1/workspaces/${id}/(?:(today)|enquiries/${id}(?:/(replies)(?:/${id})?)?)$`,
+  `^/api/v1/workspaces/${id}/(?:(today)|enquiries/${id}(?:/(?:(replies)(?:/${id})?|(brief)))?)$`,
 );
 export function matchEnquiryRoute(path: string): EnquiryRoute | null {
   const match = pattern.exec(path);
@@ -60,6 +66,7 @@ export function matchEnquiryRoute(path: string): EnquiryRoute | null {
   const workspaceId = workspace.data;
   if (match[2]) return { kind: 'today', workspaceId };
   if (!enquiry?.success) return null;
+  if (match[6]) return { kind: 'brief', workspaceId, id: enquiry.data };
   if (!match[4]) return { kind: 'state', workspaceId, id: enquiry.data };
   if (!reply) return { kind: 'replies', workspaceId, id: enquiry.data };
   return reply.success
@@ -132,6 +139,16 @@ export async function handleEnquiryRequest(
       // The row is committed; if this wake is lost the sweep still sends it.
       if (reply.status === 'pending') commands.sendSoon(reply.id);
       res.status(202).json(replyReceiptSchema.parse({ reply }));
+    } else if (route.kind === 'brief') {
+      if (!commands.brief) {
+        res.status(503).json({ error: { code: 'AI_UNAVAILABLE' } });
+        return;
+      }
+      res.json(
+        briefReceiptSchema.parse(
+          await commands.brief(route.workspaceId, route.id),
+        ),
+      );
     } else {
       res.json(
         replyUndoSchema.parse(

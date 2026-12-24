@@ -18,6 +18,7 @@ import { compileDefinition } from '@snapform/contracts/compile';
 import { requestScope } from './request-context.ts';
 import { intakeAuthorizationHash } from './intake-capability.ts';
 import { verifyIntakeChallenge } from './intake-challenge.ts';
+import { readSubmittedEnquiry } from './enquiry-assistant.ts';
 import { wakeResponseDelivery } from './response-wake.ts';
 type Route =
   | { kind: 'start'; publicId: string }
@@ -202,8 +203,12 @@ async function handleIntake(
         mutation.data,
       );
       res.json({ receipt });
-      if (route.kind === 'submit')
+      if (route.kind === 'submit') {
         scope.context.waitUntil(wakeResponseDelivery(scope.environment.JOBS));
+        scope.context.waitUntil(
+          readSubmittedEnquiry(settings, route.publicId, route.id, hash),
+        );
+      }
       // Files the final answers left out go now, after the response; any that
       // survive a failure here are deleted with the response by purge.
       if (

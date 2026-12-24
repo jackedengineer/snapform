@@ -2,21 +2,24 @@ import { SELF } from 'cloudflare:test';
 import { expect, it } from 'vitest';
 import { featuresBody } from '../src/form-builder.ts';
 
-it('says form building is off unless it is switched on with a key', async () => {
+it('says each AI feature is off unless it is switched on with a key', async () => {
   const response = await SELF.fetch('http://127.0.0.1:5173/api/v1/features');
   expect(response.status).toBe(200);
   expect(response.headers.get('Cache-Control')).toBe('no-store');
   // Which one depends on whether this machine has a key; the rule is below.
-  expect(await response.json()).toEqual({ formBuilding: expect.any(Boolean) });
-  expect(featuresBody({ AI_FORM_BUILDING: 'on' })).toEqual({
-    formBuilding: false,
+  expect(await response.json()).toEqual({
+    formBuilding: expect.any(Boolean),
+    enquiryAssistant: expect.any(Boolean),
   });
-  expect(featuresBody({ ANTHROPIC_API_KEY: 'set' })).toEqual({
-    formBuilding: false,
-  });
+  const off = { formBuilding: false, enquiryAssistant: false };
+  expect(
+    featuresBody({ AI_FORM_BUILDING: 'on', AI_ENQUIRY_ASSISTANT: 'on' }),
+  ).toEqual(off);
+  expect(featuresBody({ ANTHROPIC_API_KEY: 'set' })).toEqual(off);
+  expect(
+    featuresBody({ AI_ENQUIRY_ASSISTANT: 'on', ANTHROPIC_API_KEY: 'set' }),
+  ).toEqual({ ...off, enquiryAssistant: true });
   expect(
     featuresBody({ AI_FORM_BUILDING: 'on', ANTHROPIC_API_KEY: 'set' }),
-  ).toEqual({
-    formBuilding: true,
-  });
+  ).toEqual({ ...off, formBuilding: true });
 });

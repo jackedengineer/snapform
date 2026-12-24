@@ -34,6 +34,9 @@
     // Building forms from a description (ADR-026). Needs the ANTHROPIC_API_KEY
     // secret too; set this to "off" and deploy to switch it off at once.
     "AI_FORM_BUILDING": "on",
+    // Briefs and prepared replies on Today (ADR-028). Also needs migration 0050
+    // and, in each workspace, the owner to turn it on.
+    "AI_ENQUIRY_ASSISTANT": "off",
   },
   "ratelimits": [
     {

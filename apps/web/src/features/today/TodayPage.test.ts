@@ -16,6 +16,7 @@ vi.mock('@tanstack/react-router', () => ({
 const data: Today = {
   role: 'owner',
   started: true,
+  assistant: 'off',
   waitingCount: 1,
   waiting: [
     {
@@ -30,6 +31,7 @@ const data: Today = {
       email: 'asha@example.invalid',
       why: 'new',
       failed: null,
+      brief: null,
     },
   ],
   later: [],

@@ -13,6 +13,8 @@ export interface AuthEnvironment extends RazorpayEnvironment {
   // AI form building (ADR-026): off unless AI_FORM_BUILDING is "on".
   ANTHROPIC_API_KEY?: string;
   AI_FORM_BUILDING?: string;
+  // Briefs and prepared replies (ADR-028): off unless this is "on".
+  AI_ENQUIRY_ASSISTANT?: string;
   AUTH_RATE_LIMIT: RateLimit;
   WRITE_RATE_LIMIT: RateLimit;
   PRIVATE_IP_RATE_LIMIT: RateLimit;

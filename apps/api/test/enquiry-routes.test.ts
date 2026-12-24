@@ -16,12 +16,14 @@ const base = `/api/v1/workspaces/${workspace}`;
 const paths = {
   today: `${base}/today`,
   state: `${base}/enquiries/${response}`,
+  brief: `${base}/enquiries/${response}/brief`,
   replies: `${base}/enquiries/${response}/replies`,
   reply: `${base}/enquiries/${response}/replies/${reply}`,
 };
 const page = {
   role: 'owner' as const,
   started: false,
+  assistant: 'off' as const,
   waitingCount: 0,
   waiting: [],
   later: [],
@@ -44,6 +46,7 @@ function serve(overrides: Partial<EnquiryCommands> = {}) {
     reply: vi.fn(async () => ({ id: reply, status: 'pending' as const })),
     undo: vi.fn(async () => ({ undone: true })),
     sendSoon: vi.fn(),
+    brief: vi.fn(async () => ({ state: 'none' as const })),
     ...overrides,
   };
   current = commands;
@@ -79,6 +82,7 @@ it('requires a signed-in person for every enquiry route', async () => {
     [paths.state, 'PUT'],
     [paths.replies, 'POST'],
     [paths.reply, 'DELETE'],
+    [paths.brief, 'POST'],
   ]) {
     expect(isPrivatePath(path)).toBe(true);
     const result = await SELF.fetch(`https://snapform.jacked.dev${path}`, {
@@ -98,6 +102,7 @@ it('requires a signed-in person for every enquiry route', async () => {
     `${base}/enquiries/one`,
     `${paths.today}/more`,
     `${paths.reply}/again`,
+    `${paths.brief}/${reply}`,
   ])
     expect(matchEnquiryRoute(path)).toBeNull();
 });
@@ -174,6 +179,16 @@ it('refuses malformed replies and states before touching the database', async ()
     body: '𠮷'.repeat(2500),
   });
   expect(long.status).toBe(202);
+});
+it('prepares a brief on request, and says when the assistant is off', async () => {
+  const { call, commands } = serve();
+  const asked = await call(paths.brief, 'POST');
+  expect(await asked.json()).toEqual({ state: 'none' });
+  expect(commands.brief).toHaveBeenCalledWith(workspace, response);
+  expect((await call(paths.brief)).headers.get('Allow')).toBe('POST');
+  const off = await serve({ brief: null }).call(paths.brief, 'POST');
+  expect(off.status).toBe(503);
+  expect(await off.json()).toEqual({ error: { code: 'AI_UNAVAILABLE' } });
 });
 it('marks an enquiry and undoes a reply', async () => {
   const { call, commands } = serve();

@@ -351,6 +351,13 @@
       "when": 1798096552047,
       "tag": "0049_today-enquiries",
       "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1798112295915,
+      "tag": "0050_enquiry-assistant",
+      "breakpoints": true
     }
   ]
 }
