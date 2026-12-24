@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from '@tanstack/react-router';
 import { formatRelativeTime } from '@snapform/contracts/response-display';
 import type { Today } from '@snapform/contracts/enquiries';
 import { replyTime, returnTime, statusOf } from './today';
@@ -41,12 +42,14 @@ export function TodayLists({
   canAnswer,
   onOpen,
   onPutBack,
+  workspaceId,
 }: {
   today: Today;
   current: string | undefined;
   canAnswer: boolean;
   onOpen: (id: string, animate: boolean) => void;
   onPutBack: (entry: Entry) => Promise<void>;
+  workspaceId: string;
 }) {
   const { waiting, waitingCount, later, done, week } = today,
     now = new Date();
@@ -65,9 +68,11 @@ export function TodayLists({
                 >
                   <b dir="auto">{item.respondent ?? nobody}</b>
                   <span>
-                    {item.why === 'new'
-                      ? formatRelativeTime(item.submittedAt, now.getTime())
-                      : reasons[item.why]}
+                    {item.brief?.spam
+                      ? 'Looks like spam'
+                      : item.why === 'new'
+                        ? formatRelativeTime(item.submittedAt, now.getTime())
+                        : reasons[item.why]}
                   </span>
                 </button>
               </li>
@@ -79,6 +84,22 @@ export function TodayLists({
               these.
             </p>
           )}
+        </section>
+      )}
+      {today.assistant === 'available' && today.role === 'owner' && (
+        <section>
+          <h2>Have replies ready for you</h2>
+          <p>
+            Claude can read each enquiry, sum it up and write a reply for you to
+            check and send.
+          </p>
+          <Link
+            className="text-button"
+            to="/workspaces/$workspaceId/business"
+            params={{ workspaceId }}
+          >
+            Set it up
+          </Link>
         </section>
       )}
       {later.length > 0 && (

@@ -4,6 +4,7 @@ import {
   replyUndoSchema,
   todaySchema,
 } from '@snapform/contracts/enquiries';
+import { briefReceiptSchema } from '@snapform/contracts/enquiry-assistant';
 import type {
   EnquiryStateInput,
   ReplyInput,
@@ -50,6 +51,13 @@ export const sendReply = (workspaceId: string, id: string, input: ReplyInput) =>
     send('POST', input),
     (value) => replyReceiptSchema.parse(value).reply,
     messages,
+  );
+/** Starts reading if nobody has, so asking twice is harmless. */
+export const askForBrief = (workspaceId: string, id: string) =>
+  request(
+    `${enquiryPath(workspaceId, id)}/brief`,
+    { method: 'POST' },
+    (value) => briefReceiptSchema.parse(value),
   );
 export const undoReply = (workspaceId: string, id: string, replyId: string) =>
   request(
