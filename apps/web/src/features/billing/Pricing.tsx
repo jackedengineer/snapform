@@ -6,7 +6,7 @@ import {
   type BillingCurrency,
   type BillingInterval,
 } from '@snapform/contracts/plans';
-import { PublicInfo } from '../info/PublicInfo';
+import { PublicInfo } from '../../info/PublicInfo';
 import { fetchBillingOptions } from './api';
 import { PlanChoices, proPrice } from './PlanChoices';
 import './billing.css';
@@ -65,9 +65,8 @@ export function Pricing() {
           Conditional questions, email notifications, webhooks and CSV export.
           Responses reset at 00:00 UTC on the 1st of each month. Payments go
           through Razorpay. After you cancel, Pro lasts until the paid period
-          ends. See the{' '}
-          <Link to="/refunds">cancellation and refund policy</Link> and{' '}
-          <Link to="/terms">terms of service</Link>.
+          ends. See the <a href="/refunds">cancellation and refund policy</a>{' '}
+          and <a href="/terms">terms of service</a>.
         </p>
       </section>
     </PublicInfo>

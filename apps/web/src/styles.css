@@ -1,6 +1,7 @@
 @import '../../../design/tokens.css';
 @import './features/forms/forms.css';
 @import './features/intake/intake.css';
+@import './info/info.css';
 @import './studio.css';
 @import './public-refresh.css';
 * {

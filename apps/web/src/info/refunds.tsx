@@ -1,12 +1,5 @@
-import { createFileRoute, Link } from '@tanstack/react-router';
-import { PublicInfo } from '../features/info/PublicInfo';
-export const Route = createFileRoute('/refunds')({
-  component: Refunds,
-  head: () => ({
-    meta: [{ title: 'Cancellation and refund policy · Snapform' }],
-  }),
-});
-function Refunds() {
+import { PublicInfo } from './PublicInfo';
+export function Refunds() {
   return (
     <PublicInfo
       title="Cancelling and refunds."
@@ -62,9 +55,8 @@ function Refunds() {
         <p>
           Snapform is an online service, so nothing is shipped. Pro starts in
           your workspace as soon as Razorpay confirms the payment, usually
-          within a minute. Prices are on the{' '}
-          <Link to="/pricing">pricing page</Link>; the full{' '}
-          <Link to="/terms">terms of service</Link> also apply.
+          within a minute. Prices are on the <a href="/pricing">pricing page</a>
+          ; the full <a href="/terms">terms of service</a> also apply.
         </p>
       </section>
     </PublicInfo>

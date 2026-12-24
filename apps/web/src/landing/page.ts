@@ -1,3 +1,4 @@
+import { staticPage } from '../static-page';
 import font from '../../../../design/fonts/geist-latin-variable.woff2?url';
 import hero from './hero.html?raw';
 import film from './film.html?raw';
@@ -47,24 +48,9 @@ ${closing}</body>
 </html>
 `;
 
-function acceptsGzip(request: Request) {
-  // Cloudflare rewrites Accept-Encoding and keeps the visitor's own here.
-  const accepted =
-    request.cf?.clientAcceptEncoding ?? request.headers.get('Accept-Encoding');
-  return /\bgzip\b(?!\s*;\s*q=0(\.0*)?\s*(,|$))/.test(String(accepted ?? ''));
-}
-
 /** Answers `/` without loading the app; null leaves the request to the app. */
 export function landingResponse(request: Request): Response | null {
   if (request.method !== 'GET' && request.method !== 'HEAD') return null;
   if (new URL(request.url).pathname !== '/') return null;
-  const headers = new Headers({
-    'Content-Type': 'text/html; charset=utf-8',
-    Vary: 'Accept-Encoding',
-  });
-  // The Workers runtime compresses the body to match this header.
-  if (acceptsGzip(request)) headers.set('Content-Encoding', 'gzip');
-  return new Response(request.method === 'HEAD' ? null : landingHtml, {
-    headers,
-  });
+  return staticPage(request, landingHtml);
 }

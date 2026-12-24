@@ -193,7 +193,7 @@ function BusinessForm({
         send each enquiry’s questions and answers, and what you write here, to
         Anthropic, the company that makes Claude. Uploaded files and answers to
         email questions are not sent. Nothing goes to a client until you send
-        it. <Link to="/privacy">Privacy</Link>
+        it. <a href="/privacy">Privacy</a>
       </p>
       {canEdit && (
         <>

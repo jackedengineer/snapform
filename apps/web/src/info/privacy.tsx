@@ -1,10 +1,5 @@
-import { createFileRoute } from '@tanstack/react-router';
-import { PublicInfo } from '../features/info/PublicInfo';
-export const Route = createFileRoute('/privacy')({
-  component: Privacy,
-  head: () => ({ meta: [{ title: 'Privacy · Snapform' }] }),
-});
-function Privacy() {
+import { PublicInfo } from './PublicInfo';
+export function Privacy() {
   return (
     <PublicInfo
       title="Your information, explained."

@@ -1,10 +1,5 @@
-import { createFileRoute } from '@tanstack/react-router';
-import { PublicInfo } from '../features/info/PublicInfo';
-export const Route = createFileRoute('/report-abuse')({
-  component: ReportAbuse,
-  head: () => ({ meta: [{ title: 'Report abuse · Snapform' }] }),
-});
-function ReportAbuse() {
+import { PublicInfo } from './PublicInfo';
+export function ReportAbuse() {
   return (
     <PublicInfo
       title="Report a concern."

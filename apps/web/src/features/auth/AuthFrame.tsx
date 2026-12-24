@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Link } from '@tanstack/react-router';
-import { PublicLinks } from '../info/PublicInfo';
+import { PublicLinks } from '../../info/PublicInfo';
 export function AuthFrame({
   title,
   signup,
