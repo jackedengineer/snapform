@@ -121,13 +121,7 @@
 @media (prefers-reduced-motion: no-preference) {
   .describe-draft li,
   .describe-draft h3 {
-    animation: describe-arrive 200ms ease-out both;
-  }
-  @keyframes describe-arrive {
-    from {
-      opacity: 0;
-      transform: translateY(8px);
-    }
+    animation: rise 200ms ease-out both;
   }
 }
 @media (max-width: 640px) {
