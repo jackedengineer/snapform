@@ -4,7 +4,14 @@ import {
   recordResponseDispatch,
   acknowledgeResponseEvent,
 } from '@snapform/database/outbox';
+import {
+  claimEnquiryReplies,
+  prepareEnquiryReply,
+  recordEnquiryReply,
+  recordReplyProviderStatus,
+} from '@snapform/database/enquiry-delivery';
 import { responseEventMessageSchema } from '@snapform/contracts/response-event';
+import { replyMessageSchema } from '@snapform/contracts/enquiries';
 import type { ResponseEventMessage } from '@snapform/contracts/response-event';
 import { relayResponseEvents, consumeResponseEvents } from './transport';
 import {
@@ -13,7 +20,8 @@ import {
   recordOwnerEmail,
   recordOwnerProviderStatus,
 } from '@snapform/database/notification-delivery';
-import { dispatchOwnerEmails } from './email-dispatch';
+import { dispatchEmails } from './email-dispatch';
+import { consumeReplies, sendEnquiryReply } from './enquiry-reply';
 import { sendOwnerEmail } from './owner-email';
 import { handleProviderReceipt } from './provider-receipt';
 import {
@@ -82,6 +90,33 @@ async function deliverWebhooks(
     console.log(JSON.stringify({ event: 'webhook_attempts', ...result }));
   return result;
 }
+const emailSettings = (environment: JobEnvironment) => ({
+  apiKey: environment.RESEND_API_KEY || '',
+  from: environment.EMAIL_FROM || '',
+  allowedRecipient: environment.EMAIL_ALLOWED_RECIPIENT,
+});
+// Send replies whose undo window has passed: one by id, or whatever is due.
+// Returns how long the provider asked to wait, when a send must be repeated.
+async function deliverReplies(
+  db: Database,
+  environment: JobEnvironment,
+  id?: string,
+) {
+  let wait: number | null = null;
+  const result = await dispatchEmails({
+    claim: () => claimEnquiryReplies(db, id),
+    prepare: (claim) => prepareEnquiryReply(db, claim),
+    send: (reply) => sendEnquiryReply(reply, emailSettings(environment)),
+    record: (claim, outcome) => {
+      if (outcome.status === 'retry')
+        wait = Math.max(wait ?? 0, outcome.delaySeconds);
+      return recordEnquiryReply(db, claim, outcome);
+    },
+  });
+  if (result.claimed)
+    console.log(JSON.stringify({ event: 'enquiry_reply_attempts', ...result }));
+  return wait;
+}
 // Queue new response events, send owner emails and deliver webhooks. A submit
 // wakes this at once; the sweep repeats it for retries and anything missed.
 async function deliverResponses(db: Database, environment: JobEnvironment) {
@@ -91,19 +126,15 @@ async function deliverResponses(db: Database, environment: JobEnvironment) {
   });
   if (result.claimed)
     console.log(JSON.stringify({ event: 'response_events_queued', ...result }));
-  const mail = await dispatchOwnerEmails({
+  const mail = await dispatchEmails({
     claim: () => claimOwnerEmails(db),
     prepare: (claim) => prepareOwnerEmail(db, claim),
-    send: (claim) =>
-      sendOwnerEmail(claim, {
-        apiKey: environment.RESEND_API_KEY || '',
-        from: environment.EMAIL_FROM || '',
-        allowedRecipient: environment.EMAIL_ALLOWED_RECIPIENT,
-      }),
+    send: (claim) => sendOwnerEmail(claim, emailSettings(environment)),
     record: (claim, outcome) => recordOwnerEmail(db, claim, outcome),
   });
   if (mail.claimed)
     console.log(JSON.stringify({ event: 'owner_email_attempts', ...mail }));
+  await deliverReplies(db, environment);
   const webhooks = await deliverWebhooks(db, environment);
   return {
     events: result.claimed,
@@ -139,7 +170,11 @@ export default {
         async (receipt) => {
           const { db, close } = await connect(environment);
           try {
-            return await recordOwnerProviderStatus(db, receipt);
+            // The id belongs to an owner email or to a reply, never both.
+            return (
+              (await recordOwnerProviderStatus(db, receipt)) ||
+              (await recordReplyProviderStatus(db, receipt))
+            );
           } finally {
             await close();
           }
@@ -212,7 +247,9 @@ export default {
   async queue(batch: MessageBatch<unknown>, environment: JobEnvironment) {
     if (
       !batch.messages.some(
-        (message) => responseEventMessageSchema.safeParse(message.body).success,
+        ({ body }) =>
+          responseEventMessageSchema.safeParse(body).success ||
+          replyMessageSchema.safeParse(body).success,
       )
     ) {
       const result = await consumeResponseEvents(batch, async () => {
@@ -234,7 +271,11 @@ export default {
       return;
     }
     try {
-      const result = await consumeResponseEvents(batch, (id) =>
+      const messages = await consumeReplies(batch.messages, (id) =>
+        deliverReplies(connection.db, environment, id),
+      );
+      if (!messages.length) return;
+      const result = await consumeResponseEvents({ messages }, (id) =>
         acknowledgeResponseEvent(connection.db, id),
       );
       console.log(

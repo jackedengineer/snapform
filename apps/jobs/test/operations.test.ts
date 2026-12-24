@@ -16,6 +16,12 @@ vi.mock('@snapform/database/notification-delivery', () => ({
   recordOwnerEmail: vi.fn(),
   recordOwnerProviderStatus: vi.fn(),
 }));
+vi.mock('@snapform/database/enquiry-delivery', () => ({
+  claimEnquiryReplies: vi.fn(async () => []),
+  prepareEnquiryReply: vi.fn(),
+  recordEnquiryReply: vi.fn(),
+  recordReplyProviderStatus: vi.fn(),
+}));
 vi.mock('@snapform/database/webhook-attempts', () => ({
   claimWebhooks: vi.fn(async () => []),
   prepareWebhookPayload: vi.fn(),

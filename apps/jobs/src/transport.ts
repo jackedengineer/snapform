@@ -29,7 +29,7 @@ export async function relayResponseEvents(
   return { claimed: leases.length, confirmed };
 }
 export async function consumeResponseEvents(
-  batch: MessageBatch<unknown>,
+  batch: Pick<MessageBatch<unknown>, 'messages'>,
   acknowledge: (eventId: string) => Promise<void>,
 ) {
   let acknowledged = 0,

@@ -160,6 +160,8 @@ INSERT INTO public.webhook_configuration(id,workspace_id,form_id,sealed_destinat
  VALUES('${survivor.config}','${survivor.workspace}','${survivor.form}','v1.'||repeat('x',80),'${survivor.actor}');
 INSERT INTO public.webhook_delivery(workspace_id,form_id,configuration_id,version_id,event_id,session_id,kind,status,reason)
  VALUES('${survivor.workspace}','${survivor.form}','${survivor.config}','${survivor.version}','${survivor.event}','${survivor.response}','response.submitted','unknown','receiver-unconfirmed');
+INSERT INTO public.enquiry_reply(id,session_id,workspace_id,form_id,version_id,created_by,recipient_email,body,available_at)
+ VALUES('${randomUUID()}','${survivor.response}','${survivor.workspace}','${survivor.form}','${survivor.version}','${survivor.actor}','client@example.invalid','Hello',now());
 COMMIT;`);
   const oldHash = await scalar(
     `SELECT capability_hash FROM public.response_session WHERE id='${survivor.response}';`,
@@ -193,6 +195,13 @@ COMMIT;`);
       't',
     );
   }
+  // A reply the owner hadn't finished sending never leaves a restored copy.
+  assert.equal(
+    await scalar(
+      `SELECT string_agg(status,',') FROM public.enquiry_reply WHERE session_id='${survivor.response}';`,
+    ),
+    'cancelled',
+  );
   assert.equal(
     await scalar(
       'SELECT count(*) FROM public.response_outbox WHERE completed_at IS NULL OR lease_token IS NOT NULL OR lease_until IS NOT NULL;',

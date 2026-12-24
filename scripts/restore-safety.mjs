@@ -76,6 +76,14 @@ UPDATE public.response_email_delivery SET status='cancelled',reason='disabled',l
  WHERE status IN('pending','sending','needs_action');
 UPDATE public.webhook_delivery SET status='cancelled',reason='disabled',lease_token=NULL,lease_until=NULL,updated_at=clock_timestamp()
  WHERE status IN('pending','sending','needs_action','unknown');
+-- Backups from before migration 0049 have no replies to clients.
+DO $replies$
+BEGIN
+ IF to_regclass('public.enquiry_reply') IS NOT NULL THEN
+  UPDATE public.enquiry_reply SET status='cancelled',reason='undone',lease_token=NULL,lease_until=NULL,updated_at=clock_timestamp()
+  WHERE status IN('pending','sending','needs_action');
+ END IF;
+END $replies$;
 SELECT 'SNAPFORM_RESTORE_QUARANTINED';
 COMMIT;`);
     if (!output.trim().split('\n').includes('SNAPFORM_RESTORE_QUARANTINED'))

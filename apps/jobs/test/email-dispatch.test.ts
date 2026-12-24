@@ -1,5 +1,5 @@
 import { expect, it, vi } from 'vitest';
-import { dispatchOwnerEmails } from '../src/email-dispatch';
+import { dispatchEmails } from '../src/email-dispatch';
 import type { Database } from '@snapform/database';
 import { formFixture } from '../../../packages/contracts/test/form-fixture';
 import { prepareOwnerEmail } from '@snapform/database/notification-delivery';
@@ -39,7 +39,7 @@ it('sends the prepared summary and records provider results before counting a du
       return true;
     });
   expect(
-    await dispatchOwnerEmails({
+    await dispatchEmails({
       claim: async () => [claim],
       prepare,
       send,
@@ -55,7 +55,7 @@ it('does not call a fenced-out result delivered and leaves persistence failures 
     providerId: crypto.randomUUID(),
   });
   expect(
-    await dispatchOwnerEmails({
+    await dispatchEmails({
       claim: async () => [claim],
       prepare,
       send,
@@ -63,7 +63,7 @@ it('does not call a fenced-out result delivered and leaves persistence failures 
     }),
   ).toEqual({ claimed: 1, accepted: 0, retry: 0, attention: 0, superseded: 1 });
   await expect(
-    dispatchOwnerEmails({
+    dispatchEmails({
       claim: async () => [claim],
       prepare,
       send,
@@ -80,7 +80,7 @@ it('reports retry and attention outcomes and does no provider work when there ar
     delaySeconds: 60,
   }));
   expect(
-    await dispatchOwnerEmails({
+    await dispatchEmails({
       claim: async () => [],
       prepare,
       send,
@@ -90,7 +90,7 @@ it('reports retry and attention outcomes and does no provider work when there ar
   expect(send).not.toHaveBeenCalled();
   expect(
     (
-      await dispatchOwnerEmails({
+      await dispatchEmails({
         claim: async () => [claim],
         prepare,
         send,
@@ -100,7 +100,7 @@ it('reports retry and attention outcomes and does no provider work when there ar
   ).toBe(1);
   expect(
     (
-      await dispatchOwnerEmails({
+      await dispatchEmails({
         claim: async () => [claim],
         prepare,
         send: async () => ({ status: 'needs_action', reason: 'configuration' }),
@@ -113,7 +113,7 @@ it('does no provider work when the pre-send authorization is revoked or unavaila
   const send = vi.fn(),
     record = vi.fn();
   expect(
-    await dispatchOwnerEmails({
+    await dispatchEmails({
       claim: async () => [claim],
       prepare: async () => null,
       send,
@@ -121,7 +121,7 @@ it('does no provider work when the pre-send authorization is revoked or unavaila
     }),
   ).toEqual({ claimed: 1, accepted: 0, retry: 0, attention: 0, superseded: 1 });
   await expect(
-    dispatchOwnerEmails({
+    dispatchEmails({
       claim: async () => [claim],
       prepare: async () => {
         throw Error('Authorization unavailable');
