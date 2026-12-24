@@ -17,7 +17,7 @@ export function TodayPage({ workspaceId }: { workspaceId: string }) {
     drafts = useReplyDrafts(user.id, workspaceId);
   const { query, today, person, notice, title } = page;
   const refresh = () => void query.refetch();
-  if (query.isPending || query.isError)
+  if (query.isPending || query.isLoadingError)
     return (
       <div className="workspace-home today">
         <WorkspaceNav workspaceId={workspaceId} />
