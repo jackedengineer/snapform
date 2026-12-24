@@ -14,6 +14,7 @@ export default defineConfig({
       'apps/web/src/features/intake/*.test.ts',
       'apps/web/src/features/billing/*.test.ts',
       'apps/web/src/features/start/*.test.ts',
+      'apps/web/src/features/today/*.test.ts',
     ],
     allowOnly: false,
     coverage: {
