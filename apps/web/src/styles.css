@@ -510,6 +510,12 @@ dd small {
   max-width: 360px;
   margin: 8px auto 0;
 }
+.workspace-empty .button {
+  display: inline-flex;
+  width: auto;
+  margin-top: 24px;
+  text-decoration: none;
+}
 .workspace-create {
   border: 1px solid var(--border-default);
   background: var(--surface-panel);

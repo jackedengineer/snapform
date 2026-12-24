@@ -76,13 +76,12 @@
   -webkit-line-clamp: 6;
 }
 .today-facts {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
   gap: 12px 40px;
   margin: 20px 0 0;
 }
 .today-facts > div {
-  max-width: 100%;
   padding: 0;
   border: 0;
 }
@@ -168,12 +167,6 @@ html:has(.today-actions) {
 .today-actions .button {
   width: auto;
   padding: 0 20px;
-}
-.today .workspace-empty .button {
-  display: inline-flex;
-  width: auto;
-  margin-top: 24px;
-  text-decoration: none;
 }
 .today-side {
   display: grid;
