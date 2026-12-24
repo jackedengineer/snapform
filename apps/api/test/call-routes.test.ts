@@ -20,6 +20,8 @@ const offer: OfferedCall = {
   id: callId,
   business: 'Studio North',
   formTitle: 'Website enquiry',
+  accent: '#7a1f5c',
+  plan: 'pro',
   hours: {
     timeZone: 'Asia/Kolkata',
     days: Array.from({ length: 7 }, () => ({ from: 540, to: 1020 })),
@@ -102,6 +104,8 @@ it('shows open times and never why another one is missing', async () => {
   expect(page).toMatchObject({
     business: 'Studio North',
     formTitle: 'Website enquiry',
+    accent: '#7a1f5c',
+    badge: false,
     minutes: 30,
     revision: 3,
     call: null,
@@ -137,7 +141,8 @@ it('books an open time and sends the emails', async () => {
     .mockResolvedValue(booked);
   const { send, commands } = serve({ read });
   const page = callPageSchema.parse(await (await send('PUT', choice)).json());
-  expect(page.call).toEqual({ id: callId, change: 1, ...booked.call });
+  expect(page.call).toMatchObject({ id: callId, change: 1, ...booked.call });
+  expect(page.call?.calendar).toContain('SUMMARY:Call with Studio North');
   expect(page.times).not.toContain(free);
   expect(commands.book).toHaveBeenCalledWith(expect.any(String), choice);
   expect(commands.sendSoon).toHaveBeenCalledWith(callId);
@@ -202,6 +207,14 @@ it('cancels, and allows only its own three methods', async () => {
   const wrong = await send('POST', choice);
   expect(wrong.status).toBe(405);
   expect(wrong.headers.get('Allow')).toBe('GET, PUT, DELETE');
+});
+it('stops offering changes once the call has started', async () => {
+  const { send } = serve({
+    now: () => Date.parse(free),
+    read: vi.fn(async () => booked),
+  });
+  const page = callPageSchema.parse(await (await send()).json());
+  expect(page).toMatchObject({ canChange: false, times: [] });
 });
 it('stops offering changes after ten', async () => {
   const { send } = serve({

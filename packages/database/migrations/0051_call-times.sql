@@ -131,10 +131,11 @@ $$;
 --> statement-breakpoint
 -- What the API needs to work out the open times. `busy` never leaves it.
 CREATE FUNCTION public.read_client_call(requested_hash text)
-RETURNS TABLE(id uuid,business text,form_title text,time_zone text,days jsonb,minutes integer,notice_hours integer,revision integer,
+RETURNS TABLE(id uuid,business text,form_title text,accent text,plan text,time_zone text,days jsonb,minutes integer,notice_hours integer,revision integer,
  change integer,starts_at timestamptz,ends_at timestamptz,place text,cancelled_by text,busy jsonb)
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path=pg_catalog AS $$
- SELECT c.id,w.name,left(coalesce(v.definition->>'title',''),120),h.time_zone,h.days,h.minutes,h.notice_hours,h.revision,
+ SELECT c.id,w.name,left(coalesce(v.definition->>'title',''),120),v.definition->>'accent',
+  (SELECT l.plan FROM public.workspace_plan_limits(c.workspace_id) l),h.time_zone,h.days,h.minutes,h.notice_hours,h.revision,
   c.change,c.starts_at,c.ends_at,c.place,c.cancelled_by,
   (SELECT coalesce(jsonb_agg(jsonb_build_object('startsAt',o.starts_at,'endsAt',o.ends_at)),'[]'::jsonb)
    FROM public.client_call o WHERE o.workspace_id=c.workspace_id AND o.id<>c.id AND o.ends_at>now())

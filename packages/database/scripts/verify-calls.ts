@@ -187,6 +187,7 @@ try {
     const offer = await open(one.link);
     assert.equal(offer.id, one.id);
     assert.equal(offer.business, 'Calls QA');
+    assert.deepEqual([offer.plan, offer.accent], ['free', null]);
     assert.equal(offer.call, null);
     check('the reply carries the link, and only that link opens it');
 

@@ -7,6 +7,7 @@ import {
   readClientCall,
 } from '@snapform/database/calls';
 import type { OfferedCall } from '@snapform/database/calls';
+import { calendarFile } from '@snapform/contracts/call-calendar';
 import { callHash } from '@snapform/contracts/call-link';
 import { openTimes } from '@snapform/contracts/call-times';
 import {
@@ -20,6 +21,7 @@ import type {
   CallSettings,
   CallTime,
 } from '@snapform/contracts/calls';
+import { publicPlanFlags } from '@snapform/contracts/plans';
 import { createWorkspaceSchema } from '@snapform/contracts/workspace';
 import { queueCall } from './reply-queue.ts';
 import { requestScope } from './request-context.ts';
@@ -66,16 +68,31 @@ const timesOf = ({ hours, busy }: OfferedCall, now: number) =>
   openTimes(hours, busy, now);
 // The owner's hours, zone and other calls stay here; the page gets only times.
 function pageOf(offer: OfferedCall, now: number) {
-  const canChange = offer.change < CALL_CHANGES;
+  const canChange =
+    offer.change < CALL_CHANGES &&
+    !(offer.call && Date.parse(offer.call.startsAt) <= now);
+  const call = offer.call && {
+    id: offer.id,
+    change: offer.change,
+    ...offer.call,
+  };
   return callPageSchema.parse({
     business: offer.business,
     formTitle: offer.formTitle,
+    accent: offer.accent,
+    badge: publicPlanFlags(offer.plan)?.badge ?? true,
     minutes: offer.hours.minutes,
     revision: offer.hours.revision,
     times: canChange
       ? timesOf(offer, now).filter((time) => time !== offer.call?.startsAt)
       : [],
-    call: offer.call && { id: offer.id, change: offer.change, ...offer.call },
+    call: call && {
+      ...call,
+      calendar: calendarFile(
+        { ...call, title: `Call with ${offer.business}` },
+        now,
+      ),
+    },
     cancelledBy: offer.cancelledBy,
     canChange,
   });

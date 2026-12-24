@@ -60,6 +60,10 @@ export type CallTime = z.infer<typeof callTimeSchema>;
 export const callPageSchema = z.strictObject({
   business: z.string(),
   formTitle: z.string(),
+  /** The form's own colour, when it has one. */
+  accent: z.nullable(z.string()),
+  /** Whether the plan shows "Powered by Snapform". */
+  badge: z.boolean(),
   minutes: z.int(),
   revision,
   times: z.array(time).check(z.maxLength(1500)),
@@ -71,11 +75,13 @@ export const callPageSchema = z.strictObject({
       startsAt: time,
       endsAt: time,
       place: z.string(),
+      /** The call as a calendar file. */
+      calendar: z.string(),
     }),
   ),
   /** Who called it off, when nothing has been picked since. */
   cancelledBy: z.nullable(z.enum(['client', 'owner'])),
-  /** False after too many changes. */
+  /** False after too many changes, and once the call has started. */
   canChange: z.boolean(),
 });
 export type CallPage = z.infer<typeof callPageSchema>;

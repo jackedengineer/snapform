@@ -94,6 +94,9 @@ export type OfferedCall = {
   id: string;
   business: string;
   formTitle: string;
+  /** The form's own colour, and the plan that decides the badge. */
+  accent: string | null;
+  plan: string;
   hours: {
     timeZone: string;
     days: CallDay[];
@@ -116,6 +119,8 @@ export async function readClientCall(
     id: string;
     business: string;
     form_title: string;
+    accent: string | null;
+    plan: string;
     time_zone: string;
     days: CallDay[];
     minutes: number;
@@ -134,6 +139,8 @@ export async function readClientCall(
     id: row.id,
     business: row.business,
     formTitle: row.form_title,
+    accent: row.accent,
+    plan: row.plan,
     hours: {
       timeZone: row.time_zone,
       days: row.days,
