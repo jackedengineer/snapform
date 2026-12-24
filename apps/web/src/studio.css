@@ -450,7 +450,7 @@
 .workspace-nav {
   display: flex;
   gap: 4px;
-  margin-inline: -12px;
+  margin: 0 -12px 20px;
 }
 .workspace-nav a {
   padding: 12px;

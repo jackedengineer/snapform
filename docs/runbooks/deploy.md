@@ -39,6 +39,12 @@ The health endpoint is **liveness**, not evidence that Neon/email/Queues are
 healthy. Record separate dependency checks. No real customer data or live
 payment belongs in a deployment smoke test.
 
+The Today page (ADR-027) needs this order: apply migration 0049, deploy Jobs,
+then API, then web. Jobs claims replies with a function the migration adds, and
+an older Jobs would drop the reply messages a newer API sends. To roll back, go
+in reverse: web, API, then Jobs. A reply still waiting when Jobs is rolled back
+stays unsent until Jobs is deployed again.
+
 ## Web rollback
 
 Record the current verified version before each deployment. Roll back with:

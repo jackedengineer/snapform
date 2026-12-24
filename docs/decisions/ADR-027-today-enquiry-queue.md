@@ -28,6 +28,10 @@ Responses are listed per form and answered in the owner's own email program. An 
 
 **Limits.** 5,000 characters a reply and 50 replies a workspace in 24 hours, enforced in the database. Each address has already submitted one of the workspace's forms. Viewers can read the page and can't act.
 
+**The page shows an act before the server confirms it.** Each act is laid over the server's last answer and dropped once a newer answer includes it, so a refresh never makes the page jump. Acts on one enquiry run in order: an undo pressed early waits for the reply it undoes. A refused act puts the person back with the words intact. Unsent words stay in the signed-in tab's memory and are never stored.
+
+**Motion only explains a change.** With the pointer, the card cross-fades while the queue closes the gap, in 200 ms with native View Transitions. Keyboard actions and reduced motion change at once.
+
 **Deletion and restore.** Both tables cascade from the response, so retention and deletion remove them. A pending deletion blocks a queued reply. A restored backup cancels every reply that had not been sent.
 
 ## Alternatives considered
@@ -40,7 +44,7 @@ Responses are listed per form and answered in the owner's own email program. An 
 
 ## Consequences
 
-- Snapform can't see replies that arrive in the owner's inbox or answers the owner sent from there. The page says "no reply from Snapform" and never claims a client has not answered.
+- Snapform can't see replies that arrive in the owner's inbox or answers the owner sent from there. It counts what was "answered from Snapform" and never claims a client has not answered.
 - A reply usually leaves 10 to 16 seconds after the press, because the queue batches for up to five seconds.
 - Client replies share the email provider's sending limits with sign-in and owner emails.
 - Follow-up messages, reminders and more than one reply per enquiry need a change to the unique index and their own decision.

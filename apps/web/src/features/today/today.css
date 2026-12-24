@@ -7,13 +7,17 @@
   margin: 0;
   letter-spacing: -0.03em;
 }
+.today h1,
+.today h2 {
+  color: var(--text-primary);
+}
 .today h2 {
   margin: 0;
   letter-spacing: -0.02em;
   font-weight: 600;
 }
 .today-top {
-  margin: 20px 0 24px;
+  margin-bottom: 24px;
 }
 .today-top p {
   margin: 4px 0 0;
@@ -144,7 +148,11 @@
 .today-to strong {
   color: var(--status-danger);
 }
-/* Always in reach, however long the enquiry is. */
+/* Always in reach, however long the enquiry is, and never over the line being
+   typed. */
+html:has(.today-actions) {
+  scroll-padding-bottom: 96px;
+}
 .today-actions {
   position: sticky;
   bottom: 0;
@@ -290,10 +298,6 @@
   background: var(--surface-panel);
   color: var(--text-primary);
   font-weight: 600;
-  transition: transform var(--motion-press) var(--ease-standard);
-}
-.today-toast button:active {
-  transform: scale(0.97);
 }
 .today-toast button:focus-visible {
   outline-color: var(--border-selected);
@@ -315,7 +319,6 @@
 }
 .today-loading {
   height: 420px;
-  margin-top: 88px;
   border-radius: var(--radius-panel);
   background: var(--surface-panel);
   /* Quick answers never flash a placeholder. */
@@ -373,6 +376,10 @@
   .today-actions {
     margin-inline: -16px;
     padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  }
+  .today-actions .button {
+    padding: 0 12px;
+    white-space: nowrap;
   }
   .today-actions .primary {
     flex: 1;
