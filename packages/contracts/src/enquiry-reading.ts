@@ -7,6 +7,10 @@ import { linkPattern } from './text.ts';
 
 export type ReadableRow = { id: string; question: string; answer: string };
 const MAX_CHARACTERS = 12000;
+const day = new Intl.DateTimeFormat('en-GB', {
+  dateStyle: 'long',
+  timeZone: 'UTC',
+});
 
 /**
  * The answers as Claude sees them: the same rows, in the same order, as the
@@ -21,10 +25,14 @@ export function readableEnquiry(
   let length = 0;
   for (const [index, row] of emailAnswers(definition, answers).rows.entries()) {
     const field = asked[index];
+    const given = answers[field.id]?.state === 'value';
+    // "14 February 2027", so nobody is sent a reply about "2027-02-14".
     const answer =
-      field.type === 'email' && answers[field.id]?.state === 'value'
+      given && field.type === 'email'
         ? '(given)'
-        : row.answer;
+        : given && field.type === 'date'
+          ? day.format(new Date(row.answer))
+          : row.answer;
     length += row.label.length + answer.length;
     if (length > MAX_CHARACTERS) break;
     rows.push({ id: `a${index + 1}`, question: row.label, answer });
@@ -33,10 +41,12 @@ export function readableEnquiry(
 }
 
 // Amounts, dates and counts, compared without separators or leading zeros, so
-// "₹1,50,000" and "150000" are the same number.
+// "₹1,50,000", "150.000" and "150000" are the same number.
 const numbersIn = (text: string) =>
   (text.match(/\p{Nd}+(?:[.,]\p{Nd}+)*/gu) ?? []).map((number) =>
-    number.replaceAll(',', '').replace(/^0+(?=\d)/, ''),
+    (/^\d{1,3}(\.\d{3})+$/.test(number) ? number.replaceAll('.', '') : number)
+      .replaceAll(',', '')
+      .replace(/^0+(?=\d)|\.0+$/g, ''),
   );
 const words =
   'zero one two three four five six seven eight nine ten eleven twelve'.split(
@@ -45,6 +55,25 @@ const words =
 const spelledIn = (text: string) =>
   words.flatMap((word, index) =>
     new RegExp(`\\b${word}\\b`, 'i').test(text) ? [String(index)] : [],
+  );
+// "two months after surgery": a length of time worked out, not told.
+const spelledTimes = (text: string) =>
+  [
+    ...text.matchAll(
+      new RegExp(
+        `\\b(${words.slice(2).join('|')})[ -](?:day|week|month|year|hour|minute)`,
+        'gi',
+      ),
+    ),
+  ].map(([, word]) => String(words.indexOf(word.toLowerCase())));
+// A concern that says there is no concern.
+const allIsWell =
+  /\b(within|inside) (your|their) usual\b|\bno concerns?\b|\bin range\b|\bnothing\b.*\bmissing\b/i;
+// Names inside a sentence: places, people, brands. The first word is skipped,
+// because every sentence starts with a capital.
+const namesIn = (text: string) =>
+  [...text.matchAll(/(?<=[^.!?:\n\s]["'’)]?\s["'‘(]?)\p{Lu}\p{L}{2,}/gu)].map(
+    ([name]) => name.toLowerCase(),
   );
 const email = /[^\s@]+@[^\s@]+\.[^\s@]+/;
 // A blank the sender would have to notice and fill in.
@@ -75,14 +104,28 @@ export function checkBrief(
 ): AssistantBrief | null {
   if (!raw || typeof raw !== 'object') return null;
   const reply = raw as Record<string, unknown>;
-  const known = [
+  const enquiry = [
     source.title,
-    source.card,
     ...source.rows.flatMap(({ question, answer }) => [question, answer]),
   ].join('\n');
-  const numbers = new Set([...numbersIn(known), ...spelledIn(known)]);
-  const grounded = (text: string) =>
-    numbersIn(text).every((number) => numbers.has(number));
+  // "tres días" becomes "three days" in the brief, so small numbers can't be
+  // checked against another language.
+  const translated = reply.language !== 'English';
+  const grounded = (text: string, known = `${enquiry}\n${source.card}`) => {
+    const numbers = new Set([...numbersIn(known), ...spelledIn(known)]);
+    return [...numbersIn(text), ...spelledTimes(text)].every(
+      (number) =>
+        numbers.has(number) || (translated && Number(number) in words),
+    );
+  };
+  // A place on the business card is where the owner works. If the client never
+  // named it, saying so about their enquiry would be a guess.
+  const cardNames = new Set(
+    namesIn(source.card.replace(/^Where: /gm, 'Where in ')),
+  );
+  const said = enquiry.toLowerCase();
+  const assumed = (text: string) =>
+    namesIn(text).some((name) => cardNames.has(name) && !said.includes(name));
   const cited = (value: unknown) =>
     (Array.isArray(value) ? [...new Set<unknown>(value)] : [])
       .map((id) => source.rows.findIndex((row) => row.id === id))
@@ -98,7 +141,9 @@ export function checkBrief(
   if (
     !first.success ||
     !first.data.from.length ||
-    !grounded(first.data.text) ||
+    // What the client wants, so the owner's own figures don't belong in it.
+    !grounded(first.data.text, enquiry) ||
+    assumed(first.data.text) ||
     typeof reply.spam !== 'boolean'
   )
     return null;
@@ -110,10 +155,15 @@ export function checkBrief(
     // Something left out may have no answer to point at. Anything else must.
     return point.success &&
       grounded(point.data[0].text) &&
+      !(point.data[0].kind === 'fits'
+        ? assumed(point.data[0].text)
+        : allIsWell.test(point.data[0].text)) &&
       (point.data[0].kind === 'missing' || point.data[0].from.length)
       ? point.data
       : [];
   });
+  // Saying no to a stranger needs a reason the owner can see.
+  const reason = points.some(({ kind }) => kind === 'concern');
   const intents = new Set<string>();
   const replies = list(reply.replies).flatMap((item) => {
     const parsed = shape.replies.safeParse([
@@ -123,6 +173,7 @@ export function checkBrief(
     const [{ intent, body }] = parsed.data;
     if (
       intents.has(intent) ||
+      (intent === 'decline' && !reason) ||
       !grounded(body) ||
       linkPattern.test(body) ||
       email.test(body) ||

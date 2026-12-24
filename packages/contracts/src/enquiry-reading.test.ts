@@ -15,6 +15,7 @@ const rows = [
 ];
 const card = 'Usual budgets: ₹2,00,000 to ₹5,00,000';
 const good = {
+  language: 'English',
   spam: false,
   summary: {
     text: 'Wants 2 days of wedding photos in Jaipur.',
@@ -62,8 +63,23 @@ it('discards the brief when its summary invents a number or cites nothing', () =
   expect(
     check({ summary: { text: 'Wants wedding photos.', from: ['a9'] } }),
   ).toBeNull();
+  // The owner's own price, from the business card, is not what the client said.
+  expect(
+    check({ summary: { text: 'Will pay ₹5,00,000.', from: ['a2'] } }),
+  ).toBeNull();
   expect(check({ summary: { text: '  ', from: ['a1'] } })).toBeNull();
   expect(checkBrief('not a brief', { rows, card, title: '' })).toBeNull();
+});
+
+it('reads the same amount however it is punctuated', () => {
+  const text = (answer: string, text: string) =>
+    checkBrief(
+      { ...good, summary: { text, from: ['a1'] } },
+      { rows: [{ id: 'a1', question: 'Budget', answer }], card, title: '' },
+    )?.summary.text;
+  expect(text('9.000 dólares', 'Budget $9,000')).toBeTruthy();
+  expect(text('EUR 400.00', 'Budget EUR 400')).toBeTruthy();
+  expect(text('2.5 lakh', 'Budget 25 lakh')).toBeUndefined();
 });
 
 it('drops only the point or reply that fails', () => {
@@ -91,6 +107,67 @@ it.each([
   'We can do it for ____',
 ])('drops a reply with a link, an address or a blank: %s', (body) => {
   expect(check({ replies: [{ intent: 'answer', body }] })?.replies).toEqual([]);
+});
+
+it('accepts small numbers it had to translate, but no invented amounts', () => {
+  const summary = (text: string) =>
+    checkBrief(
+      { ...good, language: 'Spanish', summary: { text, from: ['a1'] } },
+      {
+        rows: [{ id: 'a1', question: 'Need', answer: 'Clases tres días' }],
+        card: '',
+        title: '',
+      },
+    );
+  expect(summary('Lessons three days a week')).not.toBeNull();
+  expect(summary('Lessons 3 days a week')).not.toBeNull();
+  expect(summary('Lessons for €300')).toBeNull();
+});
+
+it('drops a length of time nobody mentioned, and a concern that is none', () => {
+  const kept = (kind: string, text: string) =>
+    check({ points: [{ kind, text, from: ['a1'] }] })?.points.length;
+  expect(kept('concern', 'Five months after surgery.')).toBe(0);
+  expect(kept('concern', 'Only two days of cover.')).toBe(1);
+  expect(kept('concern', 'Budget is within your usual range.')).toBe(0);
+  expect(kept('missing', 'Nothing essential is missing.')).toBe(0);
+  expect(kept('fits', 'Budget is within your usual range.')).toBe(1);
+});
+
+it('says no only when a concern explains why', () => {
+  const intents = (points: unknown) =>
+    check({ points })?.replies.map(({ intent }) => intent);
+  expect(intents(good.points)).toEqual(['ask', 'decline']);
+  expect(intents([good.points[1]])).toEqual(['ask']);
+});
+
+it('never credits the client with a place only the owner named', () => {
+  const place = (text: string, answer: string) =>
+    checkBrief(
+      {
+        ...good,
+        summary: { text: 'Wedding photos.', from: ['a1'] },
+        points: [{ kind: 'fits', text, from: ['a1'] }],
+      },
+      {
+        rows: [{ id: 'a1', question: 'What do you need?', answer }],
+        card: 'Where: Jaipur, Rajasthan',
+        title: '',
+      },
+    )?.points.length;
+  expect(place('A wedding in Jaipur suits you.', 'A wedding')).toBe(0);
+  expect(place('A wedding in Jaipur suits you.', 'Wedding, jaipur')).toBe(1);
+  expect(place('Weddings are what you do.', 'A wedding')).toBe(1);
+  expect(
+    checkBrief(
+      { ...good, summary: { text: 'A wedding in Jaipur.', from: ['a1'] } },
+      {
+        rows: [{ id: 'a1', question: 'Need', answer: 'A wedding' }],
+        card: 'Where: Jaipur',
+        title: '',
+      },
+    ),
+  ).toBeNull();
 });
 
 it('offers two different replies at most, and none for spam', () => {
@@ -124,6 +201,30 @@ it('shows Claude the answers without the email address', () => {
   });
   expect(JSON.stringify(rows)).not.toContain('asha@');
   expect(rows.at(-1)?.answer).toBe('(given)');
+});
+
+it('writes dates the way people do', () => {
+  const { definition, ids } = formFixture();
+  const { contact } = ids,
+    page = definition.pages.find(({ blocks }) =>
+      blocks.some(({ id }) => id === contact),
+    )!;
+  page.blocks = page.blocks.map((block) =>
+    block.id === contact
+      ? {
+          id: contact,
+          type: 'date',
+          label: 'When?',
+          description: '',
+          required: false,
+          aiEnabled: false,
+        }
+      : block,
+  );
+  const { rows } = readableEnquiry(definition, {
+    [contact]: value('2027-02-14'),
+  });
+  expect(rows.at(-1)?.answer).toBe('14 February 2027');
 });
 
 it('limits how much of a very long enquiry is sent', () => {
