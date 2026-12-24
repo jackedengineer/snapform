@@ -29,6 +29,8 @@
     "./response-display": "./src/response-display.ts",
     "./enquiries": "./src/enquiries.ts",
     "./enquiry-brief": "./src/enquiry-brief.ts",
+    "./enquiry-assistant": "./src/enquiry-assistant.ts",
+    "./enquiry-reading": "./src/enquiry-reading.ts",
     "./response-csv": "./src/response-csv.ts",
     "./notifications": "./src/notifications.ts",
     "./provider-signature": "./src/provider-signature.ts",
