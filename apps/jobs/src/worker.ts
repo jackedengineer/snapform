@@ -22,6 +22,13 @@ import {
 } from '@snapform/database/notification-delivery';
 import { dispatchEmails } from './email-dispatch';
 import { consumeReplies, sendEnquiryReply } from './enquiry-reply';
+import {
+  claimCallEmails,
+  prepareCallEmail,
+  recordCallEmail,
+  replyCallHash,
+} from '@snapform/database/call-delivery';
+import { callLink, sendCallEmail } from './call-email';
 import { sendOwnerEmail } from './owner-email';
 import { handleProviderReceipt } from './provider-receipt';
 import {
@@ -61,6 +68,8 @@ type JobEnvironment = OperationsEnvironment & {
   EMAIL_FROM?: string;
   EMAIL_ALLOWED_RECIPIENT?: string;
   WEBHOOK_ENCRYPTION_KEY?: string;
+  /** Call times (ADR-030) need migration 0051; off unless this is "on". */
+  CALL_TIMES?: string;
   EVENTS: Pick<Queue<ResponseEventMessage>, 'sendBatch'>;
 };
 function connect(environment: JobEnvironment) {
@@ -90,6 +99,8 @@ async function deliverWebhooks(
     console.log(JSON.stringify({ event: 'webhook_attempts', ...result }));
   return result;
 }
+const callTimes = (environment: JobEnvironment) =>
+  environment.CALL_TIMES === 'on';
 const emailSettings = (environment: JobEnvironment) => ({
   apiKey: environment.RESEND_API_KEY || '',
   from: environment.EMAIL_FROM || '',
@@ -105,7 +116,14 @@ async function deliverReplies(
   let wait: number | null = null;
   const result = await dispatchEmails({
     claim: () => claimEnquiryReplies(db, id),
-    prepare: (claim) => prepareEnquiryReply(db, claim),
+    prepare: async (claim) => {
+      const reply = await prepareEnquiryReply(db, claim),
+        hash =
+          reply && callTimes(environment) && (await replyCallHash(db, claim));
+      if (!reply || !hash) return reply;
+      const master = environment.WEBHOOK_ENCRYPTION_KEY || '';
+      return { ...reply, callLink: await callLink(master, claim.id, hash) };
+    },
     send: (reply) => sendEnquiryReply(reply, emailSettings(environment)),
     record: (claim, outcome) => {
       if (outcome.status === 'retry')
@@ -115,6 +133,33 @@ async function deliverReplies(
   });
   if (result.claimed)
     console.log(JSON.stringify({ event: 'enquiry_reply_attempts', ...result }));
+  return wait;
+}
+// Tell people about calls that were booked, moved or cancelled (ADR-030).
+async function deliverCalls(
+  db: Database,
+  environment: JobEnvironment,
+  id?: string,
+) {
+  if (!callTimes(environment)) return null;
+  let wait: number | null = null;
+  const result = await dispatchEmails({
+    claim: () => claimCallEmails(db, id),
+    prepare: (claim) => prepareCallEmail(db, claim),
+    send: (email) =>
+      sendCallEmail(
+        email,
+        emailSettings(environment),
+        environment.WEBHOOK_ENCRYPTION_KEY || '',
+      ),
+    record: (claim, outcome) => {
+      if (outcome.status === 'retry')
+        wait = Math.max(wait ?? 0, outcome.delaySeconds);
+      return recordCallEmail(db, claim, outcome);
+    },
+  });
+  if (result.claimed)
+    console.log(JSON.stringify({ event: 'call_email_attempts', ...result }));
   return wait;
 }
 // Queue new response events, send owner emails and deliver webhooks. A submit
@@ -135,6 +180,7 @@ async function deliverResponses(db: Database, environment: JobEnvironment) {
   if (mail.claimed)
     console.log(JSON.stringify({ event: 'owner_email_attempts', ...mail }));
   await deliverReplies(db, environment);
+  await deliverCalls(db, environment);
   const webhooks = await deliverWebhooks(db, environment);
   return {
     events: result.claimed,
@@ -271,8 +317,10 @@ export default {
       return;
     }
     try {
-      const messages = await consumeReplies(batch.messages, (id) =>
-        deliverReplies(connection.db, environment, id),
+      const messages = await consumeReplies(
+        batch.messages,
+        (id) => deliverReplies(connection.db, environment, id),
+        (id) => deliverCalls(connection.db, environment, id),
       );
       if (!messages.length) return;
       const result = await consumeResponseEvents({ messages }, (id) =>

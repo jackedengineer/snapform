@@ -124,7 +124,7 @@ it('sends each named reply, and leaves other messages alone', async () => {
   const one = message({ version: 1, replyId: reply.id }),
     event = message({ version: 1, eventId: crypto.randomUUID() }),
     send = vi.fn(async () => null);
-  const left = await consumeReplies([one, event], send);
+  const left = await consumeReplies([one, event], send, send);
   expect(send).toHaveBeenCalledExactlyOnceWith(reply.id);
   expect(one.ack).toHaveBeenCalledOnce();
   expect(left).toEqual([event]);
@@ -134,7 +134,11 @@ it('comes back when the provider asks, then leaves it to the sweep', async () =>
   const body = { version: 1, replyId: reply.id },
     early = message(body, 1),
     last = message(body, 5);
-  await consumeReplies([early, last], async () => 90);
+  await consumeReplies(
+    [early, last],
+    async () => 90,
+    async () => null,
+  );
   expect(early.retry).toHaveBeenCalledWith({ delaySeconds: 91 });
   expect(last.retry).not.toHaveBeenCalled();
   expect(last.ack).toHaveBeenCalledOnce();
@@ -142,10 +146,14 @@ it('comes back when the provider asks, then leaves it to the sweep', async () =>
 it('keeps the message when the database fails, without stopping the others', async () => {
   const broken = message({ version: 1, replyId: crypto.randomUUID() }),
     fine = message({ version: 1, replyId: reply.id });
-  await consumeReplies([broken, fine], async (id) => {
-    if (id !== reply.id) throw Error('Synthetic outage');
-    return null;
-  });
+  await consumeReplies(
+    [broken, fine],
+    async (id) => {
+      if (id !== reply.id) throw Error('Synthetic outage');
+      return null;
+    },
+    async () => null,
+  );
   expect(broken.retry).toHaveBeenCalledWith({ delaySeconds: 60 });
   expect(fine.ack).toHaveBeenCalledOnce();
 });

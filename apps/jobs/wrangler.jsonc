@@ -13,6 +13,9 @@
     // "1" turns on owner alerts and "drill" sends a labelled test alert
     // (docs/runbooks/alerts.md).
     "OPERATIONS_ENABLED": "1",
+    // Emails about calls (ADR-030). Needs migration 0051, and the same value
+    // in apps/api/wrangler.jsonc, which takes the bookings.
+    "CALL_TIMES": "off",
   },
   "r2_buckets": [
     { "binding": "PURGE_LEDGER", "bucket_name": "snapform-purge-ledger" },
