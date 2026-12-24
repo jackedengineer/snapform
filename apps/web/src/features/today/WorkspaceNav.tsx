@@ -20,6 +20,11 @@ export function WorkspaceNav({ workspaceId }: { workspaceId: string }) {
           Your business
         </Link>
       )}
+      {features?.callTimes && (
+        <Link to="/workspaces/$workspaceId/calls" params={params}>
+          Calls
+        </Link>
+      )}
       <Link to="/app">All workspaces</Link>
     </nav>
   );

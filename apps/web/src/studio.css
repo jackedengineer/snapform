@@ -444,11 +444,13 @@
 }
 .workspace-nav {
   display: flex;
-  gap: 4px;
+  flex-wrap: wrap;
+  gap: 0 4px;
   margin: 0 -12px 20px;
 }
 .workspace-nav a {
   padding: 12px;
+  white-space: nowrap;
   border-radius: var(--radius-control);
   color: var(--text-secondary);
   font-size: 14px;

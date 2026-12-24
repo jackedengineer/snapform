@@ -25,6 +25,7 @@ import { Route as AccountWorkspacesWorkspaceIdRouteImport } from './routes/_acco
 import { Route as AccountWorkspacesWorkspaceIdIndexRouteImport } from './routes/_account.workspaces.$workspaceId.index'
 import { Route as AccountWorkspacesWorkspaceIdBillingRouteImport } from './routes/_account.workspaces.$workspaceId.billing'
 import { Route as AccountWorkspacesWorkspaceIdBusinessRouteImport } from './routes/_account.workspaces.$workspaceId.business'
+import { Route as AccountWorkspacesWorkspaceIdCallsRouteImport } from './routes/_account.workspaces.$workspaceId.calls'
 import { Route as AccountWorkspacesWorkspaceIdTeamRouteImport } from './routes/_account.workspaces.$workspaceId.team'
 import { Route as AccountWorkspacesWorkspaceIdTodayRouteImport } from './routes/_account.workspaces.$workspaceId.today'
 import { Route as AccountWorkspacesWorkspaceIdFormsFormIdRouteImport } from './routes/_account.workspaces.$workspaceId.forms.$formId'
@@ -113,6 +114,12 @@ const AccountWorkspacesWorkspaceIdBusinessRoute =
     path: '/business',
     getParentRoute: () => AccountWorkspacesWorkspaceIdRoute,
   } as any)
+const AccountWorkspacesWorkspaceIdCallsRoute =
+  AccountWorkspacesWorkspaceIdCallsRouteImport.update({
+    id: '/calls',
+    path: '/calls',
+    getParentRoute: () => AccountWorkspacesWorkspaceIdRoute,
+  } as any)
 const AccountWorkspacesWorkspaceIdTeamRoute =
   AccountWorkspacesWorkspaceIdTeamRouteImport.update({
     id: '/team',
@@ -154,6 +161,7 @@ export interface FileRoutesByFullPath {
   '/workspaces/$workspaceId': typeof AccountWorkspacesWorkspaceIdRouteWithChildren
   '/workspaces/$workspaceId/billing': typeof AccountWorkspacesWorkspaceIdBillingRoute
   '/workspaces/$workspaceId/business': typeof AccountWorkspacesWorkspaceIdBusinessRoute
+  '/workspaces/$workspaceId/calls': typeof AccountWorkspacesWorkspaceIdCallsRoute
   '/workspaces/$workspaceId/team': typeof AccountWorkspacesWorkspaceIdTeamRoute
   '/workspaces/$workspaceId/today': typeof AccountWorkspacesWorkspaceIdTodayRoute
   '/workspaces/$workspaceId/': typeof AccountWorkspacesWorkspaceIdIndexRoute
@@ -175,6 +183,7 @@ export interface FileRoutesByTo {
   '/f/$publicId': typeof FPublicIdRoute
   '/workspaces/$workspaceId/billing': typeof AccountWorkspacesWorkspaceIdBillingRoute
   '/workspaces/$workspaceId/business': typeof AccountWorkspacesWorkspaceIdBusinessRoute
+  '/workspaces/$workspaceId/calls': typeof AccountWorkspacesWorkspaceIdCallsRoute
   '/workspaces/$workspaceId/team': typeof AccountWorkspacesWorkspaceIdTeamRoute
   '/workspaces/$workspaceId/today': typeof AccountWorkspacesWorkspaceIdTodayRoute
   '/workspaces/$workspaceId': typeof AccountWorkspacesWorkspaceIdIndexRoute
@@ -198,6 +207,7 @@ export interface FileRoutesById {
   '/_account/workspaces/$workspaceId': typeof AccountWorkspacesWorkspaceIdRouteWithChildren
   '/_account/workspaces/$workspaceId/billing': typeof AccountWorkspacesWorkspaceIdBillingRoute
   '/_account/workspaces/$workspaceId/business': typeof AccountWorkspacesWorkspaceIdBusinessRoute
+  '/_account/workspaces/$workspaceId/calls': typeof AccountWorkspacesWorkspaceIdCallsRoute
   '/_account/workspaces/$workspaceId/team': typeof AccountWorkspacesWorkspaceIdTeamRoute
   '/_account/workspaces/$workspaceId/today': typeof AccountWorkspacesWorkspaceIdTodayRoute
   '/_account/workspaces/$workspaceId/': typeof AccountWorkspacesWorkspaceIdIndexRoute
@@ -222,6 +232,7 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId'
     | '/workspaces/$workspaceId/billing'
     | '/workspaces/$workspaceId/business'
+    | '/workspaces/$workspaceId/calls'
     | '/workspaces/$workspaceId/team'
     | '/workspaces/$workspaceId/today'
     | '/workspaces/$workspaceId/'
@@ -243,6 +254,7 @@ export interface FileRouteTypes {
     | '/f/$publicId'
     | '/workspaces/$workspaceId/billing'
     | '/workspaces/$workspaceId/business'
+    | '/workspaces/$workspaceId/calls'
     | '/workspaces/$workspaceId/team'
     | '/workspaces/$workspaceId/today'
     | '/workspaces/$workspaceId'
@@ -265,6 +277,7 @@ export interface FileRouteTypes {
     | '/_account/workspaces/$workspaceId'
     | '/_account/workspaces/$workspaceId/billing'
     | '/_account/workspaces/$workspaceId/business'
+    | '/_account/workspaces/$workspaceId/calls'
     | '/_account/workspaces/$workspaceId/team'
     | '/_account/workspaces/$workspaceId/today'
     | '/_account/workspaces/$workspaceId/'
@@ -400,6 +413,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AccountWorkspacesWorkspaceIdBusinessRouteImport
       parentRoute: typeof AccountWorkspacesWorkspaceIdRoute
     }
+    '/_account/workspaces/$workspaceId/calls': {
+      id: '/_account/workspaces/$workspaceId/calls'
+      path: '/calls'
+      fullPath: '/workspaces/$workspaceId/calls'
+      preLoaderRoute: typeof AccountWorkspacesWorkspaceIdCallsRouteImport
+      parentRoute: typeof AccountWorkspacesWorkspaceIdRoute
+    }
     '/_account/workspaces/$workspaceId/team': {
       id: '/_account/workspaces/$workspaceId/team'
       path: '/team'
@@ -434,6 +454,7 @@ declare module '@tanstack/react-router' {
 interface AccountWorkspacesWorkspaceIdRouteChildren {
   AccountWorkspacesWorkspaceIdBillingRoute: typeof AccountWorkspacesWorkspaceIdBillingRoute
   AccountWorkspacesWorkspaceIdBusinessRoute: typeof AccountWorkspacesWorkspaceIdBusinessRoute
+  AccountWorkspacesWorkspaceIdCallsRoute: typeof AccountWorkspacesWorkspaceIdCallsRoute
   AccountWorkspacesWorkspaceIdTeamRoute: typeof AccountWorkspacesWorkspaceIdTeamRoute
   AccountWorkspacesWorkspaceIdTodayRoute: typeof AccountWorkspacesWorkspaceIdTodayRoute
   AccountWorkspacesWorkspaceIdIndexRoute: typeof AccountWorkspacesWorkspaceIdIndexRoute
@@ -447,6 +468,8 @@ const AccountWorkspacesWorkspaceIdRouteChildren: AccountWorkspacesWorkspaceIdRou
       AccountWorkspacesWorkspaceIdBillingRoute,
     AccountWorkspacesWorkspaceIdBusinessRoute:
       AccountWorkspacesWorkspaceIdBusinessRoute,
+    AccountWorkspacesWorkspaceIdCallsRoute:
+      AccountWorkspacesWorkspaceIdCallsRoute,
     AccountWorkspacesWorkspaceIdTeamRoute:
       AccountWorkspacesWorkspaceIdTeamRoute,
     AccountWorkspacesWorkspaceIdTodayRoute:
