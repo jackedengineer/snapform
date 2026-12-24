@@ -32,6 +32,8 @@ export const replyInputSchema = z.strictObject({
     z.maxLength(REPLY_LENGTH, 'Keep the reply under 5,000 characters.'),
     z.refine(isStorableText, 'Use valid text characters.'),
   ),
+  /** Adds a link where the client picks a call time (ADR-030). */
+  offerCall: z.optional(z.boolean()),
 });
 export type ReplyInput = z.infer<typeof replyInputSchema>;
 export const enquiryStateInputSchema = z.union([
@@ -117,6 +119,22 @@ export const todaySchema = z.strictObject({
       ),
     }),
   ),
+  /** Absent while the operator has call times switched off. */
+  calls: z.optional(
+    z.strictObject({
+      /** False until the owner has said when they can talk. */
+      ready: z.boolean(),
+      next: z.array(
+        z.strictObject({
+          ...enquiry,
+          callId: z.uuid(),
+          startsAt: time,
+          endsAt: time,
+          place: z.string(),
+        }),
+      ),
+    }),
+  ),
   week: z.strictObject({
     received: count,
     answered: count,
@@ -127,6 +145,7 @@ export const todaySchema = z.strictObject({
 export type ReplyState = (typeof emailDeliveryStates)[number];
 export type Today = z.infer<typeof todaySchema>;
 export type WaitingEnquiry = Today['waiting'][number];
+export type NextCall = NonNullable<Today['calls']>['next'][number];
 export const replyReceiptSchema = z.strictObject({
   reply: z.strictObject({ id: z.uuid(), status: z.enum(emailDeliveryStates) }),
 });
@@ -140,3 +159,9 @@ export const replyMessageSchema = z.strictObject({
   replyId: z.uuid(),
 });
 export type ReplyMessage = z.infer<typeof replyMessageSchema>;
+/** Sends whatever emails a changed call still has waiting. */
+export const callMessageSchema = z.strictObject({
+  version: z.literal(1),
+  callId: z.uuid(),
+});
+export type CallMessage = z.infer<typeof callMessageSchema>;
