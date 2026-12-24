@@ -19,6 +19,8 @@
     "./enquiries": "./src/enquiries.ts",
     "./enquiry-delivery": "./src/enquiry-delivery.ts",
     "./enquiry-assistant": "./src/enquiry-assistant.ts",
+    "./calls": "./src/calls.ts",
+    "./call-delivery": "./src/call-delivery.ts",
     "./response-export": "./src/response-export.ts",
     "./webhook-settings": "./src/webhook-settings.ts",
     "./webhook-attempts": "./src/webhook-attempts.ts",
@@ -49,6 +51,7 @@
     "verify:response-purge": "node --experimental-transform-types --env-file=../../.env scripts/verify-response-purge.ts",
     "verify:enquiries": "node --experimental-transform-types --env-file=../../.env scripts/verify-enquiries.ts",
     "verify:enquiry-assistant": "node --experimental-transform-types --env-file=../../.env scripts/verify-enquiry-assistant.ts",
+    "verify:calls": "node --experimental-transform-types --env-file=../../.env scripts/verify-calls.ts",
     "verify:owner-purge": "node --experimental-transform-types --env-file=../../.env scripts/verify-owner-purge.ts"
   }
 }
