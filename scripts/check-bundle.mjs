@@ -1,7 +1,11 @@
 import { readdir, readFile, stat } from 'node:fs/promises';
 import { gzipSync } from 'node:zlib';
 import { join, relative, basename } from 'node:path';
-import { collectRouteGraph, routeEntries } from './bundle-graph.mjs';
+import {
+  collectRouteGraph,
+  landingFiles,
+  routeEntries,
+} from './bundle-graph.mjs';
 
 async function filesIn(path) {
   const entries = await readdir(path, { withFileTypes: true });
@@ -24,28 +28,34 @@ const sizes = await Promise.all(
       bytes: gzipSync(await readFile(path)).length,
     })),
 );
+const emitted = new Map(
+  await Promise.all(
+    sizes.map(async ({ path }) => [
+      relative('apps/web/dist/client', path),
+      await readFile(path, 'utf8'),
+    ]),
+  ),
+);
+// The landing page loads none of the app, so it has a budget of its own.
+const landing = new Set(landingFiles(emitted));
+const isLanding = (path) => landing.has(relative('apps/web/dist/client', path));
 let exceeded = false;
-for (const [extension, limit] of [
-  ['js', 250 * 1024],
-  ['css', 20 * 1024],
+for (const [label, extension, limit, counts] of [
+  ['App JS', 'js', 250 * 1024, (path) => !isLanding(path)],
+  ['App CSS', 'css', 20 * 1024, (path) => !isLanding(path)],
+  ['Landing JS', 'js', 12 * 1024, isLanding],
+  ['Landing CSS', 'css', 12 * 1024, isLanding],
 ]) {
   const total = sizes
-    .filter(({ path }) => path.endsWith(`.${extension}`))
+    .filter(({ path }) => path.endsWith(`.${extension}`) && counts(path))
     .reduce((sum, { bytes }) => sum + bytes, 0);
   console.log(
-    `${extension.toUpperCase()} gzip: ${(total / 1024).toFixed(2)} KiB / ${limit / 1024} KiB`,
+    `${label} gzip: ${(total / 1024).toFixed(2)} KiB / ${limit / 1024} KiB`,
   );
   if (total > limit) exceeded = true;
 }
 const sources = new Map(
-  await Promise.all(
-    files
-      .filter((path) => path.endsWith('.js'))
-      .map(async (path) => [
-        relative('apps/web/dist/client', path),
-        await readFile(path, 'utf8'),
-      ]),
-  ),
+  [...emitted].filter(([path]) => path.endsWith('.js') && !landing.has(path)),
 );
 const assets = [...sources.keys()];
 const entries = assets.filter((path) =>
@@ -61,7 +71,6 @@ const routeAssets = new Map(
 );
 const allRoutes = new Set([...routeAssets.values()].flat());
 const limits = new Map([
-  ['index', 125],
   ['f.$publicId', 170],
   ['_account.workspaces.$workspaceId.forms.$formId', 190],
   ['_account.workspaces.$workspaceId.responses.$formId', 175],

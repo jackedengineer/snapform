@@ -5,9 +5,29 @@ const response = await fetch(base);
 assert.equal(response.status, 200);
 assert.match(response.headers.get('cache-control') || '', /no-transform/);
 const html = await response.text();
-assert.match(html, /Get <em>the brief<\/em> before the call\./);
-assert.match(html, /aria-label="Interactive example form"/);
-assert.match(html, /An interactive example\. Nothing is collected\./);
+// The landing page is served without the app, under the same headers.
+assert.match(html, /Your next step is&nbsp;ready\./);
+assert.match(html, /A simplified example\. Nothing is really sent\./);
+assert.equal(response.headers.get('content-type'), 'text/html; charset=utf-8');
+assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
+assert.equal(response.headers.get('referrer-policy'), 'no-referrer');
+assert.match(response.headers.get('permissions-policy') || '', /camera=\(\)/);
+assert.doesNotMatch(html, /<script(?![^>]*\ssrc=)/, 'no inline script on /');
+for (const [path, type] of [
+  ['/assets/landing.js', /javascript/],
+  ['/assets/landing.css', /css/],
+  ['/share.png', /png/],
+]) {
+  assert.ok(html.includes(path), `/ must refer to ${path}`);
+  const file = await fetch(base + path);
+  assert.equal(file.status, 200, `${path} must be served`);
+  assert.match(file.headers.get('content-type') || '', type);
+}
+for (const [, font] of html.matchAll(/href="([^"]+\.woff2)"/g))
+  assert.equal((await fetch(base + font)).status, 200, `${font} must exist`);
+const head = await fetch(base, { method: 'HEAD' });
+assert.equal(head.status, 200);
+assert.equal(await head.text(), '');
 for (const [path, title] of [
   ['/support', 'A little help, a clear next step.'],
   ['/privacy', 'Your information, explained.'],
@@ -39,12 +59,14 @@ assert.equal(
   true,
   '404 must preserve the global skip-link target',
 );
-const nonce = response.headers
+const appPage = await fetch(base + '/pricing');
+const appHtml = await appPage.text();
+const nonce = appPage.headers
   .get('content-security-policy')
   ?.match(/'nonce-([^']+)'/)?.[1];
 assert.ok(nonce, 'production HTML must have a CSP nonce');
 const inlineScripts = [
-  ...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g),
+  ...appHtml.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g),
 ].filter(([, attributes, body]) => !attributes.includes('src=') && body.trim());
 assert.ok(inlineScripts.length > 0, 'SSR must include hydration scripts');
 for (const [, attributes] of inlineScripts)

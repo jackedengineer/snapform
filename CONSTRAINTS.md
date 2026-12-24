@@ -22,9 +22,10 @@ Established 28 October 2026 from the user's production, testing, native-first an
 | Boundary behavior | Actual workerd tests for expected/error/adversarial requests | `pnpm test:api` |
 | Core coverage | At least 90% lines/functions/statements and 85% branches in implemented pure contracts | `pnpm test:unit --coverage` |
 | Build | Web production build and API Worker dry-run bundle succeed | `pnpm build` |
-| Route JS | Gzip entry + route/layout dependencies: home ≤125 KiB, collector ≤170 KiB, editor ≤190 KiB, inbox ≤175 KiB, other routes ≤200 KiB | `pnpm check:bundle` |
-| Total web JS | At most 250 KiB gzip across all emitted client JS, including lazy routes; record largest chunks ([ADR-023](docs/decisions/ADR-023-launch-total-js-budget.md)) | `pnpm check:bundle` |
-| Initial web CSS | At most 20 KiB gzip across emitted client CSS | `pnpm check:bundle` |
+| Route JS | Gzip entry + route/layout dependencies: collector ≤170 KiB, editor ≤190 KiB, inbox ≤175 KiB, other routes ≤200 KiB | `pnpm check:bundle` |
+| Total web JS | At most 250 KiB gzip across all emitted app JS, including lazy routes; record largest chunks ([ADR-023](docs/decisions/ADR-023-launch-total-js-budget.md)) | `pnpm check:bundle` |
+| Initial web CSS | At most 20 KiB gzip across emitted app CSS | `pnpm check:bundle` |
+| Landing page | Its own two files, sharing no code with the app: JS ≤12 KiB, CSS ≤12 KiB gzip ([ADR-029](docs/decisions/ADR-029-separate-landing-page.md)) | `pnpm check:bundle` |
 | Primary font | Latin variable font at most 40 KiB; optional Extended subset recorded separately | `pnpm check:bundle` |
 | Dependency risk | No unresolved high/critical production dependency audit result | `pnpm audit --prod --audit-level high` |
 | Git hygiene | No whitespace errors, secrets/env/build outputs; focused commits | `git diff --check`, staged diff review and `.gitignore` |
@@ -38,6 +39,10 @@ The checker includes transitive imports, account layouts and non-route dynamic
 features; it defers only other known routes. Missing/ambiguous modules fail closed.
 CSS/font, coverage, correctness and security requirements are unchanged. These
 artifact checks do not replace the production performance targets below.
+
+On 24 December 2026 the user approved serving the landing page without the app,
+under its own limits. Every app limit stays as it was; the home route's 125 KiB
+limit went with the route.
 
 ## Every feature's browser gate
 
