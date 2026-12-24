@@ -82,6 +82,8 @@ function BusinessForm({
     saved = valuesOf(profile);
   const [values, setValues] = useState(saved),
     [problem, setProblem] = useState<string | null>(null);
+  // Shown beside the one line that is needed; anything else is by the button.
+  const missing = !!problem && !values.offer?.trim();
   const changed = [...main, ...more].some(
     ([line]) => (values[line] ?? '') !== saved[line],
   );
@@ -145,10 +147,15 @@ function BusinessForm({
             rows={2}
             style={{ minHeight: 72 }}
             ref={line === 'offer' ? offer : undefined}
-            aria-invalid={line === 'offer' && !!problem && !values.offer}
+            aria-invalid={line === 'offer' && missing}
           />
         ) : (
           <input {...text} />
+        )}
+        {line === 'offer' && missing && (
+          <p role="alert" className="field-error">
+            {problem}
+          </p>
         )}
         {example && (
           <p className="field-help" id={`${id}-${line}-help`}>
@@ -167,6 +174,11 @@ function BusinessForm({
         submit(true);
       }}
     >
+      {!canEdit && (
+        <p style={{ marginTop: 0 }}>
+          Only the workspace’s owner can change this page.
+        </p>
+      )}
       <fieldset disabled={!canEdit}>
         {main.map(field)}
         <details>
@@ -176,19 +188,17 @@ function BusinessForm({
       </fieldset>
       <p className="panel-description">
         {on
-          ? 'Claude reads new enquiries as they arrive.'
-          : 'Claude isn’t reading your enquiries.'}{' '}
-        While this is on, we send each enquiry’s questions and answers, and what
-        you write here, to Anthropic, the company that makes Claude. We leave
-        out email addresses and files. Nothing goes to a client until you send
+          ? 'Claude reads new enquiries as they arrive. While this is on, we'
+          : 'Claude isn’t reading your enquiries. If you turn this on, we'}{' '}
+        send each enquiry’s questions and answers, and what you write here, to
+        Anthropic, the company that makes Claude. Uploaded files and answers to
+        email questions are not sent. Nothing goes to a client until you send
         it. <Link to="/privacy">Privacy</Link>
       </p>
-      {!canEdit ? (
-        <p>Only the workspace’s owner can change this page.</p>
-      ) : (
+      {canEdit && (
         <>
           <p role="alert" className="field-error">
-            {problem ?? save.error?.message}
+            {missing ? null : (problem ?? save.error?.message)}
           </p>
           <div className="workspace-actions">
             <button

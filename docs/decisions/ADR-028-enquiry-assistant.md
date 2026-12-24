@@ -22,13 +22,13 @@ Today shows who is waiting, and the owner still has to read every answer, notice
 
 **The database decides whether a call may be made.** `claim_enquiry_brief` checks that the assistant is on, that the enquiry is waiting and not being deleted, that nobody else is reading it, and the limits. It then records the call before it is made. A caller is either an owner or editor of the workspace, or the client's own submission, proved by its session capability. The result is saved only by the holder of that claim.
 
-**Limits.** Three attempts per enquiry, 200 calls a workspace and 2,000 across Snapform in 24 hours, enforced in the database. At a limit the page works as it did without the assistant.
+**Limits.** Three attempts per enquiry for each version of the card, 200 calls a workspace and 2,000 across Snapform in 24 hours, enforced in the database. At a limit the page works as it did without the assistant.
 
 **What is stored.** The business card, one checked brief per enquiry, and one `ai_call` row per call with the model, token counts and outcome, and no text. The brief is personal data derived from the response: it cascades from it, so deletion, retention and restore remove it. The card and call rows go with the workspace. Prompts and raw model output are not stored, and none of this text is logged. This changes ADR-026's "never stored" rule for this feature only.
 
 **A changed card makes older briefs stale.** They are hidden and written again when next needed.
 
-**Claude Haiku 5.5, with its effort set explicitly.** The test set in `apps/api/eval/enquiry-assistant/` decides the model and effort. A refusal, a cut-off or an unreadable result counts as a failed attempt.
+**Claude Haiku 5.5 at low effort.** The test set in `apps/api/eval/enquiry-assistant/` decided the model and effort, and is run again before either changes. A refusal, a cut-off or an unreadable result counts as a failed attempt.
 
 **Suspected spam goes last, never away.** It stays in the queue with a label.
 
