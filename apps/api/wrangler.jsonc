@@ -36,7 +36,7 @@
     "AI_FORM_BUILDING": "on",
     // Briefs and prepared replies on Today (ADR-028). Also needs migration 0050
     // and, in each workspace, the owner to turn it on.
-    "AI_ENQUIRY_ASSISTANT": "off",
+    "AI_ENQUIRY_ASSISTANT": "on",
   },
   "ratelimits": [
     {

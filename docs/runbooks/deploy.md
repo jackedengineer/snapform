@@ -45,6 +45,13 @@ an older Jobs would drop the reply messages a newer API sends. To roll back, go
 in reverse: web, API, then Jobs. A reply still waiting when Jobs is rolled back
 stays unsent until Jobs is deployed again.
 
+Reading enquiries (ADR-028) needs migration 0050 applied before the API is
+deployed with `AI_ENQUIRY_ASSISTANT` set to `"on"` in `apps/api/wrangler.jsonc`,
+and uses the same `ANTHROPIC_API_KEY` secret as building forms. To switch it off
+at once, set it to `"off"` and deploy the API. Today then shows the plain
+card, "Your business" disappears from the menu, and what owners saved is kept.
+A workspace is read only after its owner turns reading on.
+
 ## Web rollback
 
 Record the current verified version before each deployment. Roll back with:
