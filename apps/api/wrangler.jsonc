@@ -8,6 +8,13 @@
   "workers_dev": false,
   "preview_urls": false,
   "services": [{ "binding": "JOBS", "service": "snapform-jobs" }],
+  // Replies to clients wait out their undo window here; Jobs sends them. The
+  // message holds only the reply's id (ADR-027). Deploy Jobs first.
+  "queues": {
+    "producers": [
+      { "binding": "REPLIES", "queue": "snapform-response-events" },
+    ],
+  },
   // Private respondent uploads: no public access, no custom domain, no r2.dev.
   // Objects are keyed workspace/form/session/<random> and downloaded only
   // through authenticated API routes as attachments.
