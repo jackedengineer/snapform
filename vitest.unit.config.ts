@@ -14,6 +14,7 @@ export default defineConfig({
       'apps/web/src/features/intake/*.test.ts',
       'apps/web/src/features/billing/*.test.ts',
       'apps/web/src/features/start/*.test.ts',
+      'apps/web/src/features/today/*.test.ts',
     ],
     allowOnly: false,
     coverage: {
@@ -40,6 +41,8 @@ export default defineConfig({
         'packages/contracts/src/response-event.ts',
         'packages/contracts/src/responses.ts',
         'packages/contracts/src/response-display.ts',
+        'packages/contracts/src/enquiries.ts',
+        'packages/contracts/src/enquiry-brief.ts',
         'packages/contracts/src/response-csv.ts',
         'packages/contracts/src/notifications.ts',
         'packages/contracts/src/provider-signature.ts',

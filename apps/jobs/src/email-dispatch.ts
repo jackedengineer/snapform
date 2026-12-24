@@ -1,17 +1,12 @@
-import type {
-  OwnerEmailClaim,
-  OwnerEmailSummary,
-} from '@snapform/database/notification-delivery';
 import type { EmailOutcome } from '@snapform/contracts/notifications';
 
-export async function dispatchOwnerEmails(commands: {
-  claim: () => Promise<OwnerEmailClaim[]>;
+// Owner emails and replies to clients: claim, authorize, send, record.
+export async function dispatchEmails<Claim, Summary>(commands: {
+  claim: () => Promise<Claim[]>;
   // Authorizes the send, then reads only its bounded summary; null when fenced out.
-  prepare: (claim: OwnerEmailClaim) => Promise<OwnerEmailSummary | null>;
-  send: (
-    email: OwnerEmailClaim & { summary: OwnerEmailSummary },
-  ) => Promise<EmailOutcome>;
-  record: (claim: OwnerEmailClaim, outcome: EmailOutcome) => Promise<boolean>;
+  prepare: (claim: Claim) => Promise<Summary | null>;
+  send: (email: Claim & { summary: Summary }) => Promise<EmailOutcome>;
+  record: (claim: Claim, outcome: EmailOutcome) => Promise<boolean>;
 }) {
   const claims = await commands.claim();
   const result = {

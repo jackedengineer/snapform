@@ -20,6 +20,7 @@ import {
   useDeletionStatus,
 } from '../deletion/DeletionControl';
 import { WorkspaceDeleted } from '../deletion/WorkspaceDeleted';
+import { WorkspaceNav } from '../today/WorkspaceNav';
 import { UsageMeter } from '../billing/UsageMeter';
 const dates = new Intl.DateTimeFormat('en', { dateStyle: 'medium' });
 const relative = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
@@ -112,9 +113,7 @@ export function WorkspaceForms({ workspaceId }: { workspaceId: string }) {
   }
   return (
     <div className="workspace-home">
-      <Link className="back-link" to="/app">
-        ← All workspaces
-      </Link>
+      <WorkspaceNav workspaceId={workspaceId} />
       {deletion.data?.state === 'deleted' ? (
         <WorkspaceDeleted receipt={deletion.data} />
       ) : query.isPending ? (

@@ -89,7 +89,7 @@ Every item below is required for the planned market V1. Features may ship in con
 
 ## 5. Explicit exclusions
 
-V1 does not include payments collected by customer forms, legal document signing, bookings, a CRM, marketing automation, voice for clients (owners may dictate forms, ADR-026), WhatsApp, live human takeover, offline mobile clients, matrix/repeater/catalog widgets, arbitrary scripts/CSS, custom respondent domains, real-time coediting, general formulas, multilingual adaptive interviewing, cross-form workflows, AI analytics, automated lead rejection, SSO/SCIM, BYOK, self-hosting, SOC 2 certification or regulated-deployment promises.
+V1 does not include payments collected by customer forms, legal document signing, bookings, a CRM (owners can answer each enquiry once from the Today page, ADR-027), marketing automation, voice for clients (owners may dictate forms, ADR-026), WhatsApp, live human takeover, offline mobile clients, matrix/repeater/catalog widgets, arbitrary scripts/CSS, custom respondent domains, real-time coediting, general formulas, multilingual adaptive interviewing, cross-form workflows, AI analytics, automated lead rejection, SSO/SCIM, BYOK, self-hosting, SOC 2 certification or regulated-deployment promises.
 
 Billing customers for the Snapform subscription **is** required. It is a separate scope from collecting payments inside customer forms.
 

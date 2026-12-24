@@ -20,7 +20,7 @@ import { DeletionControl } from '../deletion/DeletionControl';
 import { responseReference } from '../intake/reference';
 import { hasFileQuestion } from '@snapform/contracts/uploads';
 import { ResponseFiles, useResponseFiles } from './ResponseFiles';
-import { briefOf } from './brief';
+import { briefOf } from '@snapform/contracts/enquiry-brief';
 const dates = new Intl.DateTimeFormat('en', {
   dateStyle: 'medium',
   timeStyle: 'short',

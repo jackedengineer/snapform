@@ -1,0 +1,60 @@
+import {
+  enquiryStateReceiptSchema,
+  replyReceiptSchema,
+  replyUndoSchema,
+  todaySchema,
+} from '@snapform/contracts/enquiries';
+import type {
+  EnquiryStateInput,
+  ReplyInput,
+} from '@snapform/contracts/enquiries';
+import { request } from '../forms/api';
+import { dayStart } from './today';
+const base = (workspaceId: string) =>
+  `/api/v1/workspaces/${encodeURIComponent(workspaceId)}`;
+const enquiryPath = (workspaceId: string, id: string) =>
+  `${base(workspaceId)}/enquiries/${encodeURIComponent(id)}`;
+const messages = {
+  ALREADY_ANSWERED: 'Someone has already replied to this enquiry.',
+  REPLY_CONFLICT: 'An earlier version of this reply is already on its way.',
+  RECIPIENT_UNAVAILABLE: 'This enquiry’s email address has changed.',
+  REPLY_LIMIT_REACHED:
+    'Your workspace has sent 50 replies in 24 hours, the most Snapform allows. Try again later.',
+  NOT_FOUND: 'This enquiry has been deleted.',
+};
+const send = (method: string, body: unknown) => ({
+  method,
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify(body),
+});
+export const fetchToday = (workspaceId: string, signal?: AbortSignal) =>
+  request(
+    `${base(workspaceId)}/today?since=${encodeURIComponent(dayStart(new Date()))}`,
+    { signal },
+    (value) => todaySchema.parse(value),
+  );
+export const setState = (
+  workspaceId: string,
+  id: string,
+  input: EnquiryStateInput,
+) =>
+  request(
+    enquiryPath(workspaceId, id),
+    send('PUT', input),
+    (value) => enquiryStateReceiptSchema.parse(value),
+    messages,
+  );
+export const sendReply = (workspaceId: string, id: string, input: ReplyInput) =>
+  request(
+    `${enquiryPath(workspaceId, id)}/replies`,
+    send('POST', input),
+    (value) => replyReceiptSchema.parse(value).reply,
+    messages,
+  );
+export const undoReply = (workspaceId: string, id: string, replyId: string) =>
+  request(
+    `${enquiryPath(workspaceId, id)}/replies/${encodeURIComponent(replyId)}`,
+    { method: 'DELETE' },
+    (value) => replyUndoSchema.parse(value).undone,
+    messages,
+  );

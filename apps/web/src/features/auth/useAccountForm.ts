@@ -1,10 +1,22 @@
 import { useEffect, useRef, useState } from 'react';
-import { useForm } from '@tanstack/react-form';
 import { useMutation } from '@tanstack/react-query';
-import { signupSchema, loginSchema } from '@snapform/contracts/auth';
+import {
+  email,
+  password,
+  signupSchema,
+  loginSchema,
+} from '@snapform/contracts/auth';
 import { authPost } from './api';
+import { useFields } from './useFields';
 
 export type AuthMode = 'signup' | 'login' | 'forgot' | 'reset' | 'verify';
+const shown = {
+  signup: ['name', 'email', 'password'],
+  login: ['email', 'password'],
+  forgot: ['email'],
+  verify: ['email'],
+  reset: ['password'],
+} as const;
 export function useAccountForm(
   mode: AuthMode,
   token: string | undefined,
@@ -21,65 +33,84 @@ export function useAccountForm(
       authPost(path, body),
     gcTime: 0,
   });
-  const form = useForm({
-    defaultValues: { name: '', email: '', password: '' },
-    onSubmitInvalid: () =>
+  const rules = {
+    name: signupSchema.shape.name,
+    email,
+    password: mode === 'login' ? loginSchema.shape.password : password,
+  };
+  const fields = useFields(
+    { name: '', email: '', password: '' },
+    (name, value) => rules[name].safeParse(value).error?.issues[0]?.message,
+  );
+  async function submit() {
+    if (busy.current) return;
+    if (!fields.accept(shown[mode])) {
       requestAnimationFrame(() =>
         document.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus(),
-      ),
-    onSubmit: async ({ value }) => {
-      if (busy.current) return;
-      busy.current = true;
-      try {
-        const action =
-          mode === 'signup'
+      );
+      return;
+    }
+    const value = fields.values;
+    busy.current = true;
+    try {
+      const action =
+        mode === 'signup'
+          ? {
+              path: 'sign-up/email',
+              body: { ...signupSchema.parse(value), callbackURL: '/login' },
+            }
+          : mode === 'login'
             ? {
-                path: 'sign-up/email',
-                body: { ...signupSchema.parse(value), callbackURL: '/login' },
+                path: 'sign-in/email',
+                body: loginSchema.parse({
+                  email: value.email,
+                  password: value.password,
+                }),
               }
-            : mode === 'login'
+            : mode === 'forgot'
               ? {
-                  path: 'sign-in/email',
-                  body: loginSchema.parse({
-                    email: value.email,
-                    password: value.password,
-                  }),
+                  path: 'request-password-reset',
+                  body: { email: value.email, redirectTo: '/reset-password' },
                 }
-              : mode === 'forgot'
+              : mode === 'verify'
                 ? {
-                    path: 'request-password-reset',
-                    body: { email: value.email, redirectTo: '/reset-password' },
+                    path: 'send-verification-email',
+                    body: { email: value.email, callbackURL: '/login' },
                   }
-                : mode === 'verify'
-                  ? {
-                      path: 'send-verification-email',
-                      body: { email: value.email, callbackURL: '/login' },
-                    }
-                  : {
-                      path: 'reset-password',
-                      body: { token, newPassword: value.password },
-                    };
-        await mutation.mutateAsync(action);
-        mutation.reset();
-        form.reset();
-        if (mode === 'login') await onAuthenticated();
-        else {
-          setSentTo(value.email);
-          setComplete(true);
-          requestAnimationFrame(() => heading.current?.focus());
-        }
-      } catch {
-        /* The mutation renders an explicit error; fields stay available for correction. */
-      } finally {
-        busy.current = false;
+                : {
+                    path: 'reset-password',
+                    body: { token, newPassword: value.password },
+                  };
+      await mutation.mutateAsync(action);
+      mutation.reset();
+      fields.reset();
+      if (mode === 'login') await onAuthenticated();
+      else {
+        setSentTo(value.email);
+        setComplete(true);
+        requestAnimationFrame(() => heading.current?.focus());
       }
-    },
-  });
+    } catch {
+      /* The mutation renders an explicit error; fields stay available for correction. */
+    } finally {
+      busy.current = false;
+    }
+  }
   function startAgain() {
-    form.setFieldValue('email', sentTo);
+    fields.reset({ email: sentTo });
     setComplete(false);
     mutation.reset();
     requestAnimationFrame(() => document.getElementById('email')?.focus());
   }
-  return { form, mutation, complete, sentTo, heading, busy, startAgain, ready };
+  return {
+    fields,
+    names: shown[mode],
+    submit,
+    mutation,
+    complete,
+    sentTo,
+    heading,
+    startAgain,
+    ready,
+  };
 }

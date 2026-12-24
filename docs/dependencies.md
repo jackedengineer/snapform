@@ -10,7 +10,6 @@ Only packages needed by an implemented slice are installed. Exact versions and t
 | @tanstack/react-start  | 1.169.4         | Selected SSR/build framework on Workers; avoids owning SSR/hydration plumbing                                             |
 | @tanstack/react-router | 1.170.46        | Typed routes and document/error boundaries; native navigation remains used for full reloads                               |
 | @tanstack/react-query  | 5.105.0         | Remote mutation lifecycle, no retries on commands, no persisted mutation cache; native fetch performs transport           |
-| @tanstack/react-form   | 1.33.5          | Required TanStack direction; field state, errors and shared-schema validation; controls remain native HTML                |
 | express                | 5.3.0           | User-selected API middleware/router, only in the Worker bundle; not sent to browsers                                      |
 | zod                    | 4.6.7           | One shared runtime boundary for browser/API inputs and explicit review output; avoids inconsistent handwritten validation |
 

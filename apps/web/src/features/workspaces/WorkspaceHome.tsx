@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from '@tanstack/react-router';
-import { useForm } from '@tanstack/react-form';
+import { useFields } from '../auth/useFields';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { createWorkspaceSchema } from '@snapform/contracts/workspace';
 import type { Workspace } from '@snapform/contracts/workspace';
@@ -113,7 +113,7 @@ export function WorkspaceHome({ userId }: { userId: string }) {
             <li key={workspace.id}>
               <Link
                 className="workspace-open"
-                to="/workspaces/$workspaceId"
+                to="/workspaces/$workspaceId/today"
                 params={{ workspaceId: workspace.id }}
                 aria-label={`Open ${workspace.name}`}
               >
@@ -151,37 +151,40 @@ function NewWorkspace({
     mutationFn: createWorkspaceRequest,
     gcTime: 0,
   });
-  const form = useForm({
-    defaultValues: {
-      name: '',
-      segment: 'agency' as 'agency' | 'coach' | 'consultant' | 'startup',
-    },
-    onSubmitInvalid: () => nameInput.current?.focus(),
-    onSubmit: async ({ value }) => {
-      if (busy.current) return;
-      busy.current = true;
-      try {
-        const workspace = await mutation.mutateAsync({
-          id: operationId,
-          ...value,
-        });
-        form.reset();
-        mutation.reset();
-        onCreated(workspace);
-      } catch {
-        /* Keep the same operation ID and visible retry state after uncertainty. */
-      } finally {
-        busy.current = false;
-      }
-    },
-  });
+  const fields = useFields(
+    { name: '', segment: 'agency' as Workspace['segment'] },
+    (name, value) =>
+      createWorkspaceSchema.shape[name].safeParse(value).error?.issues[0]
+        ?.message,
+  );
+  async function submit() {
+    if (busy.current) return;
+    if (!fields.accept(['name'])) {
+      nameInput.current?.focus();
+      return;
+    }
+    busy.current = true;
+    try {
+      const workspace = await mutation.mutateAsync({
+        id: operationId,
+        ...fields.values,
+      });
+      fields.reset();
+      mutation.reset();
+      onCreated(workspace);
+    } catch {
+      /* Keep the same operation ID and visible retry state after uncertainty. */
+    } finally {
+      busy.current = false;
+    }
+  }
   return (
     <form
       className="workspace-create"
       noValidate
       onSubmit={(event) => {
         event.preventDefault();
-        if (!busy.current) void form.handleSubmit();
+        void submit();
       }}
     >
       <h3>A new beginning.</h3>
@@ -190,67 +193,49 @@ function NewWorkspace({
         later.
       </p>
       <fieldset disabled={mutation.isPending}>
-        <form.Field
-          name="name"
-          validators={{
-            onBlur: createWorkspaceSchema.shape.name,
-            onSubmit: createWorkspaceSchema.shape.name,
-          }}
-        >
-          {(field) => (
-            <div className="field">
-              <label htmlFor="workspace-name">Workspace name</label>
-              <input
-                ref={nameInput}
-                id="workspace-name"
-                autoComplete="organization"
-                maxLength={80}
-                required
-                value={field.state.value}
-                onBlur={field.handleBlur}
-                onChange={(event) => {
-                  field.handleChange(event.target.value);
-                  mutation.reset();
-                }}
-                aria-invalid={field.state.meta.errors.length > 0}
-                aria-describedby="workspace-name-error"
-                placeholder="e.g. Studio North"
-              />
-              <p id="workspace-name-error" className="field-error">
-                {[
-                  ...new Set(
-                    field.state.meta.errors.map((error) => error?.message),
-                  ),
-                ].join(' ')}
-              </p>
-            </div>
-          )}
-        </form.Field>
-        <form.Field name="segment">
-          {(field) => (
-            <div className="field">
-              <label htmlFor="workspace-segment">
-                What kind of work do you do?
-              </label>
-              <select
-                id="workspace-segment"
-                value={field.state.value}
-                onChange={(event) => {
-                  const value = createWorkspaceSchema.shape.segment.safeParse(
-                    event.target.value,
-                  );
-                  if (value.success) field.handleChange(value.data);
-                }}
-              >
-                {Object.entries(segments).map(([value, label]) => (
-                  <option key={value} value={value}>
-                    {label}
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
-        </form.Field>
+        <div className="field">
+          <label htmlFor="workspace-name">Workspace name</label>
+          <input
+            ref={nameInput}
+            id="workspace-name"
+            autoComplete="organization"
+            maxLength={80}
+            required
+            value={fields.values.name}
+            onBlur={() => fields.blur('name')}
+            onChange={(event) => {
+              fields.change('name', event.target.value);
+              mutation.reset();
+            }}
+            aria-invalid={Boolean(fields.errors.name)}
+            aria-describedby="workspace-name-error"
+            placeholder="e.g. Studio North"
+          />
+          <p id="workspace-name-error" className="field-error">
+            {fields.errors.name}
+          </p>
+        </div>
+        <div className="field">
+          <label htmlFor="workspace-segment">
+            What kind of work do you do?
+          </label>
+          <select
+            id="workspace-segment"
+            value={fields.values.segment}
+            onChange={(event) => {
+              const value = createWorkspaceSchema.shape.segment.safeParse(
+                event.target.value,
+              );
+              if (value.success) fields.change('segment', value.data);
+            }}
+          >
+            {Object.entries(segments).map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </div>
         {mutation.isError && (
           <p className="request-error" role="alert">
             {mutation.error.message}

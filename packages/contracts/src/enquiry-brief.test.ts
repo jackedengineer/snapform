@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
-import type { Answer } from '@snapform/contracts/answers';
-import { formFixture } from '../../../../../packages/contracts/test/form-fixture.ts';
-import { briefOf } from './brief';
+import type { Answer } from './answers.ts';
+import { formFixture } from '../test/form-fixture.ts';
+import { briefOf, enquiryBrief, enquiryEmail } from './enquiry-brief.ts';
 
 const value = (value: string | number): Answer => ({ state: 'value', value });
 
@@ -131,4 +131,60 @@ it('fills the brief with answered choices, keeping qualifying answers when full'
     choices[0].id,
     choices[1].id,
   ]);
+});
+
+it('sorts an enquiry into the message, what matters, the rest and what is missing', () => {
+  const { definition, ids } = formFixture();
+  definition.rules = [
+    {
+      id: crypto.randomUUID(),
+      priority: 0,
+      condition: { op: 'gte', fieldId: ids.budget, value: 1 },
+      action: { type: 'show', fieldId: ids.detail },
+    },
+  ];
+  expect(
+    enquiryBrief(definition, {
+      [ids.kind]: { state: 'blank' },
+      [ids.budget]: value(50000),
+      [ids.detail]: value('A new website by March.'),
+      [ids.contact]: value('client@example.invalid'),
+    }),
+  ).toEqual({
+    rows: [
+      { label: 'Business', answer: 'Left blank', place: 'missing' },
+      { label: 'Budget', answer: 'INR 50,000', place: 'key' },
+      { label: 'Context', answer: 'A new website by March.', place: 'message' },
+      { label: 'Email', answer: 'client@example.invalid', place: 'rest' },
+    ],
+    more: 0,
+    outcome: null,
+  });
+  // A question that never applied is not something the client left out.
+  expect(
+    enquiryBrief(definition, { [ids.kind]: { state: 'not-applicable' } }).rows,
+  ).not.toContainEqual(expect.objectContaining({ label: 'Business' }));
+});
+
+it('replies to the first answered email question and nothing else', () => {
+  const { definition, ids } = formFixture();
+  const later = { ...definition.pages[1].blocks[0], id: crypto.randomUUID() };
+  definition.pages[1].blocks.push(later);
+  const to = (answers: Record<string, Answer>) =>
+    enquiryEmail(definition, answers);
+  expect(
+    to({
+      [ids.contact]: value('  first@example.invalid '),
+      [later.id]: value('second@example.invalid'),
+    }),
+  ).toBe('first@example.invalid');
+  expect(
+    to({
+      [ids.contact]: { state: 'refused' },
+      [later.id]: value('second@example.invalid'),
+    }),
+  ).toBe('second@example.invalid');
+  expect(to({ [ids.detail]: value('me@example.invalid') })).toBeNull();
+  expect(to({ [ids.contact]: value('x'.repeat(255)) })).toBeNull();
+  expect(to({ [ids.contact]: value(7) })).toBeNull();
 });

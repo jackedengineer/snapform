@@ -54,10 +54,10 @@ export function AuthPage({
 }) {
   const text = copy[mode];
   const navigate = useNavigate();
-  const { form, mutation, complete, sentTo, heading, busy, startAgain, ready } =
-    useAccountForm(mode, token, () =>
-      navigate({ href: signInDestination(redirect, window.location.hash) }),
-    );
+  const account = useAccountForm(mode, token, () =>
+    navigate({ href: signInDestination(redirect, window.location.hash) }),
+  );
+  const { mutation, complete, sentTo, heading, startAgain, ready } = account;
   const brokenReset = mode === 'reset' && (!token || invalidLink);
   return (
     <AuthFrame title={text.title} signup={mode === 'signup'}>
@@ -115,11 +115,11 @@ export function AuthPage({
             noValidate
             onSubmit={(event) => {
               event.preventDefault();
-              if (ready && !busy.current) void form.handleSubmit();
+              if (ready) void account.submit();
             }}
           >
             <fieldset disabled={!ready || mutation.isPending}>
-              <AuthFields mode={mode} form={form} clearError={mutation.reset} />
+              <AuthFields mode={mode} account={account} />
               {mode === 'login' && (
                 <div className="auth-form-links">
                   <Link to="/forgot-password">Forgot password?</Link>

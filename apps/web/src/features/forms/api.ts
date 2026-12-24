@@ -64,10 +64,23 @@ const unavailable = () =>
     'unavailable',
     'We couldn’t confirm that request. Please try again.',
   );
+async function errorCode(response: Response): Promise<string> {
+  try {
+    const body: unknown = await response.json();
+    const error =
+      body && typeof body === 'object' && 'error' in body ? body.error : null;
+    if (error && typeof error === 'object' && 'code' in error)
+      return String(error.code);
+  } catch {
+    // A malformed error body still remains an error, never a success.
+  }
+  return '';
+}
 export async function request<T>(
   path: string,
   init: RequestInit,
   decode: (value: unknown) => T,
+  messages: Record<string, string> = {},
 ): Promise<T> {
   try {
     const response = await fetch(path, {
@@ -89,39 +102,28 @@ export async function request<T>(
         'forbidden',
         'Your workspace role doesn’t allow this change.',
       );
+    const code = response.ok ? '' : await errorCode(response);
     if (response.status === 404)
       throw new FormRequestError(
         'not-found',
-        'That workspace or form is unavailable.',
+        messages[code] ?? 'That workspace or form is unavailable.',
       );
-    if (response.status === 409) {
-      let code: unknown = null;
-      try {
-        const body: unknown = await response.json();
-        const error =
-          body && typeof body === 'object' && 'error' in body
-            ? body.error
-            : null;
-        if (error && typeof error === 'object' && 'code' in error)
-          code = error.code;
-      } catch {
-        // A malformed error body still remains a conflict, never a success.
-      }
+    if (response.status === 409)
       throw new FormRequestError(
         'conflict',
-        code === 'WORKSPACE_DELETION_PENDING'
-          ? 'This workspace is scheduled for deletion. Cancel it from workspace data controls before making changes.'
-          : code === 'LIVE_FORM_LIMIT'
-            ? 'Free workspaces can have 3 live forms. Stop collecting on one, or upgrade to Pro in Plan and billing.'
-            : code === 'UPLOADS_REQUIRE_PRO'
-              ? 'File upload questions need Pro. Remove the question, or upgrade to Pro in Plan and billing.'
-              : 'This operation conflicts with saved changes. Review the saved version before trying again.',
+        messages[code] ??
+          (code === 'WORKSPACE_DELETION_PENDING'
+            ? 'This workspace is scheduled for deletion. Cancel it from workspace data controls before making changes.'
+            : code === 'LIVE_FORM_LIMIT'
+              ? 'Free workspaces can have 3 live forms. Stop collecting on one, or upgrade to Pro in Plan and billing.'
+              : code === 'UPLOADS_REQUIRE_PRO'
+                ? 'File upload questions need Pro. Remove the question, or upgrade to Pro in Plan and billing.'
+                : 'This operation conflicts with saved changes. Review the saved version before trying again.'),
       );
-    }
     if (response.status === 429)
       throw new FormRequestError(
         'rate-limited',
-        'Too many requests. Try again in a minute.',
+        messages[code] ?? 'Too many requests. Try again in a minute.',
       );
     if (response.status === 422)
       throw new FormRequestError(

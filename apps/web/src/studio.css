@@ -28,11 +28,6 @@
   font-weight: 600;
   letter-spacing: -1px;
 }
-.app-shell .account-home > .eyebrow,
-.app-shell .workspace-heading .eyebrow,
-.app-shell .workspace-section .eyebrow {
-  display: none;
-}
 .app-shell .intro-copy {
   font-size: 15px;
 }
@@ -85,16 +80,6 @@
 .app-shell .form-icon {
   background: transparent;
   color: var(--text-secondary);
-}
-.app-shell .draft-badge {
-  border: 0;
-  background: var(--surface-subtle);
-  font-size: 12px;
-}
-.app-shell .workspace-empty {
-  border: 0;
-  border-radius: 16px;
-  background: white;
 }
 .app-shell .workspace-create {
   border-radius: 16px;
@@ -192,10 +177,6 @@
 .app-shell .editor-empty p {
   max-width: 38ch;
   font-size: 16px;
-}
-.app-shell .empty-symbol {
-  color: var(--action-primary);
-  background: transparent;
 }
 .question-palette {
   display: grid;
@@ -405,12 +386,6 @@
   font-size: 13px;
   line-height: 1.5;
 }
-.starter-number {
-  color: var(--action-primary);
-  font-size: 12px;
-  margin-bottom: 12px;
-  font-variant-numeric: tabular-nums;
-}
 .app-shell .workspace-data-settings {
   margin-top: 40px;
   padding: 20px 0;
@@ -471,4 +446,24 @@
   background: white;
   border: 1px solid var(--border-default);
   color: var(--text-primary);
+}
+.workspace-nav {
+  display: flex;
+  gap: 4px;
+  margin: 0 -12px 20px;
+}
+.workspace-nav a {
+  padding: 12px;
+  border-radius: var(--radius-control);
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 550;
+  text-decoration: none;
+}
+.workspace-nav a[aria-current] {
+  background: var(--surface-workspace-subtle);
+  color: var(--text-primary);
+}
+.workspace-nav a:last-child {
+  margin-inline-start: auto;
 }

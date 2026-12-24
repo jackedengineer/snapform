@@ -28,28 +28,28 @@ Do not reproduce a competitor's identity or assume a public showcase proves its 
 
 ### Color
 
-| Semantic token | Value | Role |
-|---|---|---|
-| `surface.canvas` | `#F7F6F2` | Warm ivory page background |
-| `surface.panel` | `#FFFFFF` | Forms, editor panels and popovers |
-| `surface.subtle` | `#EEEDE8` | Grouping and secondary surfaces |
-| `surface.dark` | `#191A1B` | Limited marketing showcases; inverse text required |
-| `surface.actionTint` | `#EDF0FF` | Selected option background |
-| `text.primary` | `#191A1B` | Ink headings and body |
-| `text.secondary` | `#56585C` | Supporting content |
-| `text.muted` | `#686A6E` | Metadata, never hidden critical instructions |
-| `text.inverse` / `inverseMuted` | `#FFFFFF` / `#BFC1C4` | Text on dark showcases |
-| `text.inverseSecondary` | `#E2E3E5` | Secondary dark-surface controls |
-| `border.default` | `#DDDDD6` | Structural dividers, not input outlines |
-| `border.control` | `#85878B` | Input outlines |
-| `border.selected` / `inverse` | `#91A4FF` / `#66696D` | Selection accent / control boundary on ink |
-| `action.primary` / `hover` | `#3154F4` / `#2341D4` | Cobalt primary action with white text |
-| `focus` | `#3154F4` | 2px ring, 4px offset in specimen; product minimum 2px offset |
-| `brand.lime` / `peach` | `#E9F2B4` / `#FFD7C6` | Sparing showcase accents with ink text |
-| `status.success` | `#17643A` | Confirmed/delivered text |
-| `status.warning` | `#815309` | Needs review/pending text |
-| `status.danger` | `#B42318` | Invalid/destructive text |
-| `status.info` | `#234F91` | Informational notice |
+| Semantic token                  | Value                 | Role                                                         |
+| ------------------------------- | --------------------- | ------------------------------------------------------------ |
+| `surface.canvas`                | `#F7F6F2`             | Warm ivory page background                                   |
+| `surface.panel`                 | `#FFFFFF`             | Forms, editor panels and popovers                            |
+| `surface.subtle`                | `#EEEDE8`             | Grouping and secondary surfaces                              |
+| `surface.dark`                  | `#191A1B`             | Limited marketing showcases; inverse text required           |
+| `surface.actionTint`            | `#EDF0FF`             | Selected option background                                   |
+| `text.primary`                  | `#191A1B`             | Ink headings and body                                        |
+| `text.secondary`                | `#56585C`             | Supporting content                                           |
+| `text.muted`                    | `#686A6E`             | Metadata, never hidden critical instructions                 |
+| `text.inverse` / `inverseMuted` | `#FFFFFF` / `#BFC1C4` | Text on dark showcases                                       |
+| `text.inverseSecondary`         | `#E2E3E5`             | Secondary dark-surface controls                              |
+| `border.default`                | `#DDDDD6`             | Structural dividers, not input outlines                      |
+| `border.control`                | `#85878B`             | Input outlines                                               |
+| `border.selected` / `inverse`   | `#91A4FF` / `#66696D` | Selection accent / control boundary on ink                   |
+| `action.primary` / `hover`      | `#3154F4` / `#2341D4` | Cobalt primary action with white text                        |
+| `focus`                         | `#3154F4`             | 2px ring, 4px offset in specimen; product minimum 2px offset |
+| `brand.lime` / `peach`          | `#E9F2B4` / `#FFD7C6` | Sparing showcase accents with ink text                       |
+| `status.success`                | `#17643A`             | Confirmed/delivered text                                     |
+| `status.warning`                | `#815309`             | Needs review/pending text                                    |
+| `status.danger`                 | `#B42318`             | Invalid/destructive text                                     |
+| `status.info`                   | `#234F91`             | Informational notice                                         |
 
 State backgrounds are pale tints with corresponding dark text, never tint alone. Normal text ≥4.5:1, large text and meaningful graphical/control boundaries ≥3:1; verify actual combinations including customization. Muted tokens are not permission to render tiny low-contrast text. Dark mode is deferred from V1; tokens reserve semantic names to support it later.
 
@@ -57,15 +57,15 @@ State backgrounds are pale tints with corresponding dark text, never tint alone.
 
 Use **DM Sans Variable**, self-hosted with a system fallback, for display and UI. This provides a rounded geometric voice close in spirit to the reference while keeping one font family and a clear open license. The Latin WOFF2 is 36,932 bytes; Latin Extended is 18,228 bytes and loads only when its Unicode range is needed. Ship the [OFL 1.1 license](../design/fonts/OFL.txt); provenance and package integrity are in [font notes](../design/fonts/README.md). Use `font-display: swap`; production must tune fallback metrics and measure layout shift. No Google Fonts runtime request is required. Use system monospace for IDs, payloads and code only.
 
-| Context | Size / line height | Weight / tracking |
-|---|---|---|
-| Marketing display | Fluid 60–96 / 0.98 desktop; 44–56 / 0.98 narrow mobile | 550 / −0.065em; test real copy before tightening further |
-| Page title | 40/44; 32/36 mobile | 550 / approximately −0.04em |
-| Respondent question | 32/38 desktop; 26/32 mobile | 550 / −0.04em |
-| Subsection | 18/26 or 24/32 | 550–600 |
-| Body / field value | 16/24 | 400 / −0.01em |
-| UI / supporting metadata | 14/20; metadata 13/20 | 400–500 |
-| Caption | 12/18 | 400–500; never critical instructions |
+| Context                  | Size / line height                                     | Weight / tracking                                        |
+| ------------------------ | ------------------------------------------------------ | -------------------------------------------------------- |
+| Marketing display        | Fluid 60–96 / 0.98 desktop; 44–56 / 0.98 narrow mobile | 550 / −0.065em; test real copy before tightening further |
+| Page title               | 40/44; 32/36 mobile                                    | 550 / approximately −0.04em                              |
+| Respondent question      | 32/38 desktop; 26/32 mobile                            | 550 / −0.04em                                            |
+| Subsection               | 18/26 or 24/32                                         | 550–600                                                  |
+| Body / field value       | 16/24                                                  | 400 / −0.01em                                            |
+| UI / supporting metadata | 14/20; metadata 13/20                                  | 400–500                                                  |
+| Caption                  | 12/18                                                  | 400–500; never critical instructions                     |
 
 Display type is for the public introduction, not response tables or builder controls. Inputs remain ≥16px to avoid mobile focus zoom. Body measure is 60–75 characters, shorter in a form. Balance headings, use pretty paragraph wrapping and tabular numerals for changing budgets, counts and durations. Do not add letter spacing to numeric values just to match a display heading. Test fallback fonts, zoom and long copy.
 
@@ -75,14 +75,14 @@ Spacing: 4, 8, 12, 16, 20, 24, 32, 40, 48, 64px. Canonical radii: micro 4px, con
 
 ### Motion contract
 
-| Interaction | Timing / travel | Reason and static fallback |
-|---|---|---|
-| Introduction entrance | 600ms, 16px upward, 80ms stagger across three semantic groups | Establish hierarchy once; content is readable without animation |
-| Sample Collect → Review → Deliver | 420ms, 12px upward and fade | Explain the workflow after an explicit click; selected label and sample state also change |
-| Hover / press | 120ms, named color/border properties | Responsive affordance; marketing pills may scale to 0.96 on press |
-| Occasional panel feedback | Up to 180ms | Reserved token; do not delay saving or validation |
-| Field entry, validation, correction, routine tabs | Immediate | Keep attention on the current task; no celebratory or staggered changes |
-| Reduced motion / manual motion off | No animation, transition or smooth scroll; press scale 1 | Same content, actions and state remain available |
+| Interaction                                       | Timing / travel                                               | Reason and static fallback                                                                |
+| ------------------------------------------------- | ------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Introduction entrance                             | 600ms, 16px upward, 80ms stagger across three semantic groups | Establish hierarchy once; content is readable without animation                           |
+| Sample Collect → Review → Deliver                 | 420ms, 12px upward and fade                                   | Explain the workflow after an explicit click; selected label and sample state also change |
+| Hover / press                                     | 120ms, named color/border properties                          | Responsive affordance; marketing pills may scale to 0.96 on press                         |
+| Occasional panel feedback                         | Up to 180ms                                                   | Reserved token; do not delay saving or validation                                         |
+| Field entry, validation, correction, routine tabs | Immediate                                                     | Keep attention on the current task; no celebratory or staggered changes                   |
+| Reduced motion / manual motion off                | No animation, transition or smooth scroll; press scale 1      | Same content, actions and state remain available                                          |
 
 Entrance easing: `cubic-bezier(.16,1,.3,1)`; short UI transitions: `cubic-bezier(.2,0,0,1)`. Animate opacity/transform, not height or position. The sample sheet reserves space to reduce movement between stages. A new stage replaces the prior one without queued exits; no auto-advance or timer runs. A 10% review-speed control exists only in the local specimen and must not become a production setting by accident.
 
@@ -96,18 +96,18 @@ Form workspace: **Build → Logic & test → Knowledge → Share → Results**. 
 
 ### Screen contracts
 
-| Screen | Main job/action | Required information/states |
-|---|---|---|
-| Onboarding | Choose first workflow → create draft | Segment template, purpose, destination need, brief/import alternative; no forced AI |
-| Form list | Resume work → open form | Draft/live/paused, last update, genuine response count, quick duplicate |
-| Builder | Change one field → save draft automatically | Outline, actual collector preview, field inspector, save/conflict state, optional AI diff panel |
-| Logic & test | Understand routing → run examples | Rule list, referenced fields, expected/actual outcome, trace and blocking issue links |
-| Publish review | Commit intended version → Publish | Target revision, changed fields/rules, theme/knowledge version, diagnostics, delivery test result |
-| Public intake | Supply relevant data → Review | Business identity, purpose, privacy/save notice, help, back/next, optional guided mode |
-| Review | Confirm the effective record → Submit | Proposed/missing/confirmed values, original evidence where needed, direct Edit, explicit acknowledgment |
-| Response detail | Understand enquiry → act externally | Original vs confirmed fields; staff notes; private attachments; delivery receipts |
-| Delivery detail | Repair handoff → safe retry | Target, event/mapping version, last attempt, error, next retry, unknown-state warning |
-| Usage & billing | Predict cost → manage plan | Counters with definitions, allowance/reset, estimated charge, hard cap and cancellation date |
+| Screen          | Main job/action                             | Required information/states                                                                             |
+| --------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Onboarding      | Choose first workflow → create draft        | Segment template, purpose, destination need, brief/import alternative; no forced AI                     |
+| Form list       | Resume work → open form                     | Draft/live/paused, last update, genuine response count, quick duplicate                                 |
+| Builder         | Change one field → save draft automatically | Outline, actual collector preview, field inspector, save/conflict state, optional AI diff panel         |
+| Logic & test    | Understand routing → run examples           | Rule list, referenced fields, expected/actual outcome, trace and blocking issue links                   |
+| Publish review  | Commit intended version → Publish           | Target revision, changed fields/rules, theme/knowledge version, diagnostics, delivery test result       |
+| Public intake   | Supply relevant data → Review               | Business identity, purpose, privacy/save notice, help, back/next, optional guided mode                  |
+| Review          | Confirm the effective record → Submit       | Proposed/missing/confirmed values, original evidence where needed, direct Edit, explicit acknowledgment |
+| Response detail | Understand enquiry → act externally         | Original vs confirmed fields; staff notes; private attachments; delivery receipts                       |
+| Delivery detail | Repair handoff → safe retry                 | Target, event/mapping version, last attempt, error, next retry, unknown-state warning                   |
+| Usage & billing | Predict cost → manage plan                  | Counters with definitions, allowance/reset, estimated charge, hard cap and cancellation date            |
 
 ## 4. Responsive layouts
 
@@ -119,23 +119,23 @@ Test 320, 375, 768, 1024 and 1440px, portrait/landscape where applicable, 200% z
 
 ## 5. Components and interaction states
 
-| Component | Variants | Required states / behavior |
-|---|---|---|
-| Button | Primary, secondary, tertiary, danger | Default/hover/focus/pressed/disabled/pending; preserve label while pending; one main action per local context |
-| Field | Text, textarea, number/unit, email, date, choices, acknowledgment, file | Label, required text, hint, value, error, disabled/read-only, saving/saved; error via `aria-describedby` |
-| Choice | Single/multiple cards or native group | Selected, focus, unavailable; keyboard group behavior; no mandatory auto-advance |
-| SaveStatus | Saving/Saved/Offline/Conflict/Failed | Timestamp and clear resolution; never display Saved before server acknowledgment |
-| CandidateReview | Proposed/Needs detail/Confirmed/Edited | Source turn/quote, normalized value, direct edit/confirm; no misleading confidence percentage |
-| AIProposal | Add/change/remove operation list | Base revision, dependency impact, apply/discard, stale/error; field diff separate from business factual assertions |
-| LogicIssue | Error/warning/test result | Stable field/rule links and reproducible input; text explanation accompanies icon/color |
-| Upload | Empty/progress/quarantined/clean/rejected/expired | File limits before choose; cancel/retry; status explains whether submission can finish |
-| DeliveryStatus | Pending/in progress/delivered/retrying/needs action/unknown/failed | Attempt count/time, destination, sanitized failure and safe action; Delivered means acknowledged by destination |
-| Table | Results/deliveries | Sort/filter/cursor, loading/empty/error, row actions, responsive detail alternative; no solely hover-revealed action |
-| Dialog/drawer | Publish, delete, invite, conflict, retry | Accessible title/description, focus trap/restore, escape except critical in-progress action, specific action labels |
-| Notice/toast | Info/success/warning/error | Inline persistent errors for blocked tasks; toast supplemental, never the sole proof of submit/save |
-| Progress | Deterministic pages or collected field count | Actual known denominator; chat uses collected requirements, not fabricated remaining turns |
+| Component       | Variants                                                                | Required states / behavior                                                                                           |
+| --------------- | ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Button          | Primary, secondary, tertiary, danger                                    | Default/hover/focus/pressed/disabled/pending; preserve label while pending; one main action per local context        |
+| Field           | Text, textarea, number/unit, email, date, choices, acknowledgment, file | Label, required text, hint, value, error, disabled/read-only, saving/saved; error via `aria-describedby`             |
+| Choice          | Single/multiple cards or native group                                   | Selected, focus, unavailable; keyboard group behavior; no mandatory auto-advance                                     |
+| SaveStatus      | Saving/Saved/Offline/Conflict/Failed                                    | Timestamp and clear resolution; never display Saved before server acknowledgment                                     |
+| CandidateReview | Proposed/Needs detail/Confirmed/Edited                                  | Source turn/quote, normalized value, direct edit/confirm; no misleading confidence percentage                        |
+| AIProposal      | Add/change/remove operation list                                        | Base revision, dependency impact, apply/discard, stale/error; field diff separate from business factual assertions   |
+| LogicIssue      | Error/warning/test result                                               | Stable field/rule links and reproducible input; text explanation accompanies icon/color                              |
+| Upload          | Empty/progress/quarantined/clean/rejected/expired                       | File limits before choose; cancel/retry; status explains whether submission can finish                               |
+| DeliveryStatus  | Pending/in progress/delivered/retrying/needs action/unknown/failed      | Attempt count/time, destination, sanitized failure and safe action; Delivered means acknowledged by destination      |
+| Table           | Results/deliveries                                                      | Sort/filter/cursor, loading/empty/error, row actions, responsive detail alternative; no solely hover-revealed action |
+| Dialog/drawer   | Publish, delete, invite, conflict, retry                                | Accessible title/description, focus trap/restore, escape except critical in-progress action, specific action labels  |
+| Notice/toast    | Info/success/warning/error                                              | Inline persistent errors for blocked tasks; toast supplemental, never the sole proof of submit/save                  |
+| Progress        | Deterministic pages or collected field count                            | Actual known denominator; chat uses collected requirements, not fabricated remaining turns                           |
 
-Native HTML controls are preferred for ordinary input. TanStack Form owns input state, Query owns remote state, Router owns navigation and Store holds bounded editor state; none replaces the canonical form engine. Radix handles modal/popover mechanics; our engine decides applicability and requiredness. Razorpay checkout is paired with Snapform-owned billing management, consistent with the existing status/cancellation design contract.
+Native HTML controls are preferred for ordinary input. React state holds input and the editor’s draft, Query owns remote state and Router owns navigation; none replaces the canonical form engine. (TanStack Form did this until December 2026. It cost 13.7 KiB on every sign-in, workspace and editor page for one text field, two selects and three account inputs.) Radix handles modal/popover mechanics; our engine decides applicability and requiredness. Razorpay checkout is paired with Snapform-owned billing management, consistent with the existing status/cancellation design contract.
 
 ## 6. Copy and truthfulness rules
 

@@ -26,26 +26,26 @@ Business commands go through the API/domain layer; Start server functions do not
 
 ## 2. Stack and dependency policy
 
-| Layer | Selection | Install/use boundary |
-|---|---|---|
-| Language/toolchain | Strict TypeScript, Node LTS, pnpm workspaces | Pin runtime/package-manager versions and lockfile; workerd compatibility date is separate |
-| Frontends | React + TanStack Start/Router; Vite + official Cloudflare plugin | Web, marketing/help and separate collector; never bundle editor code into collector |
-| Forms/server state | TanStack Form and Query | Input and remote state; shared engine owns canonical rules; no broad global state for simple components |
-| Shared validation | Zod with explicit request/output schemas | Unknown keys/type/size constraints at boundaries; no arbitrary customer code/schema compilation |
-| API | Express 5 via `cloudflare:node` HTTP bridge | Small routers and native headers/URL/crypto/streams; centralized sanitized errors and explicit output DTOs |
-| Database | Neon managed Postgres 18, Drizzle ORM/Kit, native WebSocket Neon driver | One shared database as requested; request-local Client/transactions; Hyperdrive deferred until measured need |
-| Auth | Better Auth + official Drizzle adapter on Neon | Verification/recovery/MFA/revocation and origin/cookie tests precede private features; do not invent auth |
-| Object storage | Private Cloudflare R2 | Native bindings; short-lived capabilities, quarantine and authorized retrieval; lightweight signing adapter only if required |
-| Jobs | Neon outbox + Cloudflare Queues + Cron | Atomic DB intent then retryable queue publish; dedupe/lease/DLQ/reconciliation; no polling daemon or durable `waitUntil` assumption |
-| Native scanning/backups | Isolated Cloudflare container where native tools require it | Not the HTTP API; feasibility/resource/rollout proof is a release gate; no alternate-cloud deployment path |
-| Billing | Razorpay Subscriptions + Standard Checkout | Existing account; owner billing/cancel UI; raw-body HMAC, dedupe, reconciliation and test-mode lifecycle |
-| Email | Resend + React Email when the flow is built | Distinct auth/notification senders; durable send ledger; native fetch permitted where it keeps integration simpler |
-| AI | Anthropic models through the official SDK, one server module, models chosen per task by evaluation (ADR-026) | Evidence, semantic validation, usage/storage controls and reservations remain owned; standard fields always work |
-| Styling | Semantic CSS tokens and self-hosted DM Sans | Native semantic controls first; add a headless primitive only for behavior native HTML cannot meet cleanly |
-| Later UI needs | TanStack Table/Virtual/Store/Pacer/Hotkeys; Radix/shadcn; dnd-kit | Add only for an implemented need; no blanket ecosystem install; manual keyboard reordering remains available |
-| Diagnostics | Worker structured logs, Sentry Cloudflare SDK/OTel as justified | Strip request content, auth/capability headers and provider keys; no session replay of respondents |
-| Tests | Vitest + official Cloudflare Vitest plugin; focused pure-code coverage; browser journeys | Test actual workerd behavior, not just Node mocks; normal/power/adversarial browser evidence every feature |
-| Delivery | Git, GitHub Actions workflow, Wrangler | Short-lived branches, atomic verified commits, read-only CI permissions, protected main when remote exists |
+| Layer                   | Selection                                                                                                    | Install/use boundary                                                                                                                |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Language/toolchain      | Strict TypeScript, Node LTS, pnpm workspaces                                                                 | Pin runtime/package-manager versions and lockfile; workerd compatibility date is separate                                           |
+| Frontends               | React + TanStack Start/Router; Vite + official Cloudflare plugin                                             | Web, marketing/help and separate collector; never bundle editor code into collector                                                 |
+| Forms/server state      | React state and TanStack Query                                                                               | Input and remote state; shared engine owns canonical rules; no broad global state for simple components                             |
+| Shared validation       | Zod with explicit request/output schemas                                                                     | Unknown keys/type/size constraints at boundaries; no arbitrary customer code/schema compilation                                     |
+| API                     | Express 5 via `cloudflare:node` HTTP bridge                                                                  | Small routers and native headers/URL/crypto/streams; centralized sanitized errors and explicit output DTOs                          |
+| Database                | Neon managed Postgres 18, Drizzle ORM/Kit, native WebSocket Neon driver                                      | One shared database as requested; request-local Client/transactions; Hyperdrive deferred until measured need                        |
+| Auth                    | Better Auth + official Drizzle adapter on Neon                                                               | Verification/recovery/MFA/revocation and origin/cookie tests precede private features; do not invent auth                           |
+| Object storage          | Private Cloudflare R2                                                                                        | Native bindings; short-lived capabilities, quarantine and authorized retrieval; lightweight signing adapter only if required        |
+| Jobs                    | Neon outbox + Cloudflare Queues + Cron                                                                       | Atomic DB intent then retryable queue publish; dedupe/lease/DLQ/reconciliation; no polling daemon or durable `waitUntil` assumption |
+| Native scanning/backups | Isolated Cloudflare container where native tools require it                                                  | Not the HTTP API; feasibility/resource/rollout proof is a release gate; no alternate-cloud deployment path                          |
+| Billing                 | Razorpay Subscriptions + Standard Checkout                                                                   | Existing account; owner billing/cancel UI; raw-body HMAC, dedupe, reconciliation and test-mode lifecycle                            |
+| Email                   | Resend + React Email when the flow is built                                                                  | Distinct auth/notification senders; durable send ledger; native fetch permitted where it keeps integration simpler                  |
+| AI                      | Anthropic models through the official SDK, one server module, models chosen per task by evaluation (ADR-026) | Evidence, semantic validation, usage/storage controls and reservations remain owned; standard fields always work                    |
+| Styling                 | Semantic CSS tokens and self-hosted DM Sans                                                                  | Native semantic controls first; add a headless primitive only for behavior native HTML cannot meet cleanly                          |
+| Later UI needs          | TanStack Table/Virtual/Store/Pacer/Hotkeys; Radix/shadcn; dnd-kit                                            | Add only for an implemented need; no blanket ecosystem install; manual keyboard reordering remains available                        |
+| Diagnostics             | Worker structured logs, Sentry Cloudflare SDK/OTel as justified                                              | Strip request content, auth/capability headers and provider keys; no session replay of respondents                                  |
+| Tests                   | Vitest + official Cloudflare Vitest plugin; focused pure-code coverage; browser journeys                     | Test actual workerd behavior, not just Node mocks; normal/power/adversarial browser evidence every feature                          |
+| Delivery                | Git, GitHub Actions workflow, Wrangler                                                                       | Short-lived branches, atomic verified commits, read-only CI permissions, protected main when remote exists                          |
 
 Every new dependency records purpose, native alternative, license, exact version, transitive/runtime cost and measured bundle impact. Development-only tools do not ship to browsers, but their install/CI cost still matters. Native Date/Intl, URL, fetch, AbortController, Web Crypto, streams, semantic forms and CSS are preferred over utility, date, animation or request-wrapper packages. No ORM/API calls in browser bundles. See `CONSTRAINTS.md` and `docs/dependencies.md` for measured gates and current additions.
 
@@ -86,19 +86,19 @@ Versioned fixtures must run in browser and server and generate identical normali
 
 ## 5. Data model and invariants
 
-| Entity | Important keys/invariants |
-|---|---|
-| workspace, membership, invitation | Composite tenant-scoped identities; one or more active owners; invitation hash/expiry |
-| form, form_draft, draft_operation | Tenant/form relationship; monotonically increasing revision; unique operation ID; CAS writes |
-| form_version, publication | Immutable definition/config hash; unique form/version; atomic live pointer; explicit revoked state |
-| response_session, answer_candidate, answer_state | Pins version; capability hash and expiry; state revision; candidate evidence/confirmation; applicability |
-| conversation_turn, ai_run | Unique session/client turn; lease/fencing generation; model/prompt/policy versions; token/cost/outcome |
-| response, submission_event, outbox_job | One response per tenant/session; reviewed snapshot, stable event/job identity; atomic outbox insert, lease and next-due time |
-| connection, mapping_version, delivery_intent, delivery_attempt | Tenant scope; encrypted secret; frozen mapping/event; separate attempts and uncertain external status |
-| upload, scan_job, object_copy_manifest | Tenant/session ownership; quarantine state; file hash; backup object/version linkage |
-| knowledge_entry, knowledge_version | Approved immutable text snapshot; sources; active sessions pin it |
-| usage_event, usage_reservation, entitlement_projection | Unique billable identity; atomic reservations/limits; rate-card/model cost version |
-| subscription_event, audit_event, deletion_tombstone | Provider dedupe; sanitized append-only history; deletion suppression reapplied after restore |
+| Entity                                                         | Important keys/invariants                                                                                                    |
+| -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| workspace, membership, invitation                              | Composite tenant-scoped identities; one or more active owners; invitation hash/expiry                                        |
+| form, form_draft, draft_operation                              | Tenant/form relationship; monotonically increasing revision; unique operation ID; CAS writes                                 |
+| form_version, publication                                      | Immutable definition/config hash; unique form/version; atomic live pointer; explicit revoked state                           |
+| response_session, answer_candidate, answer_state               | Pins version; capability hash and expiry; state revision; candidate evidence/confirmation; applicability                     |
+| conversation_turn, ai_run                                      | Unique session/client turn; lease/fencing generation; model/prompt/policy versions; token/cost/outcome                       |
+| response, submission_event, outbox_job                         | One response per tenant/session; reviewed snapshot, stable event/job identity; atomic outbox insert, lease and next-due time |
+| connection, mapping_version, delivery_intent, delivery_attempt | Tenant scope; encrypted secret; frozen mapping/event; separate attempts and uncertain external status                        |
+| upload, scan_job, object_copy_manifest                         | Tenant/session ownership; quarantine state; file hash; backup object/version linkage                                         |
+| knowledge_entry, knowledge_version                             | Approved immutable text snapshot; sources; active sessions pin it                                                            |
+| usage_event, usage_reservation, entitlement_projection         | Unique billable identity; atomic reservations/limits; rate-card/model cost version                                           |
+| subscription_event, audit_event, deletion_tombstone            | Provider dedupe; sanitized append-only history; deletion suppression reapplied after restore                                 |
 
 Tenant-aware foreign keys prevent a response referencing another workspace's form version. JSONB holds variable definitions/answers; relational columns index workspace, form, version, status and timestamps. No table per customer form. Index `(workspace_id, form_id, created_at, id)` for cursor queries; add projections only after query evidence.
 
@@ -106,19 +106,19 @@ RLS is defense in depth, not the sole API authorization. Use dedicated non-owner
 
 ## 6. API and reliability contracts
 
-| Endpoint family | Preconditions and result |
-|---|---|
-| `PATCH /v1/forms/:id/draft` | Membership/editor, expected revision, unique operation ID; 409 on conflict |
-| `POST /v1/forms/:id/validate` | Compiles exact revision; returns issues keyed by field/rule and validation hash |
-| `POST /v1/forms/:id/publish` | Expected revision/hash; transaction creates version and live pointer |
-| `GET /v1/public/:slug/manifest` | Public allowlisted projection; immutable version ETag; no tenant secrets |
-| `POST /v1/public/:slug/sessions` | Rate/abuse/entitlement reservation checks; returns scoped capability and pinned version |
-| `PUT /v1/sessions/:id/answers/:fieldId` | Capability, request ID and state revision; validate and return authoritative state delta |
-| `POST /v1/sessions/:id/turns` | Client turn ID/revision; claim lease, validate candidate output and CAS commit |
-| `POST /v1/sessions/:id/submit` | Capability, idempotency key, reviewed state hash/revision, required acknowledgments |
-| `GET /v1/responses` / `POST /v1/exports` | Workspace role, cursor/limits; sensitive data private/no shared cache |
-| `POST /v1/deliveries/:id/retry` | Editor/owner, safe replay classification, audit; no response mutation |
-| `POST /v1/billing/events` | Verify raw-body signature, persist provider event, asynchronous entitlement reconciliation |
+| Endpoint family                          | Preconditions and result                                                                   |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `PATCH /v1/forms/:id/draft`              | Membership/editor, expected revision, unique operation ID; 409 on conflict                 |
+| `POST /v1/forms/:id/validate`            | Compiles exact revision; returns issues keyed by field/rule and validation hash            |
+| `POST /v1/forms/:id/publish`             | Expected revision/hash; transaction creates version and live pointer                       |
+| `GET /v1/public/:slug/manifest`          | Public allowlisted projection; immutable version ETag; no tenant secrets                   |
+| `POST /v1/public/:slug/sessions`         | Rate/abuse/entitlement reservation checks; returns scoped capability and pinned version    |
+| `PUT /v1/sessions/:id/answers/:fieldId`  | Capability, request ID and state revision; validate and return authoritative state delta   |
+| `POST /v1/sessions/:id/turns`            | Client turn ID/revision; claim lease, validate candidate output and CAS commit             |
+| `POST /v1/sessions/:id/submit`           | Capability, idempotency key, reviewed state hash/revision, required acknowledgments        |
+| `GET /v1/responses` / `POST /v1/exports` | Workspace role, cursor/limits; sensitive data private/no shared cache                      |
+| `POST /v1/deliveries/:id/retry`          | Editor/owner, safe replay classification, audit; no response mutation                      |
+| `POST /v1/billing/events`                | Verify raw-body signature, persist provider event, asynchronous entitlement reconciliation |
 
 Errors have stable code, safe message, issue IDs and request ID; never include raw tokens or SQL. Use 401/403/404 without resource enumeration, 409 revision/idempotency conflict, 422 validation and 429 with bounded retry guidance. Public session capabilities cannot access control API routes. CORS allowlists are not authorization. Define cookie CSRF/Origin checks and embed-compatible bearer capability storage during the security design spike.
 
@@ -148,20 +148,20 @@ Use `store:false` for Responses, own bounded conversation state, and no provider
 
 Every value is a **target to test**, not a measured result or customer SLA. Baseline design load: 100 paid workspaces; 100,000 submitted records/month; 200 concurrent standard sessions; 20 durable submits/second sustained for 30 minutes, burst 50/second for 60 seconds; 10 simultaneous AI calls under provider quota. Form fixture: 20 fields, 5 rules, no media in initial render. Test 50-field maximum separately. Responses retained for load tests: 1 million synthetic records across tenants; file/AI workloads tested independently and together.
 
-| ID / dimension | Target and measurement | Release evidence |
-|---|---|---|
-| NFR-01 Collection availability | ≥99.9% over rolling 30 days; collection journey synthetic every minute plus server good-request ratio; include deploy failures | 14-day beta soak and monitoring; ongoing error budget ~43.2m/30 days, internal target only |
-| NFR-02 Standard performance | p95 usable form ≤2s on agreed mid-range Android/4G profile; field interaction INP p75 ≤200ms; CLS p75 ≤0.1 | Real-device/lab profile documented; RUM without answer content |
-| NFR-03 Submit performance | p95 durable acknowledgment ≤800ms at baseline load, uploads/AI/delivery outside critical path | k6 report including p99 and errors; server processing plus separately labeled end-to-end latency |
-| NFR-04 AI latency | p95 first useful validated response ≤3s; visible fallback by 8s; UI always allows immediate switch | Provider/cold/warm profiles, timeout tests, no fake progress percentages |
-| NFR-05 Durability | No acknowledged response lost in tested crash scenarios; repeated submit returns one response | Failure injection around commit/enqueue/ack; restore validation |
-| NFR-06 Recovery | Database RPO ≤5m with PITR; uploads RPO ≤1h with copies; RTO ≤4h for restore+service recovery | Timed representative isolated restore; include missing recent objects in customer recovery policy |
-| NFR-07 Accessibility | WCAG 2.2 AA target for creator and respondent; all core journeys keyboard/screen-reader usable | Automated checks plus VoiceOver/Safari and NVDA/Chrome manual review |
-| NFR-08 Security | No unresolved critical/high launch findings in scoped review; zero cross-tenant accesses in defined corpus | Independent application/security review, tenant tests, secret scan; not a claim of zero vulnerabilities |
-| NFR-09 Delivery | ≥99% eligible healthy-destination events acknowledged ≤5m; provider outages reported separately | Attempt/latency metrics, deliberate timeout/429/token-expiry/replay tests |
-| NFR-10 Privacy | No raw content/secrets in operational analytics; active purge ≤7d; declared retention jobs monitored | Log sampling, deletion drills, restore tombstone verification |
-| NFR-11 Maintainability | Strict TS, deterministic engine, backward fixtures, reviewed migrations, reproducible deploy | CI lint/type/build/tests, contract diff check, rollback rehearsal |
-| NFR-12 Cost isolation | Hard per-session/workspace budgets and bounded file/queue resource use; no duplicate usage billing | Concurrent reservation tests and reconciled provider ledger |
+| ID / dimension                 | Target and measurement                                                                                                         | Release evidence                                                                                        |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- |
+| NFR-01 Collection availability | ≥99.9% over rolling 30 days; collection journey synthetic every minute plus server good-request ratio; include deploy failures | 14-day beta soak and monitoring; ongoing error budget ~43.2m/30 days, internal target only              |
+| NFR-02 Standard performance    | p95 usable form ≤2s on agreed mid-range Android/4G profile; field interaction INP p75 ≤200ms; CLS p75 ≤0.1                     | Real-device/lab profile documented; RUM without answer content                                          |
+| NFR-03 Submit performance      | p95 durable acknowledgment ≤800ms at baseline load, uploads/AI/delivery outside critical path                                  | k6 report including p99 and errors; server processing plus separately labeled end-to-end latency        |
+| NFR-04 AI latency              | p95 first useful validated response ≤3s; visible fallback by 8s; UI always allows immediate switch                             | Provider/cold/warm profiles, timeout tests, no fake progress percentages                                |
+| NFR-05 Durability              | No acknowledged response lost in tested crash scenarios; repeated submit returns one response                                  | Failure injection around commit/enqueue/ack; restore validation                                         |
+| NFR-06 Recovery                | Database RPO ≤5m with PITR; uploads RPO ≤1h with copies; RTO ≤4h for restore+service recovery                                  | Timed representative isolated restore; include missing recent objects in customer recovery policy       |
+| NFR-07 Accessibility           | WCAG 2.2 AA target for creator and respondent; all core journeys keyboard/screen-reader usable                                 | Automated checks plus VoiceOver/Safari and NVDA/Chrome manual review                                    |
+| NFR-08 Security                | No unresolved critical/high launch findings in scoped review; zero cross-tenant accesses in defined corpus                     | Independent application/security review, tenant tests, secret scan; not a claim of zero vulnerabilities |
+| NFR-09 Delivery                | ≥99% eligible healthy-destination events acknowledged ≤5m; provider outages reported separately                                | Attempt/latency metrics, deliberate timeout/429/token-expiry/replay tests                               |
+| NFR-10 Privacy                 | No raw content/secrets in operational analytics; active purge ≤7d; declared retention jobs monitored                           | Log sampling, deletion drills, restore tombstone verification                                           |
+| NFR-11 Maintainability         | Strict TS, deterministic engine, backward fixtures, reviewed migrations, reproducible deploy                                   | CI lint/type/build/tests, contract diff check, rollback rehearsal                                       |
+| NFR-12 Cost isolation          | Hard per-session/workspace budgets and bounded file/queue resource use; no duplicate usage billing                             | Concurrent reservation tests and reconciled provider ledger                                             |
 
 WCAG is a conformance target requiring component and journey evidence; using a component library is insufficient. [W3C WCAG 2.2](https://www.w3.org/TR/WCAG22/).
 

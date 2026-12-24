@@ -83,14 +83,6 @@
 .intake-card-question h2 {
   font-size: clamp(26px, 4.5vw, 36px);
 }
-.intake-eyebrow {
-  font-size: 12px;
-  font-weight: 650;
-  letter-spacing: 0.13em;
-  color: var(--text-secondary);
-  text-transform: uppercase;
-  margin: 0 0 12px;
-}
 .intake-description {
   font-size: 18px;
   line-height: 1.65;

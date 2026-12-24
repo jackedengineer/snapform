@@ -1,8 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
-import { useForm, useStore } from '@tanstack/react-form';
-import type { Block } from '@snapform/contracts/form';
+import type { Block, FormDefinition } from '@snapform/contracts/form';
 import type { FormSnapshot } from '@snapform/contracts/draft';
 import { can } from '@snapform/contracts/workspace';
 import { useAccountUser } from '../auth/AccountLayout';
@@ -29,7 +28,6 @@ import {
 } from './new-form';
 import { BlockInspector } from './BlockInspector';
 import { DraftRecovery } from './DraftRecovery';
-import { recoverDraft } from './recover-draft';
 import { PageControls } from './PageControls';
 import { FormSettings } from './FormSettings';
 import { RuleControls } from './RuleControls';
@@ -134,14 +132,23 @@ function Editor({ snapshot }: { snapshot: FormSnapshot }) {
     [loadError, setLoadError] = useState('');
   const [backup, setBackup] = useState<typeof snapshot.definition | null>(null);
   const editable = can(role, 'forms.write');
-  const form = useForm({
-    defaultValues: initialValues,
-    onSubmit: async () => {
-      await autosave.flush();
-    },
-  });
-  autosave.capture.current = () => ({ ...form.state.values, rules });
-  const values = useStore(form.store, (state) => state.values);
+  const [values, setValues] = useState(initialValues);
+  // The newest values, before React renders them: saving and publishing read
+  // these, and so does a second change made in the same event.
+  const latest = useRef(values);
+  function edit(change: Partial<typeof values>) {
+    latest.current = { ...latest.current, ...change };
+    setValues(latest.current);
+  }
+  // Replaces everything, so a setting the other copy lacks doesn't linger.
+  function load({ rules, ...next }: FormDefinition) {
+    latest.current = next;
+    setValues(next);
+    setRules(rules);
+    setActivePageId(next.pages[0].id);
+    setSelected(next.pages[0].blocks[0]?.id || null);
+  }
+  autosave.capture.current = () => ({ ...latest.current, rules });
   const definition = { ...values, rules };
   const dirty = status !== 'saved';
   useEffect(() => {
@@ -157,7 +164,7 @@ function Editor({ snapshot }: { snapshot: FormSnapshot }) {
     dirty,
     onBusy: setPublishing,
     prepare: () =>
-      preparePublication({ ...form.state.values, rules }, autosave.flush, () =>
+      preparePublication({ ...latest.current, rules }, autosave.flush, () =>
         fetchForm(snapshot.workspaceId, snapshot.id),
       ),
   });
@@ -190,7 +197,7 @@ function Editor({ snapshot }: { snapshot: FormSnapshot }) {
     definition.pages[0];
   function selectPage(id: string) {
     // Adding a page updates the form store before this render snapshot changes.
-    if (!form.state.values.pages.some((page) => page.id === id)) return;
+    if (!latest.current.pages.some((page) => page.id === id)) return;
     setActivePageId(id);
     setSelected(null);
   }
@@ -199,32 +206,32 @@ function Editor({ snapshot }: { snapshot: FormSnapshot }) {
   const answerCount = blocks.filter((item) => 'required' in item).length;
 
   function update(block: Block) {
-    form.setFieldValue('pages', (pages) =>
-      pages.map((page) => ({
+    edit({
+      pages: latest.current.pages.map((page) => ({
         ...page,
         blocks: page.blocks.map((item) =>
           item.id === block.id ? block : item,
         ),
       })),
-    );
+    });
   }
   function add(type: Block['type']) {
     const next = newBlock(type);
     const updated = insertQuestion(
-      { ...form.state.values, rules },
+      { ...latest.current, rules },
       activePage.id,
       selected,
       next,
     );
     if (!updated) return;
-    form.setFieldValue('pages', updated.pages);
+    edit({ pages: updated.pages });
     setSelected(next.id);
   }
   function move(direction: number) {
     if (!block) return;
     const trigger = document.activeElement;
-    form.setFieldValue('pages', (pages) =>
-      pages.map((page) => {
+    edit({
+      pages: latest.current.pages.map((page) => {
         const index = page.blocks.findIndex((item) => item.id === block.id),
           next = index + direction;
         if (index < 0 || next < 0 || next >= page.blocks.length) return page;
@@ -235,7 +242,7 @@ function Editor({ snapshot }: { snapshot: FormSnapshot }) {
         ];
         return { ...page, blocks: reordered };
       }),
-    );
+    });
     if (selectedPage)
       setMoveNote(
         `Moved ${direction < 0 ? 'up' : 'down'} to position ${selectedIndex + direction + 1} of ${selectedPage.blocks.length}.`,
@@ -254,7 +261,7 @@ function Editor({ snapshot }: { snapshot: FormSnapshot }) {
         value.rules.some((rule) => rule.id === targetId),
       ).length;
     const index = next.pages.findIndex((page) => page.id === pageId);
-    form.setFieldValue('pages', next.pages);
+    edit({ pages: next.pages });
     setActivePageId(pageId);
     setMoveNote(
       `Moved to ${next.pages[index].title || `page ${index + 1}`}.` +
@@ -267,33 +274,25 @@ function Editor({ snapshot }: { snapshot: FormSnapshot }) {
     if (!block) return;
     const copy = duplicateBlock(block);
     const updated = insertQuestion(
-      { ...form.state.values, rules },
+      { ...latest.current, rules },
       activePage.id,
       selected,
       copy,
     );
     if (!updated) return;
-    form.setFieldValue('pages', updated.pages);
+    edit({ pages: updated.pages });
     setSelected(copy.id);
   }
   async function loadSaved() {
     setLoading(true);
     setLoadError('');
     try {
-      const latest = await fetchForm(snapshot.workspaceId, snapshot.id);
+      const saved = await fetchForm(snapshot.workspaceId, snapshot.id);
       setBackup(structuredClone(definition));
-      const { rules: nextRules, values: nextValues } = recoverDraft(
-        form,
-        latest.definition,
-      );
-      setRules(nextRules);
-      setRole(latest.role);
-      if (
-        !autosave.accept(latest.revision, { ...nextValues, rules: nextRules })
-      )
+      load(saved.definition);
+      setRole(saved.role);
+      if (!autosave.accept(saved.revision, saved.definition))
         throw new Error('Please wait for the current save, then try again.');
-      setActivePageId(latest.definition.pages[0].id);
-      setSelected(latest.definition.pages[0].blocks[0]?.id || null);
     } catch (error) {
       setLoadError(
         error instanceof Error
@@ -310,7 +309,7 @@ function Editor({ snapshot }: { snapshot: FormSnapshot }) {
       noValidate
       onSubmit={(event) => {
         event.preventDefault();
-        void form.handleSubmit();
+        void autosave.flush();
       }}
     >
       <h1 className="visually-hidden">Form editor</h1>
@@ -333,21 +332,16 @@ function Editor({ snapshot }: { snapshot: FormSnapshot }) {
           <div>
             <p className="editor-context">Your form studio</p>
             <div className="editor-title-row">
-              <form.Field name="title">
-                {(field) => (
-                  <textarea
-                    className="form-title-input"
-                    aria-label="Form title"
-                    placeholder="Untitled form"
-                    rows={1}
-                    maxLength={120}
-                    readOnly={!editable}
-                    value={field.state.value}
-                    onChange={(event) => field.handleChange(event.target.value)}
-                    onBlur={field.handleBlur}
-                  />
-                )}
-              </form.Field>
+              <textarea
+                className="form-title-input"
+                aria-label="Form title"
+                placeholder="Untitled form"
+                rows={1}
+                maxLength={120}
+                readOnly={!editable}
+                value={values.title}
+                onChange={(event) => edit({ title: event.target.value })}
+              />
               <StatusChip publication={publication} />
             </div>
             <p role="status" className="save-status" data-revision={revision}>
@@ -470,11 +464,20 @@ function Editor({ snapshot }: { snapshot: FormSnapshot }) {
             definition={definition}
             editable={editable}
             onChange={(settings) => {
-              form.setFieldValue('description', settings.description);
-              form.setFieldValue('presentation', settings.presentation);
-              form.setFieldValue('accent', settings.accent);
-              form.setFieldValue('endings', settings.endings);
-              form.setFieldValue('defaultEndingId', settings.defaultEndingId);
+              const {
+                description,
+                presentation,
+                accent,
+                endings,
+                defaultEndingId,
+              } = settings;
+              edit({
+                description,
+                presentation,
+                accent,
+                endings,
+                defaultEndingId,
+              });
             }}
           />
           <RuleControls
@@ -487,7 +490,7 @@ function Editor({ snapshot }: { snapshot: FormSnapshot }) {
             definition={definition}
             pageId={activePage.id}
             editable={editable}
-            onChange={(pages) => form.setFieldValue('pages', pages)}
+            onChange={(pages) => edit({ pages })}
             onSelect={selectPage}
           />
         </div>
@@ -638,14 +641,14 @@ function Editor({ snapshot }: { snapshot: FormSnapshot }) {
                         className="text-button danger-text"
                         type="button"
                         onClick={() => {
-                          form.setFieldValue('pages', (pages) =>
-                            pages.map((page) => ({
+                          edit({
+                            pages: latest.current.pages.map((page) => ({
                               ...page,
                               blocks: page.blocks.filter(
                                 (item) => item.id !== block.id,
                               ),
                             })),
-                          );
+                          });
                           setSelected(null);
                         }}
                       >
@@ -695,12 +698,7 @@ function Editor({ snapshot }: { snapshot: FormSnapshot }) {
                   type="button"
                   disabled={saving || loading}
                   onClick={() => {
-                    const recovered = recoverDraft(form, record.definition);
-                    setRules(recovered.rules);
-                    setActivePageId(record.definition.pages[0].id);
-                    setSelected(
-                      record.definition.pages[0].blocks[0]?.id || null,
-                    );
+                    load(record.definition);
                     void autosave.recover(record);
                   }}
                 >
@@ -725,10 +723,7 @@ function Editor({ snapshot }: { snapshot: FormSnapshot }) {
           onClick={() => {
             const previous = backup || autosave.state?.record.backup;
             if (!previous) return;
-            const { rules: previousRules } = recoverDraft(form, previous);
-            setRules(previousRules);
-            setActivePageId(previous.pages[0].id);
-            setSelected(previous.pages[0].blocks[0]?.id || null);
+            load(previous);
             setBackup(null);
           }}
         >

@@ -24,6 +24,18 @@ import {
   matchPublicationRoute,
   handlePublicationRequest,
 } from './publication.ts';
+import {
+  enquiryBody,
+  handleEnquiryRequest,
+  matchEnquiryRoute,
+} from './enquiries.ts';
+import {
+  getToday,
+  queueEnquiryReply,
+  setEnquiryState,
+  undoEnquiryReply,
+} from '@snapform/database/enquiries';
+import { queueReply } from './reply-queue.ts';
 import { matchDeletionRoute, handleDeletionRequest } from './deletions.ts';
 import { matchBillingRoute, handleBillingRequest } from './billing.ts';
 import { matchTeamRoute, handleTeamRequest, isTeamWrite } from './team.ts';
@@ -42,6 +54,7 @@ export function isPrivatePath(path: string) {
     matchFormBuilderRoute(path) !== null ||
     matchPublicationRoute(path) !== null ||
     matchResponsesRoute(path) !== null ||
+    matchEnquiryRoute(path) !== null ||
     matchResponseFilesRoute(path) !== null ||
     matchResponseExportRoute(path) !== null ||
     matchNotificationRoute(path) !== null ||
@@ -55,6 +68,7 @@ export function isPrivatePath(path: string) {
 const workspaceBody = json({ limit: 16384, strict: true, inflate: false });
 const formBody = json({ limit: 300000, strict: true, inflate: false });
 export const privateBody: RequestHandler = (req, res, next) => {
+  if (matchEnquiryRoute(req.path)) return enquiryBody(req, res, next);
   const isForm =
     matchFormsRoute(req.path) !== null && ['POST', 'PUT'].includes(req.method);
   const isPublication =
@@ -110,6 +124,7 @@ export async function handlePrivateRequest(
   const billingRoute = matchBillingRoute(req.path);
   const teamRoute = matchTeamRoute(req.path);
   const buildRoute = matchFormBuilderRoute(req.path);
+  const enquiryRoute = matchEnquiryRoute(req.path);
   if (req.path === '/api/v1/me') {
     if (req.method !== 'GET') {
       res.setHeader('Allow', 'GET');
@@ -117,6 +132,20 @@ export async function handlePrivateRequest(
     } else res.json({ user });
   } else if (req.path === workspacePath) {
     await handleWorkspaceRequest(req, res, db, user.id);
+  } else if (enquiryRoute) {
+    const scope = requestScope.getStore();
+    if (!scope) throw new Error('Request context is required.');
+    await handleEnquiryRequest(req, res, enquiryRoute, {
+      today: (workspaceId, query) => getToday(db, user.id, workspaceId, query),
+      setState: (workspaceId, id, input) =>
+        setEnquiryState(db, user.id, workspaceId, id, input),
+      reply: (workspaceId, id, input) =>
+        queueEnquiryReply(db, user.id, workspaceId, id, input),
+      undo: (workspaceId, id, replyId) =>
+        undoEnquiryReply(db, user.id, workspaceId, id, replyId),
+      sendSoon: (replyId) =>
+        scope.context.waitUntil(queueReply(scope.environment.REPLIES, replyId)),
+    });
   } else if (buildRoute) {
     const settings = requestScope.getStore()?.environment;
     const key = settings?.ANTHROPIC_API_KEY;

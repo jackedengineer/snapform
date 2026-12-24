@@ -9,7 +9,7 @@ import type {
   OperationsNotice,
   OperationsState,
 } from '@snapform/contracts/operations';
-import { boundedJson } from './owner-email';
+import { boundedJson } from './provider-email';
 
 export type OperationsEnvironment = {
   // '1' is on and 'drill' adds a labelled test failure; anything else is off.

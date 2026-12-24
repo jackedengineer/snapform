@@ -31,7 +31,7 @@ export default defineConfig(({ command, isPreview }) => ({
               groups: [
                 {
                   name: 'form-contracts',
-                  test: /\/(?:packages\/contracts\/src\/(?:form|answers|rules|compile|evaluate|intake|draft|publication|public-form|responses|response-display|response-csv|notifications)[^/]*\.ts|features\/(?:forms|intake|auth|workspaces)\/(?:api|response-export)\.ts)$/,
+                  test: /\/(?:packages\/contracts\/src\/(?:form|answers|rules|compile|evaluate|intake|draft|publication|public-form|responses|enquiries|response-display|response-csv|notifications)[^/]*\.ts|features\/(?:forms|intake|auth|workspaces)\/(?:api|response-export)\.ts)$/,
                 },
                 {
                   name: 'ui-runtime',

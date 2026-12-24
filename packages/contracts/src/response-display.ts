@@ -61,15 +61,22 @@ export type EmailAnswers = {
   /** Questions left out to keep the message short. */
   more: number;
 };
-/** Every question that applied, in form order. Files are counted, never linked. */
+/** Every question that applied, in form order. */
+export function askedFields(
+  definition: FormDefinition,
+  answers: Readonly<Record<string, Answer>>,
+): Field[] {
+  return definition.pages
+    .flatMap((page) => page.blocks)
+    .filter((block) => 'required' in block)
+    .filter((field) => answers[field.id]?.state !== 'not-applicable');
+}
+/** The asked questions with their answers. Files are counted, never linked. */
 export function emailAnswers(
   definition: FormDefinition,
   answers: Readonly<Record<string, Answer>>,
 ): EmailAnswers {
-  const asked = definition.pages
-    .flatMap((page) => page.blocks)
-    .filter((block) => 'required' in block)
-    .filter((field) => answers[field.id]?.state !== 'not-applicable');
+  const asked = askedFields(definition, answers);
   const rows: EmailAnswers['rows'] = [];
   let length = 0;
   for (const field of asked.slice(0, EMAIL_ROWS)) {
