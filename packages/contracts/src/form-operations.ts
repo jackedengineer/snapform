@@ -1,5 +1,5 @@
 import { z } from './zod.ts';
-import { isStorableText } from './text.ts';
+import { isStorableText, linkPattern } from './text.ts';
 import { supportedCurrencyCodes } from './currency.ts';
 import type { Block, FormDefinition } from './form.ts';
 import type { Condition, Rule } from './rules.ts';
@@ -142,10 +142,6 @@ export function keysFor(definition: FormDefinition): KeyMap {
   return keys;
 }
 
-// Links are typed by the owner, never written by a model, so a generated
-// form can't send a client somewhere the owner didn't choose.
-const link =
-  /(https?:\/\/|www\.|\b[a-z0-9-]+\.(com|in|io|co|net|org|app|dev|ai|me|xyz|link|ly|site|shop|store)\b)/i;
 // Questions a form must never ask: they are how phishing forms work.
 const sensitive =
   /\b(pass ?words?|pass ?codes?|otp|one[- ]time (pass)?code|verification code|cvv|cvc|card (number|details)|(credit|debit) card|bank account|account number|ifsc|routing number|sort code|iban|swift code|aadh?aar|pan (card|number)|social security|ssn|passport number|national id|tax id|(upi|atm|card|bank) pin|pin number)\b/i;
@@ -216,7 +212,7 @@ export function applyOperations(
       .flat()
       .filter((value) => typeof value === 'string')
       .join('\n');
-    if (op.op !== 'note' && link.test(words)) return skip('LINK');
+    if (op.op !== 'note' && linkPattern.test(words)) return skip('LINK');
     if ((op.op === 'add' || op.op === 'edit') && sensitive.test(words))
       return skip('SENSITIVE');
 

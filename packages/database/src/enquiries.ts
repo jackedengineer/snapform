@@ -12,6 +12,7 @@ import {
 } from '@snapform/contracts/enquiries';
 import type { ReplyState, Today } from '@snapform/contracts/enquiries';
 import { enquiryBrief, enquiryEmail } from '@snapform/contracts/enquiry-brief';
+import { enquiryAssistantBriefSchema } from '@snapform/contracts/enquiry-assistant';
 import type { FormDefinition } from '@snapform/contracts/form';
 import { summarizeResponse } from '@snapform/contracts/responses';
 import { createWorkspaceSchema } from '@snapform/contracts/workspace';
@@ -54,6 +55,7 @@ type Row = {
 };
 type TodayRows = {
   started: boolean;
+  reads: boolean | null;
   waiting_count: number;
   received: number;
   answered: number;
@@ -61,6 +63,7 @@ type TodayRows = {
   waiting:
     | (Row & {
         why: 'failed' | 'due' | 'new';
+        brief: unknown;
         reply: { body: string | null; reason: string | null };
       })[]
     | null;
@@ -83,16 +86,26 @@ const answers = sql`(select coalesce(jsonb_object_agg(a.key,case when jsonb_type
   from jsonb_each(r.answers) a)`;
 const enquiry = sql`'id',i.id,'formId',i.form_id,'versionId',i.version_id,'submittedAt',${iso(sql`i.submitted_at`)},'answers',i.answers`;
 // One statement, so opening the page is one trip to the database. Each enquiry
-// falls into one bucket; the order of waiting is the rule in ADR-027.
+// falls into one bucket; the order of waiting is the rule in ADR-027, with
+// suspected spam last (ADR-028). Without the assistant its tables are not read.
 export async function getToday(
   db: Connection,
   actor: string,
   rawWorkspace: string,
   rawQuery: unknown,
+  { assistant }: { assistant: boolean } = { assistant: false },
 ): Promise<Today> {
   const workspaceId = identity.parse(rawWorkspace),
     { since } = todayQuerySchema.parse(rawQuery);
   if (!isDayStart(since, Date.now())) throw Error('INVALID_DAY');
+  const reads = assistant
+      ? sql`(select c.reads_enquiries from public.business_card c where c.workspace_id=${workspaceId}::uuid)`
+      : sql`null::boolean`,
+    briefs = assistant
+      ? sql`select b.session_id,b.content from public.enquiry_brief b
+          join public.business_card c on c.workspace_id=b.workspace_id and c.reads_enquiries and c.profile_at=b.card_at
+          where b.workspace_id=${workspaceId}::uuid and b.status='ready'`
+      : sql`select null::uuid as session_id,null::jsonb as content where false`;
   return inWorkspace(
     db,
     actor,
@@ -124,25 +137,26 @@ export async function getToday(
           select *,case when bucket='done' and reply_status in ${working} then replied_at else at end as acted_at
           from sorted where bucket<>'old' and not (bucket='done' and coalesce(at,now())<${since}::timestamptz)
             and not public.response_deletion_pending(${workspaceId}::uuid,id)
-        ), waiting as (
-          select *,row_number() over (order by case bucket when 'failed' then 0 when 'due' then 1 else 2 end,
+        ), briefs as (${briefs}), waiting as (
+          select open.*,briefs.content as brief,row_number() over (order by coalesce((briefs.content->>'spam')::boolean,false),case bucket when 'failed' then 0 when 'due' then 1 else 2 end,
             case when bucket='due' then until end,submitted_at,id) as place
-          from open where bucket in ('failed','due','new')
+          from open left join briefs on briefs.session_id=open.id where bucket in ('failed','due','new')
         ), shown as (
           select * from (select id,bucket,place from waiting where place<=20) w
           union all select * from (select id,bucket,row_number() over (order by until,id) from open where bucket='later' limit 50) l
           union all select * from (select id,bucket,row_number() over (order by acted_at desc,id) from open where bucket='done' limit 50) d
         ), items as (
-          select o.*,shown.place,${answers} as answers from shown join open o on o.id=shown.id
+          select o.*,shown.place,briefs.content as brief,${answers} as answers from shown join open o on o.id=shown.id
+          left join briefs on briefs.session_id=o.id
           join public.response_session r on r.id=o.id
         )
-        select exists(select 1 from sorted) as started,
+        select exists(select 1 from sorted) as started,${reads} as reads,
           (select count(*)::integer from waiting) as waiting_count,
           (select count(*)::integer from sorted where submitted_at>now()-interval '7 days') as received,
           (select count(*)::integer from sorted where submitted_at>now()-interval '7 days' and reply_status in ${working}) as answered,
           (select case when count(*)>=5 then round(percentile_cont(0.5) within group (order by extract(epoch from replied_at-submitted_at)/60))::integer end
             from sorted where reply_status in ${working} and replied_at>now()-interval '30 days') as typical,
-          (select jsonb_agg(jsonb_build_object(${enquiry},'why',i.bucket,'reply',jsonb_build_object('body',i.reply_body,'reason',i.reply_reason)) order by i.place)
+          (select jsonb_agg(jsonb_build_object(${enquiry},'why',i.bucket,'brief',i.brief,'reply',jsonb_build_object('body',i.reply_body,'reason',i.reply_reason)) order by i.place)
             from items i where i.bucket in ('failed','due','new')) as waiting,
           (select jsonb_agg(jsonb_build_object(${enquiry},'until',${iso(sql`i.until`)}) order by i.place) from items i where i.bucket='later') as later,
           (select jsonb_agg(jsonb_build_object(${enquiry},'at',${iso(sql`i.acted_at`)},'by',case when i.actor<>${actor} then u.name end,
@@ -176,6 +190,7 @@ export async function getToday(
       return todaySchema.parse({
         role,
         started: data.started,
+        assistant: !assistant ? 'off' : data.reads ? 'on' : 'available',
         waitingCount: data.waiting_count,
         waiting: (data.waiting ?? []).map((row) => {
           const { definition, enquiry } = read(row);
@@ -184,6 +199,9 @@ export async function getToday(
             ...enquiryBrief(definition, row.answers),
             email: enquiryEmail(definition, row.answers),
             why: row.why,
+            // One written by an older release may no longer fit; leave it out.
+            brief:
+              enquiryAssistantBriefSchema.safeParse(row.brief).data ?? null,
             failed: row.reply.body
               ? {
                   body: row.reply.body,

@@ -3,6 +3,8 @@ import { flushSync } from 'react-dom';
 import { useQuery } from '@tanstack/react-query';
 import type { Today, WaitingEnquiry } from '@snapform/contracts/enquiries';
 import { fetchToday, sendReply, setState, undoReply } from './api';
+import { can } from '@snapform/contracts/workspace';
+import { useBriefs } from './use-briefs';
 import { apply, pick, tomorrowMorning } from './today';
 import type { Act } from './today';
 export type Notice = {
@@ -56,10 +58,27 @@ export function useToday(userId: string, workspaceId: string) {
   const jobs = useRef(new Map<string, Promise<boolean>>());
   const heading = useRef<HTMLHeadingElement>(null),
     title = useRef<HTMLHeadingElement>(null);
-  const today = query.data && apply(query.data, acts.values());
+  const loaded = query.data && apply(query.data, acts.values());
   // Hold on to the person being read. A refresh may bring in someone more
   // urgent, and must not swap the card while a reply is being written.
-  const { person, index } = pick(today?.waiting ?? [], current);
+  const { person: shown, index } = pick(loaded?.waiting ?? [], current);
+  const found = useBriefs(
+    userId,
+    workspaceId,
+    loaded?.assistant === 'on' && can(loaded.role, 'enquiries.answer')
+      ? loaded.waiting
+      : [],
+    index,
+  );
+  const withBrief = (item: WaitingEnquiry): WaitingEnquiry => ({
+    ...item,
+    brief: item.brief ?? found.get(item.id)?.brief ?? null,
+  });
+  const today = loaded && {
+      ...loaded,
+      waiting: loaded.waiting.map(withBrief),
+    },
+    person = shown && withBrief(shown);
   if (
     today &&
     ((person?.id ?? null) !== current.id || index !== current.index)
@@ -149,6 +168,7 @@ export function useToday(userId: string, workspaceId: string) {
     query,
     today,
     person,
+    reading: !!person && !person.brief && !!found.get(person.id)?.reading,
     notice,
     heading,
     title,

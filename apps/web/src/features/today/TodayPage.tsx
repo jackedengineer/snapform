@@ -2,6 +2,7 @@ import { Link, Navigate } from '@tanstack/react-router';
 import type { WaitingEnquiry } from '@snapform/contracts/enquiries';
 import { can } from '@snapform/contracts/workspace';
 import { useAccountUser } from '../auth/AccountLayout';
+import { replyChoices } from './brief';
 import { EnquiryCard } from './EnquiryCard';
 import { TodayLists } from './TodayLists';
 import { TodayNotice } from './TodayNotice';
@@ -46,13 +47,12 @@ export function TodayPage({ workspaceId }: { workspaceId: string }) {
       />
     );
   const canAnswer = can(today.role, 'enquiries.answer');
-  // The words of a reply that failed come back, ready to send again.
-  const bodyOf = (item: WaitingEnquiry) =>
-    drafts.draft(item.id)?.body ?? item.failed?.body ?? '';
+  const replyOf = (item: WaitingEnquiry) =>
+    replyChoices(item, drafts.draft(item.id), user.name);
   function send(item: WaitingEnquiry, animate: boolean) {
     const { email } = item;
     if (!email) return;
-    const draft = drafts.keep(item.id, bodyOf(item));
+    const draft = drafts.keep(item.id, replyOf(item).body);
     page.reply({ ...item, email }, draft, animate, () =>
       drafts.forget(item.id, draft.id),
     );
@@ -104,8 +104,10 @@ export function TodayPage({ workspaceId }: { workspaceId: string }) {
             heading={page.heading}
             canAnswer={canAnswer}
             replyTo={user.email}
-            body={bodyOf(person)}
+            reading={page.reading}
+            reply={replyOf(person)}
             onWrite={(body) => drafts.write(person.id, body)}
+            onChoose={(body) => drafts.choose(person.id, body)}
             onSend={(animate) => send(person, animate)}
             onLater={(animate) => page.later(person, animate)}
             onDone={(animate) => page.done(person, animate)}
@@ -132,6 +134,7 @@ export function TodayPage({ workspaceId }: { workspaceId: string }) {
           canAnswer={canAnswer}
           onOpen={page.open}
           onPutBack={page.putBack}
+          workspaceId={workspaceId}
         />
       </div>
       <TodayNotice

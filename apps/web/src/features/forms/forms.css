@@ -45,20 +45,14 @@
 .form-list {
   list-style: none;
   margin: 32px 0;
-  padding: 0;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
 }
 .form-list li > a {
   display: flex;
   gap: 18px;
   align-items: center;
   height: 100%;
-  padding: 24px;
   background: var(--surface-panel);
-  border: 1px solid var(--border-default);
-  border-radius: 12px;
   color: inherit;
   text-decoration: none;
   transition:
@@ -70,7 +64,6 @@
   background: var(--surface-subtle);
 }
 .form-list h2 {
-  font-size: 19px;
   font-weight: 550;
   letter-spacing: -0.4px;
   margin: 0 0 8px;
@@ -125,7 +118,6 @@
 .form-icon {
   display: grid;
   place-items: center;
-  background: var(--brand-highlight);
   border-radius: 10px;
   width: 44px;
   height: 48px;
@@ -144,8 +136,6 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 32px;
-  margin-bottom: 28px;
 }
 .editor-header > div {
   flex: 1;
@@ -202,7 +192,6 @@
 .form-title-input {
   width: 100%;
   max-width: 680px;
-  font-size: 34px;
   font-weight: 500;
   letter-spacing: -1px;
   background: transparent;
@@ -225,15 +214,7 @@
 }
 .editor-grid {
   display: grid;
-  grid-template-columns: 280px minmax(0, 1fr);
-  gap: 24px;
   align-items: start;
-}
-.form-outline {
-  background: var(--surface-panel);
-  border: 1px solid var(--border-default);
-  border-radius: 12px;
-  padding: 20px;
 }
 .outline-heading {
   display: flex;
@@ -247,15 +228,12 @@
 }
 .outline-heading > span {
   font-size: 12px;
-  background: var(--brand-highlight);
   padding: 3px 7px;
   border-radius: 4px;
 }
 .form-outline h3 {
-  font-size: 12px;
   font-weight: 600;
   color: var(--text-secondary);
-  margin: 24px 0 12px;
 }
 .form-outline ol {
   list-style: none;
@@ -271,7 +249,6 @@
   gap: 4px 8px;
   text-align: left;
   width: 100%;
-  min-height: 60px;
   padding: 10px;
   border: 1px solid transparent;
   border-radius: 7px;
@@ -294,29 +271,15 @@
 }
 .form-outline li small {
   grid-column: 2;
-  font-size: 12px;
   color: var(--text-secondary);
 }
 .form-outline li button:hover {
-  background: var(--surface-canvas);
-}
-.form-outline li button[aria-pressed='true'] {
-  border-color: var(--action-primary);
   background: var(--surface-canvas);
 }
 .add-block {
   border-top: 1px solid var(--border-default);
   padding-top: 18px;
   margin-top: 20px;
-}
-.add-block > label {
-  display: block;
-  font-size: 12px;
-  margin-bottom: 8px;
-}
-.add-block select {
-  width: 100%;
-  margin-bottom: 12px;
 }
 .secondary {
   background: var(--brand-highlight);
@@ -648,18 +611,8 @@
   margin-top: 24px;
 }
 @media (max-width: 800px) {
-  .form-list {
-    grid-template-columns: 1fr;
-  }
-  .editor-grid {
-    grid-template-columns: 230px minmax(0, 1fr);
-    gap: 16px;
-  }
   .editor-canvas {
     padding: 24px;
-  }
-  .form-title-input {
-    font-size: 28px;
   }
 }
 @media (max-width: 600px) {
@@ -670,21 +623,10 @@
   .workspace-home h1 {
     font-size: 34px;
   }
-  .editor-header {
-    align-items: stretch;
-    flex-direction: column;
-    gap: 18px;
-  }
   .publish-action {
     align-items: flex-start;
     max-width: none;
     text-align: left;
-  }
-  .editor-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .form-outline {
-    padding: 18px;
   }
   .form-outline ol {
     display: flex;
@@ -695,23 +637,6 @@
   .form-outline li {
     flex: 0 0 160px;
   }
-  .add-block {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 10px;
-    align-items: center;
-  }
-  .add-block label {
-    grid-column: 1/-1;
-    margin: 0;
-  }
-  .add-block select {
-    margin: 0;
-  }
-  .add-block .button {
-    width: auto;
-    gap: 16px;
-  }
   .editor-empty {
     padding: 40px 12px;
   }
@@ -719,15 +644,10 @@
     min-height: 300px;
     padding: 24px 20px;
   }
-  .form-list li > a {
-    padding: 20px;
-    gap: 14px;
-  }
 }
 
 .form-title-input {
   field-sizing: content;
-  min-height: 54px;
   max-height: 200px;
   resize: none;
   overflow-y: auto;
@@ -735,8 +655,7 @@
 @media (max-width: 600px) {
   .block-inspector input,
   .block-inspector textarea,
-  .block-inspector select,
-  .add-block select {
+  .block-inspector select {
     font-size: 16px;
   }
 }
@@ -749,10 +668,6 @@
     from {
       opacity: 0;
       transform: translateY(4px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
     }
   }
 }

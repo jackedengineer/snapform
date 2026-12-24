@@ -1,4 +1,8 @@
 import { z } from './zod.ts';
+import {
+  assistantStates,
+  enquiryAssistantBriefSchema,
+} from './enquiry-assistant.ts';
 import { emailDeliveryStates } from './notifications.ts';
 import { SUMMARY_TEXT_LENGTH } from './responses.ts';
 import { isStorableText } from './text.ts';
@@ -74,6 +78,7 @@ export const todaySchema = z.strictObject({
   role: roleSchema,
   /** False until the workspace's first enquiry, when there is nothing to do here. */
   started: z.boolean(),
+  assistant: z.enum(assistantStates),
   waitingCount: count,
   waiting: z
     .array(
@@ -83,6 +88,8 @@ export const todaySchema = z.strictObject({
         email: z.nullable(email),
         /** Why it is here: a reply didn't get through, "later" is now, or new. */
         why: z.enum(['failed', 'due', 'new']),
+        /** What Claude found; null until it is ready, or without the assistant. */
+        brief: z.nullable(enquiryAssistantBriefSchema),
         /** The reply that failed, so its words are not lost. */
         failed: z.nullable(
           z.strictObject({

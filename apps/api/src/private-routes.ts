@@ -35,6 +35,18 @@ import {
   setEnquiryState,
   undoEnquiryReply,
 } from '@snapform/database/enquiries';
+import {
+  claimBrief,
+  finishBrief,
+  getBusiness,
+  saveBusiness,
+} from '@snapform/database/enquiry-assistant';
+import {
+  enquiryReader,
+  handleBusinessRequest,
+  matchBusinessRoute,
+  prepareBrief,
+} from './enquiry-assistant.ts';
 import { queueReply } from './reply-queue.ts';
 import { matchDeletionRoute, handleDeletionRequest } from './deletions.ts';
 import { matchBillingRoute, handleBillingRequest } from './billing.ts';
@@ -55,6 +67,7 @@ export function isPrivatePath(path: string) {
     matchPublicationRoute(path) !== null ||
     matchResponsesRoute(path) !== null ||
     matchEnquiryRoute(path) !== null ||
+    matchBusinessRoute(path) !== null ||
     matchResponseFilesRoute(path) !== null ||
     matchResponseExportRoute(path) !== null ||
     matchNotificationRoute(path) !== null ||
@@ -86,6 +99,8 @@ export const privateBody: RequestHandler = (req, res, next) => {
     matchRetentionRoute(req.path) !== null && req.method === 'PUT';
   const isBilling =
     matchBillingRoute(req.path) !== null && req.method === 'POST';
+  const isBusiness =
+    matchBusinessRoute(req.path) !== null && req.method === 'PUT';
   const isBuild =
     matchFormBuilderRoute(req.path) !== null && req.method === 'POST';
   if (
@@ -98,6 +113,7 @@ export const privateBody: RequestHandler = (req, res, next) => {
     !isRetention &&
     !isBilling &&
     !isBuild &&
+    !isBusiness &&
     (req.path !== workspacePath || req.method !== 'POST')
   )
     return next();
@@ -125,6 +141,7 @@ export async function handlePrivateRequest(
   const teamRoute = matchTeamRoute(req.path);
   const buildRoute = matchFormBuilderRoute(req.path);
   const enquiryRoute = matchEnquiryRoute(req.path);
+  const businessRoute = matchBusinessRoute(req.path);
   if (req.path === '/api/v1/me') {
     if (req.method !== 'GET') {
       res.setHeader('Allow', 'GET');
@@ -135,8 +152,18 @@ export async function handlePrivateRequest(
   } else if (enquiryRoute) {
     const scope = requestScope.getStore();
     if (!scope) throw new Error('Request context is required.');
+    const read = enquiryReader(scope.environment);
     await handleEnquiryRequest(req, res, enquiryRoute, {
-      today: (workspaceId, query) => getToday(db, user.id, workspaceId, query),
+      today: (workspaceId, query) =>
+        getToday(db, user.id, workspaceId, query, { assistant: !!read }),
+      brief: read
+        ? async (workspaceId, id) =>
+            prepareBrief(
+              await claimBrief(db, user.id, workspaceId, id),
+              read,
+              (token, result) => finishBrief(db, token, result),
+            )
+        : null,
       setState: (workspaceId, id, input) =>
         setEnquiryState(db, user.id, workspaceId, id, input),
       reply: (workspaceId, id, input) =>
@@ -145,6 +172,13 @@ export async function handlePrivateRequest(
         undoEnquiryReply(db, user.id, workspaceId, id, replyId),
       sendSoon: (replyId) =>
         scope.context.waitUntil(queueReply(scope.environment.REPLIES, replyId)),
+    });
+  } else if (businessRoute) {
+    await handleBusinessRequest(req, res, businessRoute, {
+      enabled: !!enquiryReader(requestScope.getStore()?.environment ?? {}),
+      get: (workspaceId) => getBusiness(db, user.id, workspaceId),
+      save: (workspaceId, input) =>
+        saveBusiness(db, user.id, workspaceId, input),
     });
   } else if (buildRoute) {
     const settings = requestScope.getStore()?.environment;

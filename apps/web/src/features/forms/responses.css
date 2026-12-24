@@ -4,7 +4,6 @@
 .response-layout {
   display: grid;
   grid-template-columns: minmax(15rem, 0.8fr) minmax(0, 1.5fr);
-  gap: 2rem;
   align-items: start;
   margin-top: 2.5rem;
 }
@@ -107,13 +106,11 @@
   min-width: 0;
   padding: 2rem;
   border: 1px solid var(--border-default);
-  border-radius: 1rem;
   background: var(--surface-panel);
 }
 .response-detail h2 {
   margin: 0.5rem 0 1rem;
   overflow-wrap: anywhere;
-  font-size: clamp(1.5rem, 3vw, 2.2rem);
 }
 .response-full-reference {
   overflow-wrap: anywhere;
@@ -213,7 +210,6 @@
 @media (max-width: 700px) {
   .response-layout {
     grid-template-columns: 1fr;
-    gap: 1.5rem;
   }
   .response-detail {
     padding: 1.25rem;

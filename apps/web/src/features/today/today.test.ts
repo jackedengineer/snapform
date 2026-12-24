@@ -22,11 +22,13 @@ const person = (id: string): WaitingEnquiry => ({
   email: `${id}@example.invalid`,
   why: 'new',
   failed: null,
+  brief: null,
 });
 const [asha, ben, cy] = ['asha', 'ben', 'cy'].map(person);
 const today = (extra: Partial<Today> = {}): Today => ({
   role: 'owner',
   started: true,
+  assistant: 'off',
   waitingCount: 3,
   waiting: [asha, ben, cy],
   later: [],

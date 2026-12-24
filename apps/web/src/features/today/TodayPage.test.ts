@@ -16,6 +16,7 @@ vi.mock('@tanstack/react-router', () => ({
 const data: Today = {
   role: 'owner',
   started: true,
+  assistant: 'off',
   waitingCount: 1,
   waiting: [
     {
@@ -30,6 +31,7 @@ const data: Today = {
       email: 'asha@example.invalid',
       why: 'new',
       failed: null,
+      brief: null,
     },
   ],
   later: [],
@@ -71,4 +73,42 @@ it('says so when the first load fails', () => {
   const page = render();
   expect(page).toContain('Your enquiries didn’t load.');
   expect(page).toContain('No connection.');
+});
+const read: Today = {
+  ...data,
+  assistant: 'on',
+  waiting: [
+    {
+      ...data.waiting[0]!,
+      rows: [
+        { label: 'What do you need?', answer: 'A shop, by May', place: 'key' },
+      ],
+      brief: {
+        spam: false,
+        summary: { text: 'Asha wants <b>a shop</b> by May.', from: [0] },
+        points: [{ kind: 'fits', text: 'Shops are your work.', from: [0] }],
+        replies: [
+          { intent: 'call', body: 'Hi Asha,\n\nShall we talk?' },
+          { intent: 'ask', body: 'Hi Asha,\n\nWho writes the text?' },
+        ],
+      },
+    },
+  ],
+};
+it('shows the brief as text, their own words, and a reply ready to edit', () => {
+  const page = render(read);
+  expect(page).toContain('Asha wants &lt;b&gt;a shop&lt;/b&gt; by May.');
+  expect(page).toContain('Fits');
+  expect(page).toContain('A shop, by May');
+  expect(page).toMatch(/<textarea[^>]*>Hi Asha,\s+Shall we talk\?/);
+  expect(page).toContain('Read by Claude.');
+});
+it('offers to prepare replies only to the owner who can turn it on', () => {
+  const offer = 'Have replies ready for you';
+  expect(render({ ...data, assistant: 'available' })).toContain(offer);
+  expect(
+    render({ ...data, assistant: 'available', role: 'editor' }),
+  ).not.toContain(offer);
+  expect(render(data)).not.toContain(offer);
+  expect(render(data)).not.toContain('Claude');
 });

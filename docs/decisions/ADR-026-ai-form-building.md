@@ -8,7 +8,7 @@ An owner should get a publishable form from one or two sentences, typed or dicta
 
 ## Decision
 
-**Scope of the first release.** Owner side only: describe to build, ask for a change, and a Speak button. The form a client fills in is unchanged, and clients' answers are never sent to a model. Conversational intake (FR-31 to FR-34) stays a later, separate decision.
+**Scope of the first release.** Owner side only: describe to build, ask for a change, and a Speak button. The form a client fills in is unchanged, and clients' answers are never sent to a model. ([ADR-028](ADR-028-enquiry-assistant.md) later changed this for enquiries, when the owner turns it on.) Conversational intake (FR-31 to FR-34) stays a later, separate decision.
 
 **The model writes small instructions, not forms.** It returns a list of operations (add a question, change a choice, move a question, rewrite the ending and so on) against short keys such as `q3`. The server takes each operation as soon as it has streamed in, validates it with the shared contract, maps keys to real identities so existing questions keep their ids, drops what fails, and applies the rest with a pure `applyOperations` in `packages/contracts`. The result must pass `compileDefinition`; if it doesn't, the model gets one repair pass with the issues.
 
@@ -38,7 +38,7 @@ The model's reply is constrained to a JSON schema of the operation vocabulary (s
 
 **Voice (lifts the V1 exclusion for owners).** Anthropic models do not take audio, so the first release relies on the phone keyboard's own dictation in the describe box. A Speak button that records up to 60 seconds with `MediaRecorder` needs a separate speech-to-text decision, recorded when it is built. The words fill the box for the owner to check before anything is built. Browser speech recognition is not used: support is uneven and some browsers send audio to their vendor. `Permissions-Policy` allows `microphone=(self)` only on the owner's builder pages.
 
-**Never stored or logged.** Descriptions, audio, transcripts, prompts, model output and the assembled context. Logs keep the existing allowlisted fields plus counts and outcome codes.
+**Never stored or logged.** ([ADR-028](ADR-028-enquiry-assistant.md) sets different storage rules for enquiry briefs.) Descriptions, audio, transcripts, prompts, model output and the assembled context. Logs keep the existing allowlisted fields plus counts and outcome codes.
 
 ## Alternatives considered
 

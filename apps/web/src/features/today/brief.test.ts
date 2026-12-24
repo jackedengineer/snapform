@@ -1,0 +1,113 @@
+import { expect, it, vi } from 'vitest';
+import type {
+  AssistantBrief,
+  BriefReceipt,
+} from '@snapform/contracts/enquiry-assistant';
+import { readBrief, replyChoices, sourcesOf } from './brief';
+const brief: AssistantBrief = {
+  spam: false,
+  summary: { text: 'Three salons want one booking app.', from: [0] },
+  points: [],
+  replies: [
+    { intent: 'ask', body: 'Hi Priya,\n\nWho writes the text?' },
+    { intent: 'call', body: 'Hi Priya,\n\nShall we talk?' },
+  ],
+};
+const ask = 'Hi Priya,\n\nWho writes the text?\n\nAnanya',
+  call = 'Hi Priya,\n\nShall we talk?\n\nAnanya';
+const failed = { body: 'My first try.', certain: true };
+
+it('fills the box with the first reply, signed by whoever sends it', () => {
+  const { body, options } = replyChoices(
+    { brief, failed: null },
+    undefined,
+    'Ananya',
+  );
+  expect(body).toBe(ask);
+  expect(options).toEqual([
+    { label: 'Ask what’s missing', body: ask },
+    { label: 'Suggest a call', body: call },
+  ]);
+  expect(replyChoices({ brief, failed: null }, undefined, ' ').body).toBe(
+    'Hi Priya,\n\nWho writes the text?',
+  );
+});
+it('never replaces words someone typed, including nothing at all', () => {
+  const item = { brief, failed: null };
+  const typed = { id: 'a', body: 'Hello', own: 'Hello' };
+  expect(replyChoices(item, typed, 'Ananya').body).toBe('Hello');
+  const cleared = { id: 'a', body: '', own: '' };
+  expect(replyChoices(item, cleared, 'Ananya').body).toBe('');
+});
+it('keeps typed words one press away after trying a ready reply', () => {
+  const { body, options } = replyChoices(
+    { brief, failed: null },
+    { id: 'a', body: call, own: 'Hello' },
+    'Ananya',
+  );
+  expect(body).toBe(call);
+  expect(options.at(-1)).toEqual({ label: 'Your version', body: 'Hello' });
+});
+it('starts from the words of a reply that failed', () => {
+  const start = replyChoices({ brief, failed }, undefined, 'Ananya');
+  expect(start.body).toBe('My first try.');
+  expect(start.options).toHaveLength(3);
+  const swapped = replyChoices(
+    { brief, failed },
+    { id: 'a', body: ask },
+    'Ananya',
+  );
+  expect(swapped.options.at(-1)?.body).toBe('My first try.');
+});
+it('offers a choice only when there is one', () => {
+  const single = { ...brief, replies: brief.replies.slice(0, 1) };
+  const none = { brief: null, failed: null };
+  const typed = { id: 'a', body: 'Hello', own: 'Hello' };
+  expect(
+    replyChoices({ brief: single, failed: null }, undefined, 'Ananya').options,
+  ).toEqual([]);
+  expect(replyChoices(none, typed, 'Ananya').options).toEqual([]);
+  expect(
+    replyChoices({ brief: single, failed: null }, typed, 'Ananya').options,
+  ).toHaveLength(2);
+});
+it('shows only the answers that have words in them', () => {
+  const rows = [
+    { label: 'Plan', answer: 'An app', place: 'message' as const },
+    { label: 'Text', answer: '', place: 'missing' as const },
+  ];
+  expect(sourcesOf([0, 1, 9], rows)).toEqual([rows[0]]);
+});
+
+const soon = () => Promise.resolve();
+it('asks again while someone else is reading, then gives the brief', async () => {
+  const answers: BriefReceipt[] = [
+    { state: 'reading' },
+    { state: 'reading' },
+    { state: 'ready', brief },
+  ];
+  const wait = vi.fn((ms: number) =>
+    ms > 5000 ? new Promise<void>(() => {}) : soon(),
+  );
+  expect(await readBrief(async () => answers.shift()!, wait)).toEqual(brief);
+});
+it('carries on without a brief when there is none, or the request fails', async () => {
+  const wait = (ms: number) =>
+    ms > 5000 ? new Promise<void>(() => {}) : soon();
+  expect(await readBrief(async () => ({ state: 'none' }), wait)).toBeNull();
+  expect(
+    await readBrief(() => Promise.reject(new Error('offline')), wait),
+  ).toBeNull();
+});
+it('stops waiting, and stops asking, when it takes too long', async () => {
+  let release = () => {};
+  const asked = vi.fn(async (): Promise<BriefReceipt> => ({
+    state: 'reading',
+  }));
+  const wait = (ms: number) =>
+    ms > 5000 ? soon() : new Promise<void>((done) => (release = done));
+  expect(await readBrief(asked, wait)).toBeNull();
+  release();
+  await new Promise((done) => setTimeout(done));
+  expect(asked).toHaveBeenCalledTimes(1);
+});

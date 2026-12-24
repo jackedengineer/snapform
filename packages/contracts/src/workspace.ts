@@ -6,6 +6,7 @@ const permissions = {
   'responses.read': ['owner', 'editor', 'viewer'],
   'forms.write': ['owner', 'editor'],
   'enquiries.answer': ['owner', 'editor'],
+  'assistant.manage': ['owner'],
   'responses.export': ['owner', 'editor'],
   'integrations.manage': ['owner', 'editor'],
   'integrations.read': ['owner', 'editor'],

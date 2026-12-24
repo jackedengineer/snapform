@@ -450,17 +450,14 @@ dd small {
 }
 @media (prefers-reduced-motion: no-preference) {
   .auth-panel {
-    animation: auth-enter 220ms ease-out both;
+    animation: rise 220ms ease-out both;
   }
-  @keyframes auth-enter {
-    from {
-      opacity: 0;
-      transform: translateY(8px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
+}
+/* The one way things arrive, here and in the feature styles. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
   }
 }
 
@@ -468,9 +465,6 @@ dd small {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-}
-.workspace-section {
-  margin-top: 56px;
 }
 .workspace-heading {
   display: flex;
@@ -519,7 +513,6 @@ dd small {
 .workspace-create {
   border: 1px solid var(--border-default);
   background: var(--surface-panel);
-  border-radius: 12px;
   padding: 28px;
   margin-bottom: 24px;
 }
@@ -547,10 +540,7 @@ dd small {
 .workspace-list {
   list-style: none;
   margin: 0;
-  padding: 0;
   border: 1px solid var(--border-default);
-  border-radius: 12px;
-  background: var(--surface-panel);
 }
 .workspace-list li {
   display: flex;
@@ -579,8 +569,6 @@ dd small {
   width: 44px;
   height: 44px;
   flex-shrink: 0;
-  background: var(--brand-highlight);
-  border-radius: 10px;
   font-size: 22px;
 }
 .workspace-role {

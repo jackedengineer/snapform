@@ -12,7 +12,7 @@ import { fetchForms, createFormRequest, FormRequestError } from './api';
 import { newBlankDefinition } from './new-form';
 import { starters, newStarterDefinition, type StarterId } from './starters';
 import { DescribeForm } from './DescribeForm';
-import { formBuildingAvailable } from './form-building';
+import { useFeatures } from '../workspaces/use-features';
 import { RetentionSettings } from './RetentionSettings';
 import './retention.css';
 import {
@@ -84,11 +84,7 @@ export function WorkspaceForms({ workspaceId }: { workspaceId: string }) {
   const mutation = useMutation({
     mutationFn: (input: CreateForm) => createFormRequest(workspaceId, input),
   });
-  const building = useQuery({
-    queryKey: ['features'],
-    queryFn: formBuildingAvailable,
-    staleTime: 5 * 60 * 1000,
-  });
+  const features = useFeatures();
   async function create(starter?: StarterId) {
     if (busy.current || blocksWrites) return;
     busy.current = true;
@@ -202,7 +198,7 @@ export function WorkspaceForms({ workspaceId }: { workspaceId: string }) {
             </p>
           )}
           {can(query.data.workspace.role, 'forms.write') &&
-            building.data === true && (
+            features?.formBuilding && (
               <DescribeForm
                 workspaceId={workspaceId}
                 disabled={blocksWrites}

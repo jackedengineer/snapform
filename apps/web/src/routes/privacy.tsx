@@ -8,7 +8,7 @@ function Privacy() {
   return (
     <PublicInfo
       title="Your information, explained."
-      intro="How Snapform handles information. Updated 23 December 2026."
+      intro="How Snapform handles information. Updated 24 December 2026."
     >
       <section>
         <h2>Who manages your information</h2>
@@ -49,11 +49,21 @@ function Privacy() {
           a business has email notifications on, an email to that business with
           the answers in each new response. Uploaded files are not attached. An
           enabled business webhook sends response data to the destination
-          configured by that business. No AI provider processes responses. When
-          a business asks Snapform to build a form from a description, that
-          description is sent to Anthropic to write the form. Snapform doesn’t
-          store the description, and Anthropic processes it under its commercial
-          terms, which don’t allow training models on it.
+          configured by that business.
+        </p>
+        <p>
+          Snapform uses one AI provider, Anthropic. When a business asks
+          Snapform to build a form from a description, that description is sent
+          to Anthropic and Snapform doesn’t store it. When a business owner
+          turns on prepared replies, the answers in its enquiries, and what the
+          business wrote about itself, are sent to Anthropic to write a summary
+          and a suggested reply for that business. Uploaded files and answers to
+          email questions are not sent. The summary and suggested reply are
+          stored with the response and deleted with it. A person at the business
+          decides whether to send anything. Anthropic’s commercial terms don’t
+          allow training models on this data, and it normally deletes it within
+          30 days, or keeps it longer when the law or a safety review requires
+          it.
         </p>
       </section>
       <section>

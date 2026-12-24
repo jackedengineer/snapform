@@ -2,22 +2,12 @@ import { useId, useRef, useState } from 'react';
 import type { RefObject } from 'react';
 import { Link } from '@tanstack/react-router';
 import { formatRelativeTime } from '@snapform/contracts/response-display';
-import { REPLY_LENGTH } from '@snapform/contracts/enquiries';
 import type { WaitingEnquiry } from '@snapform/contracts/enquiries';
+import type { replyChoices } from './brief';
+import { Answers, EnquiryBrief } from './EnquiryBrief';
+import { ReplyBox } from './ReplyBox';
 type Row = WaitingEnquiry['rows'][number];
 const long = 420;
-function Answers({ rows }: { rows: Row[] }) {
-  return (
-    <dl className="today-facts">
-      {rows.map((row, index) => (
-        <div key={index}>
-          <dt>{row.label}</dt>
-          <dd dir="auto">{row.answer}</dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
 function Message({ row }: { row: Row }) {
   const [open, setOpen] = useState(false),
     cut = !open && row.answer.length > long;
@@ -45,8 +35,10 @@ export function EnquiryCard({
   heading,
   canAnswer,
   replyTo,
-  body,
+  reading,
+  reply,
   onWrite,
+  onChoose,
   onSend,
   onLater,
   onDone,
@@ -56,8 +48,11 @@ export function EnquiryCard({
   heading: RefObject<HTMLHeadingElement | null>;
   canAnswer: boolean;
   replyTo: string;
-  body: string;
+  /** Claude is reading this one now. */
+  reading: boolean;
+  reply: ReturnType<typeof replyChoices>;
   onWrite: (body: string) => void;
+  onChoose: (body: string) => void;
   onSend: (animate: boolean) => void;
   onLater: (animate: boolean) => void;
   onDone: (animate: boolean) => void;
@@ -65,7 +60,7 @@ export function EnquiryCard({
   const id = useId(),
     field = useRef<HTMLTextAreaElement>(null);
   const [empty, setEmpty] = useState(false);
-  const { rows, email, failed } = person,
+  const { rows, email, failed, brief } = person,
     name = person.respondent ?? 'No name given',
     of = (place: Row['place']) => rows.filter((row) => row.place === place),
     message = of('message')[0],
@@ -73,9 +68,20 @@ export function EnquiryCard({
     missing = of('missing'),
     rest = of('rest').filter(
       ({ answer }) => answer !== email && answer !== person.respondent,
-    );
+    ),
+    briefed = reading || brief !== null,
+    shown = message ? [message, ...key] : key,
+    facts: Row[] = person.outcome
+      ? [
+          ...key,
+          { label: 'They were shown', answer: person.outcome, place: 'key' },
+        ]
+      : key,
+    // The brief replaces the answers on the card, never the way to read them.
+    folded = briefed ? [...shown, ...rest] : rest,
+    count = folded.length + person.more;
   function send(animate: boolean) {
-    if (body.trim()) return onSend(animate);
+    if (reply.body.trim()) return onSend(animate);
     setEmpty(true);
     field.current?.focus();
   }
@@ -103,36 +109,39 @@ export function EnquiryCard({
             : 'We couldn’t confirm that your last reply was sent, so it may have arrived.'}
         </p>
       )}
-      {message && <Message row={message} />}
-      {(key.length > 0 || person.outcome) && (
-        <Answers
-          rows={
-            person.outcome
-              ? [
-                  ...key,
-                  {
-                    label: 'They were shown',
-                    answer: person.outcome,
-                    place: 'key',
-                  },
-                ]
-              : key
-          }
-        />
-      )}
-      {missing.length > 0 && (
-        <p className="today-missing">
-          <strong>Not answered:</strong>{' '}
-          {missing.map(({ label }) => label).join(', ')}
+      {brief?.spam && (
+        <p className="today-failed">
+          This looks like spam. If it isn’t, reply as usual.
         </p>
       )}
-      {(rest.length > 0 || person.more > 0) && (
+      {briefed ? (
+        <>
+          <EnquiryBrief brief={brief} rows={rows} />
+          {/* The only way to reach them. */}
+          {!email && key.length > 0 && <Answers rows={key} />}
+        </>
+      ) : (
+        <>
+          {message && <Message row={message} />}
+          {facts.length > 0 && <Answers rows={facts} />}
+          {missing.length > 0 && (
+            <p className="today-missing">
+              <strong>Not answered:</strong>{' '}
+              {missing.map(({ label }) => label).join(', ')}
+            </p>
+          )}
+        </>
+      )}
+      {count > 0 && (
         <details className="today-rest">
           <summary>
-            {rest.length + person.more} more{' '}
-            {rest.length + person.more === 1 ? 'answer' : 'answers'}
+            {!briefed
+              ? `${count} more ${count === 1 ? 'answer' : 'answers'}`
+              : count === 1
+                ? 'Their answer'
+                : `All ${count} answers`}
           </summary>
-          <Answers rows={rest} />
+          <Answers rows={folded} />
           <Link
             to="/workspaces/$workspaceId/responses/$formId"
             params={{ workspaceId, formId: person.formId }}
@@ -149,39 +158,22 @@ export function EnquiryCard({
       ) : (
         <>
           {email ? (
-            <div className="today-reply">
-              <label htmlFor={`${id}-reply`}>Your reply</label>
-              <textarea
-                id={`${id}-reply`}
-                ref={field}
-                dir="auto"
-                rows={4}
-                maxLength={REPLY_LENGTH}
-                value={body}
-                aria-invalid={empty}
-                aria-describedby={`${id}-to`}
-                onChange={(event) => {
-                  setEmpty(false);
-                  onWrite(event.target.value);
-                }}
-                onKeyDown={(event) => {
-                  if (
-                    event.key !== 'Enter' ||
-                    !(event.metaKey || event.ctrlKey)
-                  )
-                    return;
-                  event.preventDefault();
-                  if (!event.repeat) send(false);
-                }}
-              />
-              <p id={`${id}-to`} className="today-to">
-                {empty ? (
-                  <strong role="alert">Write a reply first.</strong>
-                ) : (
-                  `Goes to ${email}. Their answer comes to ${replyTo}.`
-                )}
-              </p>
-            </div>
+            <ReplyBox
+              id={id}
+              field={field}
+              reply={reply}
+              empty={empty}
+              note={`Goes to ${email}. Their answer comes to ${replyTo}.`}
+              onWrite={(body) => {
+                setEmpty(false);
+                onWrite(body);
+              }}
+              onChoose={(body) => {
+                setEmpty(false);
+                onChoose(body);
+              }}
+              onSend={() => send(false)}
+            />
           ) : (
             <p className="today-note">
               They didn’t leave an email address, so there’s no reply to write

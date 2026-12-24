@@ -132,13 +132,8 @@
   background: transparent;
   border: 0;
 }
-.app-shell .add-block {
-  display: block;
-}
 .app-shell .form-outline h3 {
   font-size: 12px;
-  text-transform: none;
-  letter-spacing: 0;
   margin-block: 18px 8px;
 }
 .app-shell .outline-heading > span {

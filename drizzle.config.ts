@@ -18,6 +18,7 @@ export default defineConfig({
     './packages/database/src/upload-schema.ts',
     './packages/database/src/operations-schema.ts',
     './packages/database/src/enquiry-schema.ts',
+    './packages/database/src/assistant-schema.ts',
   ],
   out: './packages/database/migrations',
 });

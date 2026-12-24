@@ -155,14 +155,16 @@ export async function buildForm({
   }
 }
 
-/** What GET /api/v1/features tells the browser; it shows the describe box only when true. */
+/** What GET /api/v1/features tells the browser: which AI features to show. */
 export function featuresBody(settings: {
   AI_FORM_BUILDING?: string;
+  AI_ENQUIRY_ASSISTANT?: string;
   ANTHROPIC_API_KEY?: string;
 }) {
+  const key = !!settings.ANTHROPIC_API_KEY;
   return {
-    formBuilding:
-      settings.AI_FORM_BUILDING === 'on' && !!settings.ANTHROPIC_API_KEY,
+    formBuilding: key && settings.AI_FORM_BUILDING === 'on',
+    enquiryAssistant: key && settings.AI_ENQUIRY_ASSISTANT === 'on',
   };
 }
 
