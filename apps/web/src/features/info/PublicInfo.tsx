@@ -40,11 +40,11 @@ export function PublicInfo({
   return (
     <div className="info-shell">
       <header className="intake-header">
-        <Link to="/" className="wordmark" aria-label="Snapform home">
+        <a href="/" className="wordmark" aria-label="Snapform home">
           snapform
           <span className="wordmark-caret" aria-hidden="true" />
-        </Link>
-        <Link to="/login" className="landing-signin">
+        </a>
+        <Link to="/login" className="header-link">
           Sign in
         </Link>
       </header>
@@ -62,7 +62,7 @@ export function PublicInfo({
         </aside>
       </main>
       <footer className="info-footer">
-        <Link to="/">← Back to Snapform</Link>
+        <a href="/">← Back to Snapform</a>
         <PublicLinks />
       </footer>
     </div>

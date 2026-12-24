@@ -70,7 +70,6 @@
   min-height: 44px;
   text-underline-offset: 4px;
 }
-.landing-footer,
 .site-footer {
   flex-wrap: wrap;
   gap: 1rem;
