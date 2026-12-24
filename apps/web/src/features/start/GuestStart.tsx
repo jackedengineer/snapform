@@ -57,10 +57,10 @@ function Frame({
   return (
     <div className="start-shell">
       <header className="start-bar">
-        <Link to="/" className="wordmark" aria-label="Snapform home">
+        <a href="/" className="wordmark" aria-label="Snapform home">
           snapform
           <span className="wordmark-caret" aria-hidden="true" />
-        </Link>
+        </a>
         <div className="start-actions">{actions}</div>
       </header>
       <main id="main" className="start-main">
@@ -93,7 +93,7 @@ export function GuestStart() {
     return (
       <Frame
         actions={
-          <Link to="/login" className="landing-signin">
+          <Link to="/login" className="header-link">
             Sign in
           </Link>
         }

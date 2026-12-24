@@ -1,0 +1,92 @@
+<div class="hero lit" id="hero">
+  <div class="skies" aria-hidden="true">
+    <i class="sky night"></i><i class="sky early"></i><i class="sky dawn"></i
+    ><i class="sky day"></i>
+    <i class="light" id="light"></i>
+  </div>
+  <header class="wrap site-head">
+    <a class="wordmark" href="/" aria-label="Snapform home">snapform<i></i></a>
+    <nav aria-label="Main">
+      <a href="/pricing">Pricing</a>
+      <a href="/login">Sign in</a>
+    </nav>
+  </header>
+
+  <section class="wrap hero-in" aria-labelledby="title" id="main" tabindex="-1">
+    <h1 id="title">
+      <span>Clients fill in your form.</span>
+      <span>Your next step is&nbsp;ready.</span>
+    </h1>
+    <div class="pitch">
+      <p>
+        The enquiry form for freelancers, agencies and coaches. It suggests what
+        to do next, and writes the message.
+      </p>
+      <div>
+        <a class="btn" href="/start"
+          >Build your form
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M3 8h10M9 4l4 4-4 4" /></svg
+        ></a>
+        <span class="fine"
+          >Free to start. No account needed until you publish.</span
+        >
+      </div>
+    </div>
+
+    <div class="clock">
+      <p class="mood" id="mood">Good morning. 3 next steps are ready.</p>
+      <p class="time" id="time" aria-hidden="true">8:05 am</p>
+      <button class="text-btn" type="button" id="play" hidden>Pause</button>
+    </div>
+    <div class="track">
+      <i class="line" aria-hidden="true"></i>
+      <span class="tick" aria-hidden="true"></span
+      ><span class="tick" aria-hidden="true"></span
+      ><span class="tick" aria-hidden="true"></span>
+      <label class="sr" for="hour">Move through the night</label>
+      <input id="hour" type="range" min="0" max="625" step="1" value="625" />
+    </div>
+    <ol class="arrivals" id="arrivals">
+      <li class="here ready">
+        <p class="who"><b>Farah</b><span>10:12 pm</span></p>
+        <p class="ask">A logo and menus</p>
+        <div class="ans">
+          <b class="new">Answering now</b><b class="rdy">Next step</b>
+          <p class="step rdy">Ask what’s missing</p>
+          <p class="why rdy">
+            <i class="mini five" aria-hidden="true"
+              ><i></i><i></i><i></i><i></i><i></i></i
+            >How many menus?
+          </p>
+        </div>
+      </li>
+      <li class="here ready">
+        <p class="who"><b>Daniel</b><span>1:35 am</span></p>
+        <p class="ask">An online shop, from Monday</p>
+        <div class="ans">
+          <b class="new">Answering now</b><b class="rdy">Next step</b>
+          <p class="step rdy">Suggest a call</p>
+          <p class="why rdy">
+            <i class="mini part" aria-hidden="true"></i>4 days, and you need 21
+          </p>
+        </div>
+      </li>
+      <li class="here ready">
+        <p class="who"><b>Priya</b><span>6:20 am</span></p>
+        <p class="ask">A full rebrand for ₹20,000</p>
+        <div class="ans">
+          <b class="new">Answering now</b><b class="rdy">Next step</b>
+          <p class="step rdy">Offer a smaller start</p>
+          <p class="why rdy">
+            <i class="mini under" aria-hidden="true"></i>Under your usual budget
+          </p>
+        </div>
+      </li>
+    </ol>
+    <p class="fine note">
+      Invented examples. Next steps come from Claude, an AI assistant, once you
+      turn it on.
+    </p>
+  </section>
+</div>

@@ -70,3 +70,19 @@ export function routeEntries(route, routes, assets) {
     return matches[0];
   });
 }
+
+/**
+ * The landing page's own files, which have their own budget (ADR-029). Throws
+ * unless both exist and share no code with the app in either direction.
+ */
+export function landingFiles(sources) {
+  const files = ['assets/landing.js', 'assets/landing.css'];
+  for (const file of files)
+    if (!sources.get(file)) throw Error(`Missing landing file: ${file}`);
+  if (collectRouteGraph(sources, [files[0]]).size !== 1)
+    throw Error('The landing script must not load app code');
+  for (const [name, source] of sources)
+    if (!files.includes(name) && /\blanding\.(js|css)\b/.test(source))
+      throw Error(`App code must not load the landing page: ${name}`);
+  return files;
+}

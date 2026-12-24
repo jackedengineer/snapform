@@ -1,6 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { collectRouteGraph, routeEntries } from './bundle-graph.mjs';
+import {
+  collectRouteGraph,
+  landingFiles,
+  routeEntries,
+} from './bundle-graph.mjs';
 
 test('counts transitive and side-effect imports once, including cycles and re-exports', () => {
   const sources = new Map([
@@ -68,4 +72,41 @@ test('counts template imports and never defers an eagerly imported route', () =>
     collectRouteGraph(sources, ['entry.js'], new Set(['other-route.js'])).size,
     3,
   );
+});
+test('names the landing page files only while the page stands apart from the app', () => {
+  const page = [
+    ['assets/landing.js', 'document.title;'],
+    ['assets/landing.css', 'body{}'],
+  ];
+  const app = [
+    ['assets/index-x.js', 'import "./routes-x.js";'],
+    ['assets/routes-x.js', 'export {};'],
+    ['assets/styles-x.css', ''],
+  ];
+  assert.deepEqual(
+    landingFiles(new Map([...page, ...app])).sort(),
+    page.map(([name]) => name).sort(),
+  );
+  for (const [reason, sources] of [
+    ['no script', [page[1], ...app]],
+    ['no styles', [page[0], ...app]],
+    ['empty styles', [page[0], ['assets/landing.css', ''], ...app]],
+    [
+      'the page loads app code',
+      [['assets/landing.js', 'import "./routes-x.js";'], page[1], ...app],
+    ],
+    [
+      'the page loads app code later',
+      [['assets/landing.js', 'import("./routes-x.js");'], page[1], ...app],
+    ],
+    [
+      'the app loads the page script',
+      [...page, ['assets/start-x.js', 'import("./landing.js");']],
+    ],
+    [
+      'the app loads the page styles',
+      [...page, ['assets/start-x.js', 'load("/assets/landing.css");']],
+    ],
+  ])
+    assert.throws(() => landingFiles(new Map(sources)), undefined, reason);
 });

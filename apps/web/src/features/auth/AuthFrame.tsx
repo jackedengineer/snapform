@@ -13,10 +13,10 @@ export function AuthFrame({
   return (
     <div className="auth-shell">
       <header className="topbar">
-        <Link className="wordmark" to="/" aria-label="Snapform home">
+        <a className="wordmark" href="/" aria-label="Snapform home">
           snapform
           <span className="wordmark-caret" aria-hidden="true" />
-        </Link>
+        </a>
         <nav aria-label="Account">
           <span>{signup ? 'Already here?' : 'New around here?'}</span>
           <Link to={signup ? '/login' : '/signup'}>
@@ -53,7 +53,7 @@ export function AuthFrame({
       <footer className="site-footer">
         <span>A better beginning.</span>
         <PublicLinks />
-        <Link to="/">Explore Snapform</Link>
+        <a href="/">Explore Snapform</a>
       </footer>
     </div>
   );

@@ -1,0 +1,110 @@
+.facts {
+  padding: 160px 0 120px;
+}
+.facts h2 {
+  text-align: center;
+}
+.facts > div {
+  max-width: 820px;
+  margin: 56px auto 0;
+}
+.facts details {
+  border-top: 1px solid var(--border-control);
+}
+.facts details:last-child {
+  border-bottom: 1px solid var(--border-control);
+}
+.facts summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  min-height: 76px;
+  font-size: 21px;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.3;
+  cursor: pointer;
+  list-style: none;
+}
+.facts summary::-webkit-details-marker {
+  display: none;
+}
+.facts summary::after {
+  content: '';
+  flex: none;
+  width: 10px;
+  height: 10px;
+  margin: -5px 5px 0 0;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  rotate: 45deg;
+  transition:
+    rotate 200ms var(--ease-standard),
+    translate 200ms var(--ease-standard);
+}
+.facts [open] summary::after {
+  rotate: 225deg;
+  translate: 0 5px;
+}
+.facts details p {
+  max-width: 58ch;
+  padding: 0 0 26px;
+  color: var(--text-secondary);
+}
+.facts details a {
+  display: inline-block;
+  padding: 3px 0;
+  color: var(--text-primary);
+}
+
+/* Evening again */
+.dusk {
+  background: linear-gradient(
+    #f6f7f9 0,
+    #c6d3ff 120px,
+    #2b4cff 360px,
+    #17246a 760px,
+    #080a15 100%
+  );
+  color: #fff;
+}
+.dusk > .wrap:first-child {
+  padding: 340px 0 150px;
+  text-align: center;
+}
+.dusk h2 {
+  max-width: 9.2em;
+  margin: 0 auto 36px;
+  font-size: clamp(46px, 8vw, 116px);
+  line-height: 0.95;
+  letter-spacing: -0.065em;
+}
+.dusk :focus-visible {
+  outline-color: #fff;
+}
+@media (max-width: 760px) {
+  .facts > div {
+    margin-top: 36px;
+  }
+  .facts {
+    padding: 112px 0 72px;
+  }
+  .dusk {
+    background: linear-gradient(
+      #f6f7f9 0,
+      #c6d3ff 100px,
+      #2b4cff 320px,
+      #17246a 640px,
+      #080a15 100%
+    );
+  }
+  .dusk > .wrap:first-child {
+    padding: 330px 0 104px;
+  }
+}
+@media (max-width: 560px) {
+  .facts summary {
+    font-size: 19px;
+  }
+}

@@ -4,6 +4,7 @@ import { withTransportSecurity } from './transport';
 import { formatExportDownload } from './export-download';
 import { contentSecurityPolicy } from './content-security';
 import { readFormPage } from './features/intake/served-form';
+import { landingResponse } from './landing/page';
 import styles from './styles.css?url';
 
 export default createServerEntry({
@@ -17,12 +18,17 @@ export default createServerEntry({
       return withTransportSecurity(response, request.url);
     }
     const nonce = crypto.randomUUID();
-    // A form's page is sent already knowing its form (routes/f.$publicId.tsx).
-    const formPage = await readFormPage(request, env.API);
-    const response = await handler.fetch(request, {
-      ...options,
-      context: { nonce, formPage },
-    });
+    const response =
+      landingResponse(request) ??
+      (await handler.fetch(request, {
+        ...options,
+        context: {
+          nonce,
+          // A form's page is sent already knowing its form
+          // (routes/f.$publicId.tsx).
+          formPage: await readFormPage(request, env.API),
+        },
+      }));
     const secured = new Response(response.body, response);
     secured.headers.set('Cache-Control', 'no-store, no-transform');
     secured.headers.set('X-Content-Type-Options', 'nosniff');
