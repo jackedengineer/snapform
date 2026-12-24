@@ -130,7 +130,10 @@ export async function request<T>(
         'invalid',
         'These changes could not be validated. Review the form settings and try again.',
       );
-    if (!response.ok) throw unavailable();
+    if (!response.ok)
+      throw messages[code]
+        ? new FormRequestError('unavailable', messages[code])
+        : unavailable();
     return decode(await response.json());
   } catch (error) {
     if (error instanceof FormRequestError) throw error;
