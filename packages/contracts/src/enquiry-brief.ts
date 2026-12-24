@@ -1,7 +1,9 @@
-import type { Answer } from '@snapform/contracts/answers';
-import { evaluateForm } from '@snapform/contracts/evaluate';
-import type { Field, FormDefinition } from '@snapform/contracts/form';
-import type { Condition } from '@snapform/contracts/rules';
+import type { Answer } from './answers.ts';
+import type { EnquiryBrief } from './enquiries.ts';
+import { evaluateForm } from './evaluate.ts';
+import type { Field, FormDefinition } from './form.ts';
+import { askedFields, emailAnswers } from './response-display.ts';
+import type { Condition } from './rules.ts';
 
 const conditionFields = (condition: Condition): string[] =>
   condition.op === 'and' || condition.op === 'or'
@@ -46,4 +48,52 @@ export function briefOf(
       )?.title;
   }
   return { fields: fields.filter((field) => picked.has(field.id)), outcome };
+}
+
+// The address a reply goes to: the first answered email question. The database
+// repeats this rule (enquiry_recipient) and refuses any other address.
+export function enquiryEmail(
+  definition: FormDefinition,
+  answers: Readonly<Record<string, Answer>>,
+): string | null {
+  for (const field of definition.pages.flatMap((page) => page.blocks)) {
+    const answer = answers[field.id];
+    if (field.type !== 'email' || answer?.state !== 'value') continue;
+    const email = typeof answer.value === 'string' ? answer.value.trim() : '';
+    if (email.length >= 3 && email.length <= 254) return email;
+  }
+  return null;
+}
+// Everything Today shows about one enquiry, formatted on the server so the page
+// needs neither the form nor the rules: what they wrote, what matters most, the
+// rest, and what they left out.
+export function enquiryBrief(
+  definition: FormDefinition,
+  answers: Record<string, Answer>,
+): EnquiryBrief {
+  const asked = askedFields(definition, answers),
+    { rows, more } = emailAnswers(definition, answers),
+    { fields, outcome } = briefOf(definition, answers),
+    matters = new Set(fields.map((field) => field.id)),
+    answered = (field: Field) => answers[field.id]?.state === 'value',
+    message = asked.find(
+      (field) => field.type === 'long-text' && answered(field),
+    );
+  return {
+    rows: rows.map((row, index) => {
+      const field = asked[index];
+      return {
+        ...row,
+        place: !answered(field)
+          ? 'missing'
+          : field === message
+            ? 'message'
+            : matters.has(field.id)
+              ? 'key'
+              : 'rest',
+      };
+    }),
+    more,
+    outcome: outcome ?? null,
+  };
 }

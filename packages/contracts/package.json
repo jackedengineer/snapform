@@ -27,6 +27,8 @@
     "./response-event": "./src/response-event.ts",
     "./responses": "./src/responses.ts",
     "./response-display": "./src/response-display.ts",
+    "./enquiries": "./src/enquiries.ts",
+    "./enquiry-brief": "./src/enquiry-brief.ts",
     "./response-csv": "./src/response-csv.ts",
     "./notifications": "./src/notifications.ts",
     "./provider-signature": "./src/provider-signature.ts",

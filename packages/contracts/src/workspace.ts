@@ -5,6 +5,7 @@ export type Role = z.infer<typeof roleSchema>;
 const permissions = {
   'responses.read': ['owner', 'editor', 'viewer'],
   'forms.write': ['owner', 'editor'],
+  'enquiries.answer': ['owner', 'editor'],
   'responses.export': ['owner', 'editor'],
   'integrations.manage': ['owner', 'editor'],
   'integrations.read': ['owner', 'editor'],

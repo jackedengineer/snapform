@@ -40,6 +40,8 @@ export default defineConfig({
         'packages/contracts/src/response-event.ts',
         'packages/contracts/src/responses.ts',
         'packages/contracts/src/response-display.ts',
+        'packages/contracts/src/enquiries.ts',
+        'packages/contracts/src/enquiry-brief.ts',
         'packages/contracts/src/response-csv.ts',
         'packages/contracts/src/notifications.ts',
         'packages/contracts/src/provider-signature.ts',
