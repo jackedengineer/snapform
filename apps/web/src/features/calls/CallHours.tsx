@@ -4,7 +4,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CALL_LENGTHS, CALL_NOTICE } from '@snapform/contracts/calls';
 import type { CallHoursInput, CallSettings } from '@snapform/contracts/calls';
 import { useAccountUser } from '../auth/AccountLayout';
-import { WorkspaceNav } from '../today/WorkspaceNav';
 import { fetchCallSettings, saveCallHours } from './api';
 import {
   clockTimes,
@@ -34,7 +33,6 @@ export function CallHours({ workspaceId }: { workspaceId: string }) {
   });
   return (
     <div className="workspace-home">
-      <WorkspaceNav workspaceId={workspaceId} />
       <div style={{ maxWidth: '44rem' }}>
         <h1>Calls</h1>
         <p className="intro-copy" style={{ marginBottom: 24 }}>

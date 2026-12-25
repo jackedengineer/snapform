@@ -4,7 +4,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { Business } from '@snapform/contracts/business';
 import { supportedCurrencyCodes } from '@snapform/contracts/currency';
 import { useAccountUser } from '../auth/AccountLayout';
-import { WorkspaceNav } from '../today/WorkspaceNav';
 import { businessKey, fetchBusiness, saveBusiness } from './api';
 import { limitOf, problemWith, toProfile, valuesOf } from './profile';
 import type { Line } from './profile';
@@ -40,7 +39,6 @@ export function BusinessPage({ workspaceId }: { workspaceId: string }) {
   });
   return (
     <div className="workspace-home">
-      <WorkspaceNav workspaceId={workspaceId} />
       <div style={{ maxWidth: '44rem' }}>
         <h1>Your business</h1>
         <p className="intro-copy" style={{ marginBottom: 24 }}>

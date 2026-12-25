@@ -6,7 +6,6 @@ import { replyChoices } from './brief';
 import { EnquiryCard } from './EnquiryCard';
 import { TodayLists } from './TodayLists';
 import { TodayNotice } from './TodayNotice';
-import { WorkspaceNav } from './WorkspaceNav';
 import { headline } from './today';
 import type { Act } from './today';
 import { useReplyDrafts } from './use-reply-drafts';
@@ -21,7 +20,6 @@ export function TodayPage({ workspaceId }: { workspaceId: string }) {
   if (query.isPending || query.isLoadingError)
     return (
       <div className="workspace-home today">
-        <WorkspaceNav workspaceId={workspaceId} />
         {query.isPending ? (
           <div className="today-loading" role="status">
             <span className="visually-hidden">Loading your enquiries…</span>
@@ -81,7 +79,6 @@ export function TodayPage({ workspaceId }: { workspaceId: string }) {
         else if (event.key === 'z' && notice?.undo) undo(notice.undo, false);
       }}
     >
-      <WorkspaceNav workspaceId={workspaceId} />
       <header className="today-top">
         <h1 ref={title} tabIndex={-1}>
           {headline(today.waitingCount)}

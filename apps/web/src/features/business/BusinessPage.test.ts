@@ -9,7 +9,6 @@ import { BusinessPage } from './BusinessPage';
 vi.mock('../auth/AccountLayout', () => ({
   useAccountUser: () => ({ id: 'user', email: 'owner@example.invalid' }),
 }));
-vi.mock('../today/WorkspaceNav', () => ({ WorkspaceNav: () => null }));
 vi.mock('@tanstack/react-router', () => ({
   Link: ({ children }: { children: ReactNode }) =>
     createElement('a', null, children),

@@ -9,6 +9,8 @@ export default defineConfig({
       'apps/web/src/info/*.test.ts',
       'apps/web/src/features/auth/api.test.ts',
       'apps/web/src/features/auth/redirect.test.ts',
+      'apps/web/src/features/auth/sky.test.ts',
+      'apps/web/src/features/business/*.test.ts',
       'apps/web/src/features/workspaces/api.test.ts',
       'apps/web/src/features/forms/*.test.ts',
       'apps/web/src/features/deletion/*.test.ts',

@@ -16,8 +16,6 @@
 }
 .workspace-home,
 .builder-home {
-  width: min(1120px, 90%);
-  margin: 48px auto 72px;
   overflow-wrap: anywhere;
 }
 .back-link {
@@ -27,14 +25,11 @@
   color: var(--text-secondary);
   text-decoration: none;
   font-size: 13px;
-  margin-bottom: 24px;
 }
 .back-link:hover {
   color: var(--action-primary);
 }
 .workspace-home h1 {
-  font-size: 42px;
-  letter-spacing: -1.7px;
   line-height: 1.1;
   margin: 12px 0;
 }
@@ -616,13 +611,6 @@
   }
 }
 @media (max-width: 600px) {
-  .workspace-home,
-  .builder-home {
-    margin-top: 28px;
-  }
-  .workspace-home h1 {
-    font-size: 34px;
-  }
   .publish-action {
     align-items: flex-start;
     max-width: none;
@@ -756,9 +744,7 @@
 .page-controls {
   padding: 16px 20px;
   border: 1px solid var(--border-default);
-  border-radius: 12px;
   margin: 0 0 20px;
-  background: var(--surface-panel);
 }
 .page-controls summary {
   cursor: pointer;
