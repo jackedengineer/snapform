@@ -5,6 +5,7 @@ import { compileDefinition } from '@snapform/contracts/compile';
 import {
   blockNames,
   newBlock,
+  changeKind,
   newBlankDefinition,
   duplicateBlock,
   questionNumbers,
@@ -132,4 +133,60 @@ it('keeps at least one option to type into', () => {
   if (!one) throw new Error('Expected one option left');
   expect(removeOption(one.block, one.block.options[0].id)).toBeNull();
   expect(removeOption(block, 'unknown-option')).toBeNull();
+});
+
+it('keeps a question’s words when its kind changes, as a new question', () => {
+  const asked = {
+    ...newBlock('short-text'),
+    label: 'What is your budget?',
+    description: 'A rough figure is fine.',
+    required: true,
+  };
+  const next = changeKind(asked, 'number');
+  expect(next).toMatchObject({
+    type: 'number',
+    label: 'What is your budget?',
+    description: 'A rough figure is fine.',
+    required: true,
+    unit: { kind: 'none' },
+  });
+  // Rules and saved answers that named the old question must not follow it.
+  expect(next.id).not.toBe(asked.id);
+  expect(changeKind(asked, 'short-text')).toBe(asked);
+});
+it('keeps the answers to choose from when one choice kind becomes the other', () => {
+  const single = newBlock('single-choice');
+  if (single.type !== 'single-choice') throw new Error('unexpected kind');
+  const three = {
+    ...single,
+    options: [
+      ...single.options,
+      { id: crypto.randomUUID(), label: 'Something else' },
+    ],
+  };
+  const many = changeKind(three, 'multiple-choice');
+  if (many.type !== 'multiple-choice') throw new Error('unexpected kind');
+  expect(many.options).toEqual(three.options);
+  expect([many.minSelections, many.maxSelections]).toEqual([0, 3]);
+  const back = changeKind(many, 'single-choice');
+  expect('options' in back && back.options).toEqual(three.options);
+  expect(back).not.toHaveProperty('maxSelections');
+  for (const block of [many, back])
+    expect(blockSchema.safeParse({ ...block, label: 'Pick' }).success).toBe(
+      true,
+    );
+});
+it('turns a question into a heading and back without losing its words', () => {
+  const asked = { ...newBlock('long-text'), label: 'About your project' };
+  const heading = changeKind(asked, 'heading');
+  expect(heading).toEqual({
+    id: heading.id,
+    type: 'heading',
+    text: 'About your project',
+  });
+  const note = { ...newBlock('help'), text: 'x'.repeat(498) + '😀😀' };
+  const question = changeKind(note, 'short-text');
+  // A question holds 500 characters and never half an emoji.
+  expect('label' in question && question.label).toBe('x'.repeat(498) + '😀');
+  expect(question).toMatchObject({ required: false, description: '' });
 });

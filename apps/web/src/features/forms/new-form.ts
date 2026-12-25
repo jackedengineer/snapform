@@ -76,6 +76,33 @@ export function newBlock(type: Block['type']): Block {
       return { id, type, text: 'Add some helpful context.' };
   }
 }
+/**
+ * The same words asked a different way. The result is a new question: rules
+ * and saved answers that named the old one do not follow it.
+ */
+export function changeKind(block: Block, type: Block['type']): Block {
+  if (block.type === type) return block;
+  const next = newBlock(type);
+  const all = 'label' in block ? block.label : block.text;
+  // Only a note holds more than 500 characters; never keep half an emoji.
+  const words =
+    type === 'help' ? all : all.slice(0, 500).replace(/[\uD800-\uDBFF]$/, '');
+  if (!('label' in next)) return { ...next, text: words };
+  const kept = {
+    ...next,
+    label: words,
+    ...('label' in block && {
+      description: block.description,
+      required: block.required,
+    }),
+  };
+  if ('options' in kept && 'options' in block) {
+    kept.options = block.options;
+    if (kept.type === 'multiple-choice')
+      kept.maxSelections = block.options.length;
+  }
+  return kept;
+}
 export function duplicateBlock(block: Block): Block {
   const copy = structuredClone(block);
   copy.id = crypto.randomUUID();
