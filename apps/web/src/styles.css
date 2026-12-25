@@ -412,8 +412,6 @@ dd small {
 }
 .account-home {
   overflow-wrap: anywhere;
-  width: min(760px, 90%);
-  margin: 80px auto;
 }
 .account-home .button {
   max-width: 360px;

@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import type { WaitingEnquiry } from '@snapform/contracts/enquiries';
 import type { AssistantBrief } from '@snapform/contracts/enquiry-assistant';
 import { moodOf, sourcesOf } from './brief';
@@ -13,6 +12,14 @@ export function Answers({ rows }: { rows: Row[] }) {
         </div>
       ))}
     </dl>
+  );
+}
+/** Vicky, drawn once in `public/vicky/perch.svg` with a group for each mood. */
+export function Vicky({ mood }: { mood: string }) {
+  return (
+    <svg className="vicky" viewBox="30 0 340 400" aria-hidden="true">
+      <use href={`/vicky/perch.svg#${mood}`} />
+    </svg>
   );
 }
 const kinds: Record<AssistantBrief['points'][number]['kind'], string> = {
@@ -43,47 +50,49 @@ function Claim({ line, rows }: { line: Line; rows: Row[] }) {
     </details>
   );
 }
-export function EnquiryBrief({
+/** Vicky sits on the card. Once she has read the answers, she opens what she found. */
+export function Perch({
+  id,
   brief,
   rows,
 }: {
+  id: string;
   brief: AssistantBrief | null;
   rows: Row[];
 }) {
-  // Only a brief that arrives while someone watches needs to fade in.
-  const [watched] = useState(!brief);
+  const bird = <Vicky mood={moodOf(brief)} />;
+  if (!brief) return <span className="today-perch">{bird}</span>;
   return (
-    <div className="today-brief" aria-busy={!brief}>
-      {/* One row from start to finish, so only the bird and the words change. */}
-      <div className="today-to today-vicky">
-        <img
-          src={`/vicky/${moodOf(brief)}.svg`}
-          alt=""
-          width="48"
-          height="48"
-        />
-        <p role="status">
-          {!brief ? (
-            'Vicky is reading their answers…'
-          ) : (
-            <>
-              {watched && (
-                <span className="visually-hidden">
-                  The summary and reply are ready.{' '}
-                </span>
-              )}
-              Read by Vicky. Open a line to see their own words.
-            </>
-          )}
-        </p>
-      </div>
-      {brief && (
-        <div className={watched ? 'today-arrived' : undefined}>
+    <>
+      <button
+        type="button"
+        className="today-perch"
+        popoverTarget={id}
+        aria-label="What Vicky found"
+      >
+        {bird}
+      </button>
+      <div
+        id={id}
+        className="menu today-why"
+        popover="auto"
+        // Opens under Vicky, wherever the page has scrolled to.
+        onBeforeToggle={({ currentTarget: bubble }) => {
+          const bird = bubble.previousElementSibling!.getBoundingClientRect();
+          bubble.style.top = `${bird.bottom + scrollY + 8}px`;
+          bubble.style.right = `${Math.max(16, document.documentElement.clientWidth - bird.right)}px`;
+        }}
+      >
+        {/* Kept apart from the rows an account menu has. */}
+        <div>
+          <p className="today-label">
+            What Vicky found. Open a line to see their own words.
+          </p>
           {[brief.summary, ...brief.points].map((line, index) => (
             <Claim key={index} line={line} rows={rows} />
           ))}
         </div>
-      )}
-    </div>
+      </div>
+    </>
   );
 }

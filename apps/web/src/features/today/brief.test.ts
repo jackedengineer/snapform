@@ -3,7 +3,7 @@ import type {
   AssistantBrief,
   BriefReceipt,
 } from '@snapform/contracts/enquiry-assistant';
-import { moodOf, readBrief, replyChoices, sourcesOf } from './brief';
+import { moodOf, readBrief, replyChoices, saying, sourcesOf } from './brief';
 import type { Draft } from './brief';
 const brief: AssistantBrief = {
   spam: false,
@@ -153,4 +153,82 @@ it('gives Vicky the mood the brief calls for', () => {
   expect(moodOf(brief(['fits', 'missing']))).toBe('unsure');
   expect(moodOf(brief(['missing', 'concern']))).toBe('found');
   expect(moodOf({ ...brief(['fits']), spam: true })).toBe('found');
+});
+
+const person = {
+  respondent: 'Priya',
+  formTitle: 'Website enquiry',
+  submittedAt: '2026-12-25T08:00:00.000Z',
+  email: 'priya@example.invalid',
+  failed: null,
+  brief: null,
+};
+const noon = Date.parse('2026-12-25T10:00:00.000Z');
+it('names the button after the reply it sends', () => {
+  const send = (draft?: Draft) =>
+    replyChoices({ brief, failed: null }, draft, 'Ananya').send;
+  expect(send()).toBe('Ask what’s missing');
+  expect(send({ id: 'a', body: call })).toBe('Suggest a call');
+  expect(send({ id: 'a', body: 'My words.', own: 'My words.' })).toBe(
+    'Send reply',
+  );
+  const answer = { ...brief, replies: [{ intent: 'answer', body: 'Yes.' }] };
+  expect(
+    replyChoices(
+      { brief: answer as AssistantBrief, failed: null },
+      undefined,
+      '',
+    ).send,
+  ).toBe('Send answer');
+  expect(replyChoices({ brief: null, failed: null }, undefined, '').send).toBe(
+    'Send reply',
+  );
+});
+it('leads with what Vicky found, and with the name when nothing was read', () => {
+  const read = {
+    ...brief,
+    points: [
+      {
+        kind: 'concern' as const,
+        text: 'Monday is sooner than you work.',
+        from: [],
+      },
+      { kind: 'fits' as const, text: 'Shops are your work.', from: [] },
+    ],
+  };
+  expect(saying({ ...person, brief: read }, false, noon)).toEqual({
+    over: 'Priya · 2 hours ago',
+    title: 'Three salons want one booking app.',
+    sub: 'Monday is sooner than you work.',
+    warn: false,
+  });
+  expect(saying(person, false, noon)).toEqual({
+    title: 'Priya',
+    sub: 'Website enquiry · 2 hours ago',
+    warn: false,
+  });
+  expect(saying(person, true, noon).sub).toBe(
+    'Vicky is reading their answers…',
+  );
+  expect(saying({ ...person, respondent: null }, false, noon).title).toBe(
+    'No name given',
+  );
+});
+it('puts a reply that failed, or spam, ahead of everything else', () => {
+  const spam = { ...brief, spam: true };
+  expect(saying({ ...person, brief: spam }, false, noon)).toMatchObject({
+    sub: 'This looks like spam. If it isn’t, reply as usual.',
+    warn: true,
+  });
+  expect(saying({ ...person, brief: spam, failed }, false, noon)).toMatchObject(
+    {
+      sub: 'Your last reply didn’t reach priya@example.invalid. Check the address, or try another way to reach them.',
+      warn: true,
+    },
+  );
+  expect(
+    saying({ ...person, failed: { body: '', certain: false } }, true, noon).sub,
+  ).toBe(
+    'We couldn’t confirm that your last reply was sent, so it may have arrived.',
+  );
 });

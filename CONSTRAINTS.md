@@ -24,7 +24,7 @@ Established 28 October 2026 from the user's production, testing, native-first an
 | Build | Web production build and API Worker dry-run bundle succeed | `pnpm build` |
 | Route JS | Gzip entry + route/layout dependencies: collector ≤170 KiB, editor ≤190 KiB, inbox ≤175 KiB, other routes ≤200 KiB | `pnpm check:bundle` |
 | Total web JS | At most 250 KiB gzip across all emitted app JS, including lazy routes; record largest chunks ([ADR-023](docs/decisions/ADR-023-launch-total-js-budget.md)) | `pnpm check:bundle` |
-| Initial web CSS | At most 20 KiB gzip across emitted app CSS | `pnpm check:bundle` |
+| Initial web CSS | At most 21 KiB gzip across emitted app CSS ([ADR-032](docs/decisions/ADR-032-app-css-budget.md)) | `pnpm check:bundle` |
 | Landing page | Its own two files, sharing no code with the app: JS ≤12 KiB, CSS ≤12 KiB gzip ([ADR-029](docs/decisions/ADR-029-separate-landing-page.md)) | `pnpm check:bundle` |
 | Primary font | Latin variable font at most 40 KiB; optional Extended subset recorded separately | `pnpm check:bundle` |
 | Dependency risk | No unresolved high/critical production dependency audit result | `pnpm audit --prod --audit-level high` |

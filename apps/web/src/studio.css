@@ -442,25 +442,156 @@
   border: 1px solid var(--border-default);
   color: var(--text-primary);
 }
-.workspace-nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 4px;
-  margin: 0 -12px 20px;
+/* The frame every signed-in page shares: where you are, and your account. */
+.app-shell .topbar {
+  position: relative;
 }
-.workspace-nav a {
-  padding: 12px;
-  white-space: nowrap;
-  border-radius: var(--radius-control);
+.top-nav {
+  position: absolute;
+  left: 50%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  background: rgb(255 255 255 / 0.8);
+  translate: -50%;
+}
+.top-nav::before {
+  content: '';
+  position: absolute;
+  inset: 4px 50% 4px 4px;
+  border-radius: inherit;
+  background: var(--surface-panel);
+  box-shadow: 0 1px 3px rgb(10 18 70 / 0.14);
+  transition: translate var(--motion-step) var(--ease-standard);
+}
+.top-nav:has(:last-child[aria-current])::before {
+  translate: 100%;
+}
+.top-nav:not(:has([aria-current]))::before {
+  opacity: 0;
+}
+.top-nav a {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 88px;
+  min-height: 40px;
+  border-radius: inherit;
   color: var(--text-secondary);
   font-size: 14px;
-  font-weight: 550;
+  font-weight: 600;
   text-decoration: none;
 }
-.workspace-nav a[aria-current] {
-  background: var(--surface-workspace-subtle);
+.top-nav [aria-current] {
   color: var(--text-primary);
 }
-.workspace-nav a:last-child {
-  margin-inline-start: auto;
+.avatar {
+  width: 44px;
+  height: 44px;
+  margin-left: auto;
+  border: 0;
+  border-radius: 50%;
+  background: var(--on, var(--surface-dark));
+  color: var(--off, #fff);
+  font-size: 14px;
+  font-weight: 600;
+}
+.menu {
+  position: fixed;
+  inset: 60px 24px auto auto;
+  width: 264px;
+  margin: 0;
+  padding: 8px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--surface-panel);
+  color: var(--text-primary);
+  box-shadow:
+    0 20px 50px rgb(10 18 70 / 0.2),
+    0 1px 3px rgb(10 18 70 / 0.1);
+  opacity: 0;
+  scale: 0.96;
+  transform-origin: 100% 0;
+  transition:
+    opacity var(--motion-fast),
+    scale var(--motion-fast) var(--ease-standard),
+    display var(--motion-fast) allow-discrete,
+    overlay var(--motion-fast) allow-discrete;
+}
+.menu:popover-open {
+  opacity: 1;
+  scale: 1;
+}
+@starting-style {
+  .menu:popover-open {
+    opacity: 0;
+    scale: 0.96;
+  }
+}
+.menu > :is(a, button, p) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: inherit;
+  font-size: 15px;
+  text-decoration: none;
+}
+.menu > p {
+  display: grid;
+  padding-block: 8px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.menu > * > span {
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 400;
+  text-transform: capitalize;
+}
+.menu > p span {
+  text-transform: none;
+}
+@media (hover: hover) {
+  .menu > :is(a, button):hover {
+    background: var(--surface-workspace);
+  }
+}
+/* Today's sky follows the owner's day, or the one they pick in the menu. */
+.app-shell[data-sky] {
+  background: linear-gradient(#dfe7ff, var(--surface-workspace) 58%);
+}
+.app-shell[data-sky='morning'] {
+  background: linear-gradient(
+    #cbd6ff,
+    #e1e8ff 45%,
+    var(--surface-workspace) 88%
+  );
+}
+.app-shell:is([data-sky='evening'], [data-sky='night']) {
+  --on: #fff;
+  --on-2: #dce3ff;
+  --off: var(--text-primary);
+  background: linear-gradient(#0c1238, #1a2d9a 56%, #2b4cff);
+}
+.app-shell[data-sky='night'] {
+  background: linear-gradient(#080a15, #0e1330 45%, #1a2a78);
+}
+.app-shell[data-sky] .wordmark {
+  color: var(--on, inherit);
+}
+.app-shell[data-sky] .wordmark-caret {
+  background: var(--on, var(--brand-cobalt));
+}
+@media (max-width: 380px) {
+  .top-nav a {
+    min-width: 64px;
+  }
 }

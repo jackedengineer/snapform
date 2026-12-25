@@ -1,8 +1,22 @@
-import { createContext, useContext, useEffect, useRef } from 'react';
-import { Link, Outlet, useLocation, useNavigate } from '@tanstack/react-router';
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useRef,
+  useSyncExternalStore,
+} from 'react';
+import {
+  Link,
+  Outlet,
+  useLocation,
+  useNavigate,
+  useParams,
+} from '@tanstack/react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { authPost, currentUser } from './api';
 import { signInSearch } from './redirect';
+import { initialsOf, skyAt, skyChoice } from './sky';
+import { useFeatures } from '../workspaces/use-features';
 import type { User } from './api';
 import {
   endDraftSession,
@@ -22,7 +36,21 @@ export function useAccountUser() {
   if (!user) throw new Error('A verified account layout is required.');
   return user;
 }
+const still = () => () => {};
 export function AccountLayout() {
+  const { workspaceId } = useParams({ strict: false }),
+    features = useFeatures();
+  // Read after the page loads, so the server and the browser start the same.
+  const choice = useSyncExternalStore(
+      skyChoice.watch,
+      skyChoice.now,
+      () => null,
+    ),
+    hour = useSyncExternalStore(
+      still,
+      () => new Date().getHours(),
+      () => null,
+    );
   const queryClient = useQueryClient(),
     navigate = useNavigate();
   const profile = useQuery({
@@ -35,6 +63,14 @@ export function AccountLayout() {
   const location = useLocation();
   const signedOut = !profile.data && !profile.isPending && !profile.isError;
   const returnTo = signInSearch(location.pathname, location.searchStr);
+  // Only Today has a sky so far. Other pages keep their plain background.
+  const place = location.pathname.split('/')[3],
+    sky =
+      place === 'today' && choice && hour !== null
+        ? choice === 'auto'
+          ? skyAt(hour)
+          : choice
+        : undefined;
   const redirected = useRef(false);
   useEffect(() => {
     // Send signed-out visitors straight to sign-in once, and bring them back
@@ -73,20 +109,101 @@ export function AccountLayout() {
     return () => channel.close();
   }, [queryClient, navigate]);
   return (
-    <div className="app-shell">
+    <div className="app-shell" data-sky={sky}>
       <header className="topbar">
         <Link className="wordmark" to="/app" aria-label="Snapform workspaces">
           snapform
           <span className="wordmark-caret" aria-hidden="true" />
         </Link>
+        {profile.data && workspaceId && (
+          <nav className="top-nav" aria-label="Workspace">
+            <Link to="/workspaces/$workspaceId/today" params={{ workspaceId }}>
+              Today
+            </Link>
+            <Link
+              to="/workspaces/$workspaceId"
+              params={{ workspaceId }}
+              activeOptions={{ exact: true }}
+              aria-current={
+                !place || place === 'forms' || place === 'responses'
+                  ? 'page'
+                  : undefined
+              }
+            >
+              Forms
+            </Link>
+          </nav>
+        )}
         {profile.data && (
-          <button
-            className="text-button"
-            disabled={logout.isPending}
-            onClick={() => logout.mutate()}
-          >
-            {logout.isPending ? 'Signing out…' : 'Sign out'}
-          </button>
+          <>
+            <button
+              type="button"
+              className="avatar"
+              popoverTarget="account-menu"
+              aria-label="Account menu"
+            >
+              {initialsOf(profile.data.name)}
+            </button>
+            <div
+              id="account-menu"
+              className="menu"
+              popover="auto"
+              onClick={(event) => {
+                if ((event.target as Element).closest('a'))
+                  event.currentTarget.hidePopover();
+              }}
+            >
+              <p>
+                {profile.data.name}
+                <span>{profile.data.email}</span>
+              </p>
+              {workspaceId && (
+                <>
+                  {features?.enquiryAssistant && (
+                    <Link
+                      to="/workspaces/$workspaceId/business"
+                      params={{ workspaceId }}
+                    >
+                      Your business
+                    </Link>
+                  )}
+                  {features?.callTimes && (
+                    <Link
+                      to="/workspaces/$workspaceId/calls"
+                      params={{ workspaceId }}
+                    >
+                      Calls
+                    </Link>
+                  )}
+                  <Link
+                    to="/workspaces/$workspaceId/team"
+                    params={{ workspaceId }}
+                  >
+                    Team
+                  </Link>
+                  <Link
+                    to="/workspaces/$workspaceId/billing"
+                    params={{ workspaceId }}
+                  >
+                    Plan and billing
+                  </Link>
+                </>
+              )}
+              <Link to="/app">Switch workspace</Link>
+              {sky && (
+                <button type="button" onClick={skyChoice.turn}>
+                  Sky <span>{choice}</span>
+                </button>
+              )}
+              <button
+                type="button"
+                disabled={logout.isPending}
+                onClick={() => logout.mutate()}
+              >
+                {logout.isPending ? 'Signing out…' : 'Sign out'}
+              </button>
+            </div>
+          </>
         )}
       </header>
       <main id="main" inert={logout.isPending}>
