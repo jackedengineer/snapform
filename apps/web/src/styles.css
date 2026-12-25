@@ -474,12 +474,6 @@ dd small {
 .workspace-heading h2 {
   margin-bottom: 0;
 }
-.workspace-heading-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-}
 .compact-button {
   width: auto;
   flex-shrink: 0;
