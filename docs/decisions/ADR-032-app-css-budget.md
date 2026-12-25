@@ -29,3 +29,28 @@ The forms list, the editor and the responses screen are rebuilt next. Each
 replaces styles written for the old layout, so each should leave the total no
 higher than it found it. If one cannot, that is a new decision, not room this
 one grants.
+
+## Forms page: 20.83 KiB
+
+Status: accepted by the user on 25 December 2026, during the forms redesign.
+
+The rebuilt forms page leaves the app at 20.83 KiB, which is 0.23 KiB above the
+figure this record asked later screens to keep to. The 21 KiB ceiling does not
+change.
+
+| Stylesheet          | After Today | After Forms |
+| ------------------- | ----------- | ----------- |
+| Shared app styles   | 10.95 KiB   | 10.59 KiB   |
+| Forms page          | not kept    | 1.67 KiB    |
+| All emitted app CSS | 20.60 KiB   | 20.83 KiB   |
+
+The page gained one large question that grows as it is typed, pill buttons, a
+cover for each form in its own colour and a light focus ring for dark skies.
+About 210 lines written for the old list, the starter cards and the workspace
+heading were removed, and a whole-word scan found no other unused class.
+Fitting under 20.60 KiB would have meant cutting the cover's hover lift, the
+entrance of each written question and that focus ring.
+
+The editor and the responses screen follow. The same rule holds from this
+figure: each should leave the total no higher than it found it, and going over
+is a new decision.
