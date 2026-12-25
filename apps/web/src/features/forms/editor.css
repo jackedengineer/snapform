@@ -229,6 +229,58 @@
 .sheet {
   width: min(760px, calc(100% - 32px));
 }
+/* Vicky's box sits above the row of questions, and the form stays in view
+   behind it while it changes. */
+.dock > .ask {
+  padding: 6px;
+  background: #fff;
+  color: var(--text-primary);
+  fill: var(--brand-cobalt);
+}
+.ask svg {
+  width: 100%;
+}
+.dock [data-new] {
+  box-shadow: inset 0 0 0 2px var(--on, #fff);
+}
+.tell {
+  inset: auto 0 108px;
+  width: min(460px, calc(100% - 32px));
+  padding: 18px 20px;
+  border: 0;
+  border-radius: 24px;
+  color: var(--text-primary);
+  box-shadow: 0 20px 50px rgb(10 18 70 / 0.24);
+}
+.tell[open] {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 4px 12px;
+}
+.tell label {
+  grid-column: 1 / -1;
+  font-size: 20px;
+  font-weight: 600;
+}
+.tell input {
+  grid-column: 1 / -1;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--border-default);
+  border-radius: 0;
+  outline: 0;
+  font-size: 17px;
+}
+.tell input:focus-visible {
+  border-color: var(--brand-cobalt);
+}
+.tell p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
 .menu.stage-pop {
   top: 68px;
   width: min(380px, calc(100% - 32px));
@@ -245,6 +297,9 @@
   }
   .card-more select {
     min-height: 44px;
+  }
+  .dock > button {
+    width: 48px;
   }
   .stage-bar > button {
     padding: 0 10px;

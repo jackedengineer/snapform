@@ -3,6 +3,7 @@ import type { FormDefinition } from '@snapform/contracts/form';
 import {
   BuildError,
   buildFromDescription,
+  changeForm,
   serverEvents,
   oneAtATime,
 } from './form-building';
@@ -129,6 +130,64 @@ describe('buildFromDescription', () => {
       signal: stopped.signal,
     }).catch((error: unknown) => error);
     expect((failure as BuildError).code).toBe('stopped');
+  });
+});
+
+describe('changeForm', () => {
+  const changed = { ...definition, title: 'Plan your shoot' };
+  it('sends the request with the form as it stands, and returns the changed form', async () => {
+    const fetch = vi.fn(
+      async () =>
+        new Response(
+          stream(
+            event('draft', { definition: changed }) +
+              event('done', { definition: changed, notes: [], skipped: 0 }),
+          ),
+        ),
+    );
+    vi.stubGlobal('fetch', fetch);
+    const drafts: FormDefinition[] = [];
+    const result = await changeForm(workspace, ' shorter title ', definition, {
+      onDraft: (draft) => drafts.push(draft),
+    });
+    expect(drafts).toEqual([changed]);
+    expect(result).toEqual({ definition: changed, notes: [] });
+    expect(fetch).toHaveBeenCalledWith(
+      `/api/v1/workspaces/${workspace}/forms/change`,
+      expect.objectContaining({
+        method: 'POST',
+        body: JSON.stringify({ request: 'shorter title', form: definition }),
+      }),
+    );
+  });
+
+  it('says what happened to the form, not to a description', async () => {
+    const cases: [Response | null, BuildError['code'], RegExp][] = [
+      [null, 'too-short', /what should change/i],
+      [new Response(null, { status: 413 }), 'too-large', /too long/],
+      [new Response(null, { status: 503 }), 'unavailable', /Changing a form/],
+      [
+        new Response(stream(event('error', { code: 'REFUSED' }))),
+        'refused',
+        /only change this form/,
+      ],
+      [
+        new Response(stream(event('error', { code: 'EMPTY' }))),
+        'failed',
+        /form is as it was/,
+      ],
+    ];
+    for (const [response, code, words] of cases) {
+      vi.stubGlobal('fetch', async () => response);
+      const failure = await changeForm(
+        workspace,
+        response ? 'make it shorter' : 'x',
+        definition,
+        { onDraft: () => {} },
+      ).catch((error: unknown) => error);
+      expect((failure as BuildError).code).toBe(code);
+      expect((failure as BuildError).message).toMatch(words);
+    }
   });
 });
 

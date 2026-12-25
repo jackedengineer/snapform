@@ -56,3 +56,14 @@ The model's reply is constrained to a JSON schema of the operation vocabulary (s
 - The privacy page and terms must name the AI provider, say what it receives (descriptions, voice notes, the business card, the draft) and say that clients' answers are not sent.
 - The editor and `/start` budgets are close to full. The AI screens must fit, or a separate budget decision is recorded with measured numbers.
 - Speed targets, quality thresholds and the test set are recorded with the evaluation.
+
+## Changing a form by asking (26 December 2026)
+
+Built as decided above, behind its own switch (`AI_FORM_CHANGES`, off in production until its test set has been run and read):
+
+- `POST /api/v1/workspaces/:id/forms/change` takes the request and the owner's current draft, and streams the same events as building. It writes nothing. It shares building's authorization, write rate limit, reply format, fixed checks and model, and reads at most 20,000 characters of form.
+- In the editor the owner asks in a box above the row of questions. The box is modal, so nothing else can be edited while a change is on its way; stopping, closing the box or a failure puts the form back exactly as it was. The result is saved by ordinary autosave.
+- After a change the editor says what happened in one line (questions added, changed and removed, and any rule that went with them), shows the model's notes, marks the changed questions in the row and offers Undo, which restores the previous draft exactly. Undo is offered until the owner edits again.
+- `apps/api/eval/form-changes/` holds the test set for changes: every check is a rule, and the one that matters most is that questions the request did not name are untouched. The model for changes stays Sonnet 5.6 at low effort until that set has been run for Haiku 5.5 as well.
+
+Not built yet: the repair pass, the business card and the owner's past questions in the request (the context is the fixed instructions, the current form and the request), and the usage ledger.

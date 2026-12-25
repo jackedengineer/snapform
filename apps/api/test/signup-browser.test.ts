@@ -87,7 +87,9 @@ describe('remembering the browser that signed up', () => {
     for (const value of [
       forgettableSignup(now),
       `${Number(expires) + 600}.${mac}`,
-      `${expires}.${mac.slice(0, -1)}${mac.endsWith('A') ? 'B' : 'A'}`,
+      // The first character, because the last one carries two unused bits:
+      // A to D there decode to the same signature.
+      `${expires}.${mac.startsWith('A') ? 'B' : 'A'}${mac.slice(1)}`,
       `${expires}.${mac}=`,
       `${expires}`,
       elsewhere,

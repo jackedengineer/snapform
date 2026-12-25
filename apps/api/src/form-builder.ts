@@ -1,10 +1,15 @@
 import Anthropic from '@anthropic-ai/sdk';
 import type { Request, Response } from 'express';
 import { assembleContext } from '@snapform/contracts/form-context';
-import { buildRequestSchema } from '@snapform/contracts/form-build';
-import { applyOperations } from '@snapform/contracts/form-operations';
+import type { FormDefinition } from '@snapform/contracts/form';
+import {
+  buildRequestSchema,
+  changeRequestSchema,
+} from '@snapform/contracts/form-build';
+import { applyOperations, keysFor } from '@snapform/contracts/form-operations';
 import {
   blankForm,
+  describeForm,
   formBuilderMessages,
   operationsSchema,
 } from './form-builder-request.ts';
@@ -69,6 +74,8 @@ export function makeFormWriter(apiKey: string): WriteForm {
 
 type Summary = {
   outcome: 'built' | 'failed';
+  /** Set when an existing form was changed, not a new one built. */
+  change?: true;
   code?: 'INCOMPLETE' | 'REFUSED' | 'EMPTY' | 'AI_FAILED';
   model?: string;
   usage?: { input_tokens: number; output_tokens: number };
@@ -77,30 +84,34 @@ type Summary = {
 };
 
 /**
- * Builds a new form from the owner's description. Each operation is checked
- * by the shared contract as soon as it has streamed in; the owner gets the
- * draft after every one that applies, then the finished form. Operations are
- * re-applied from the blank form each time with the same ids, so every draft
- * extends the one before.
+ * Builds a new form from the owner's description, or changes the one it is
+ * given. Each operation is checked by the shared contract as soon as it has
+ * streamed in; the owner gets the draft after every one that applies, then
+ * the finished form. Operations are re-applied from the starting form each
+ * time with the same ids, so every draft extends the one before, and a
+ * question that isn't touched keeps its identity, answers and rules.
  */
 export async function buildForm({
   request,
+  form,
   write,
   send,
   signal,
 }: {
   request: string;
+  /** The owner's current draft; leave out to build a new form. */
+  form?: FormDefinition;
   write: WriteForm;
   send: (event: 'draft' | 'done' | 'error', data: unknown) => void;
   signal: AbortSignal;
 }): Promise<Summary> {
-  const blank = blankForm();
+  const start = form ? { definition: form, keys: keysFor(form) } : blankForm();
   const ids: string[] = [];
   const apply = (operations: unknown[]) => {
     let next = 0;
     return applyOperations(
-      blank.definition,
-      blank.keys,
+      start.definition,
+      start.keys,
       operations,
       () => (ids[next++] ??= crypto.randomUUID()),
     );
@@ -112,6 +123,7 @@ export async function buildForm({
     send('error', { code });
     return {
       outcome: 'failed',
+      ...(form && { change: true as const }),
       code,
       operations: operations.length,
       skipped: result.skipped.length,
@@ -119,7 +131,10 @@ export async function buildForm({
     };
   };
   try {
-    const reply = write(formBuilderMessages({ request, context }), signal);
+    const reply = write(
+      formBuilderMessages({ request, context, form: form && start }),
+      signal,
+    );
     const read = operationReader();
     for await (const chunk of reply.text)
       for (const operation of read(chunk)) {
@@ -147,6 +162,7 @@ export async function buildForm({
     });
     return {
       outcome: 'built',
+      ...(form && { change: true as const }),
       ...seen,
       operations: operations.length,
       skipped: result.skipped.length,
@@ -159,6 +175,7 @@ export async function buildForm({
 /** What GET /api/v1/features tells the browser: which features to show. */
 export function featuresBody(settings: {
   AI_FORM_BUILDING?: string;
+  AI_FORM_CHANGES?: string;
   AI_ENQUIRY_ASSISTANT?: string;
   ANTHROPIC_API_KEY?: string;
   CALL_TIMES?: string;
@@ -167,17 +184,23 @@ export function featuresBody(settings: {
   const key = !!settings.ANTHROPIC_API_KEY;
   return {
     formBuilding: key && settings.AI_FORM_BUILDING === 'on',
+    formChanges: key && settings.AI_FORM_CHANGES === 'on',
     enquiryAssistant: key && settings.AI_ENQUIRY_ASSISTANT === 'on',
     callTimes: callsOn(settings),
   };
 }
 
 const routePattern =
-  /^\/api\/v1\/workspaces\/([A-Fa-f0-9-]{36})\/forms\/build$/;
+  /^\/api\/v1\/workspaces\/([A-Fa-f0-9-]{36})\/forms\/(build|change)$/;
 export function matchFormBuilderRoute(path: string) {
   const match = path.match(routePattern);
-  return match ? { workspaceId: match[1]!.toLowerCase() } : null;
+  return match
+    ? { workspaceId: match[1]!.toLowerCase(), change: match[2] === 'change' }
+    : null;
 }
+// The most of a form Claude is asked to read for one change. A form an owner
+// built by hand or by describing it is a small fraction of this.
+const maxFormCharacters = 20000;
 const statuses = new Map([
   ['WORKSPACE_DELETION_PENDING', 409],
   ['WORKSPACE_NOT_FOUND', 404],
@@ -185,15 +208,18 @@ const statuses = new Map([
 ]);
 
 /**
- * POST /api/v1/workspaces/:id/forms/build streams server-sent events:
- * `draft` after each applied operation, then `done` or one `error`. Off
- * unless AI_FORM_BUILDING is "on" and a key is set. Nothing the owner wrote
- * or Claude returned is logged; the log line carries counts only.
+ * POST /api/v1/workspaces/:id/forms/build and …/forms/change stream
+ * server-sent events: `draft` after each applied operation, then `done` or
+ * one `error`. A change also carries the owner's current draft and writes
+ * nothing: the browser saves the result as it saves any edit. Each is off
+ * unless its own switch (AI_FORM_BUILDING, AI_FORM_CHANGES) is "on" and a
+ * key is set. Nothing the owner wrote or Claude returned is logged; the log
+ * line carries counts only.
  */
 export async function handleFormBuilderRequest(
   req: Request,
   res: Response,
-  route: { workspaceId: string },
+  route: { workspaceId: string; change: boolean },
   settings: {
     enabled: boolean;
     write: WriteForm | null;
@@ -210,9 +236,19 @@ export async function handleFormBuilderRequest(
     res.status(503).json({ error: { code: 'AI_UNAVAILABLE' } });
     return;
   }
-  const input = buildRequestSchema.safeParse(req.body);
-  if (!input.success) {
+  const asked = route.change
+    ? changeRequestSchema.safeParse(req.body)
+    : buildRequestSchema.safeParse(req.body);
+  if (!asked.success) {
     res.status(422).json({ error: { code: 'INVALID_REQUEST' } });
+    return;
+  }
+  const input: { request: string; form?: FormDefinition } = asked.data;
+  if (
+    input.form &&
+    describeForm(input.form, keysFor(input.form)).length > maxFormCharacters
+  ) {
+    res.status(413).json({ error: { code: 'FORM_TOO_LARGE' } });
     return;
   }
   try {
@@ -231,7 +267,7 @@ export async function handleFormBuilderRequest(
   res.on('close', () => abort.abort());
   const started = performance.now();
   const summary = await buildForm({
-    request: input.data.request,
+    ...input,
     write: settings.write,
     signal: abort.signal,
     send: (event, data) => {

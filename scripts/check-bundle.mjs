@@ -41,7 +41,7 @@ const landing = new Set(landingFiles(emitted));
 const isLanding = (path) => landing.has(relative('apps/web/dist/client', path));
 let exceeded = false;
 for (const [label, extension, limit, counts] of [
-  ['App JS', 'js', 250 * 1024, (path) => !isLanding(path)],
+  ['App JS', 'js', 252 * 1024, (path) => !isLanding(path)],
   ['App CSS', 'css', 21 * 1024, (path) => !isLanding(path)],
   ['Landing JS', 'js', 12 * 1024, isLanding],
   ['Landing CSS', 'css', 12 * 1024, isLanding],

@@ -35,6 +35,8 @@ import { moveBlockToPage } from './pages';
 import { insertQuestion } from './insert-question';
 import { DraftPreview } from './DraftPreview';
 import { badgeRequired } from './plan-features';
+import { useFeatures } from '../workspaces/use-features';
+import { AskVicky, type Told } from './AskVicky';
 // The form's colour fills the screen, with the text colour that reads on it.
 // The dock shades away from that text, so a bright colour gets a paler dock.
 function paint(accent: string | undefined) {
@@ -189,6 +191,22 @@ function Editor({ snapshot }: { snapshot: FormSnapshot }) {
     setActivePageId(next.pages[0].id);
     setSelected(next.pages[0].blocks[0]?.id || null);
   }
+  // Puts a whole form in the editor and keeps the owner's place in it when
+  // that question is still there. `look` is the question to go to instead.
+  function show({ rules, ...next }: FormDefinition, look?: string) {
+    latest.current = next;
+    setValues(next);
+    setRules(rules);
+    const ids = next.pages.flatMap((page) => page.blocks.map(({ id }) => id));
+    setSelected(
+      (at) => look ?? (at && ids.includes(at) ? at : (ids[0] ?? null)),
+    );
+  }
+  // What Vicky last changed, offered for undo until the owner edits again.
+  const [told, setTold] = useState<Told | null>(null);
+  const formChanges = useFeatures()?.formChanges;
+  const fresh =
+    told?.after.rules === rules && told.after.pages === values.pages;
   autosave.capture.current = () => ({ ...latest.current, rules });
   const definition = { ...values, rules };
   const dirty = status !== 'saved';
@@ -570,6 +588,26 @@ function Editor({ snapshot }: { snapshot: FormSnapshot }) {
               {loadError}
             </p>
           )}
+          {told && fresh && (
+            <div role="status">
+              <p>{told.text || 'Nothing changed.'}</p>
+              {told.notes.map((note) => (
+                <p key={note.text}>{note.text}</p>
+              ))}
+              {told.text && (
+                <button
+                  className="text-button"
+                  type="button"
+                  onClick={() => {
+                    show(told.before);
+                    setTold(null);
+                  }}
+                >
+                  Undo
+                </button>
+              )}
+            </div>
+          )}
         </div>
         <div className="stage-card" key={block?.id}>
           {block ? (
@@ -689,6 +727,22 @@ function Editor({ snapshot }: { snapshot: FormSnapshot }) {
           )}
         </div>
         <nav className="dock" aria-label="Questions">
+          {editable && formChanges && (
+            <button
+              type="button"
+              className="ask"
+              aria-label="Ask Vicky for a change"
+              onClick={() =>
+                (
+                  document.getElementById('ask') as HTMLDialogElement
+                ).showModal()
+              }
+            >
+              <svg viewBox="35 78 180 180" aria-hidden="true">
+                <use href="/vicky/perch.svg#ready" />
+              </svg>
+            </button>
+          )}
           <button
             type="button"
             aria-label="Preview"
@@ -709,6 +763,9 @@ function Editor({ snapshot }: { snapshot: FormSnapshot }) {
                     id={`question-${item.id}`}
                     type="button"
                     aria-current={selected === item.id ? 'true' : undefined}
+                    data-new={
+                      fresh && told.ids.includes(item.id) ? '' : undefined
+                    }
                     onClick={() => {
                       setActivePageId(page.id);
                       setSelected(item.id);
@@ -731,6 +788,17 @@ function Editor({ snapshot }: { snapshot: FormSnapshot }) {
             </button>
           )}
         </nav>
+        {editable && formChanges && (
+          <AskVicky
+            workspaceId={snapshot.workspaceId}
+            current={() => ({ ...latest.current, rules })}
+            show={show}
+            onDone={(next) => {
+              show(next.after, next.ids[0]);
+              setTold(next);
+            }}
+          />
+        )}
         <dialog
           ref={sheet}
           className="sheet"
