@@ -37,6 +37,7 @@ export function EnquiryCard({
   replyTo,
   reading,
   reply,
+  calls,
   onWrite,
   onChoose,
   onSend,
@@ -51,8 +52,10 @@ export function EnquiryCard({
   /** Claude is reading this one now. */
   reading: boolean;
   reply: ReturnType<typeof replyChoices>;
-  onWrite: (body: string) => void;
-  onChoose: (body: string) => void;
+  /** Whether this reply can offer a call, or the owner must set hours. */
+  calls: 'ready' | 'unset' | 'off';
+  onWrite: (body: string, offerCall: boolean) => void;
+  onChoose: (body: string, offerCall: boolean) => void;
   onSend: (animate: boolean) => void;
   onLater: (animate: boolean) => void;
   onDone: (animate: boolean) => void;
@@ -164,13 +167,15 @@ export function EnquiryCard({
               reply={reply}
               empty={empty}
               note={`Goes to ${email}. Their answer comes to ${replyTo}.`}
-              onWrite={(body) => {
+              calls={calls}
+              workspaceId={workspaceId}
+              onWrite={(body, offerCall) => {
                 setEmpty(false);
-                onWrite(body);
+                onWrite(body, offerCall);
               }}
-              onChoose={(body) => {
+              onChoose={(body, offerCall) => {
                 setEmpty(false);
-                onChoose(body);
+                onChoose(body, offerCall);
               }}
               onSend={() => send(false)}
             />
@@ -187,7 +192,10 @@ export function EnquiryCard({
                 className="button primary"
                 onClick={once(send)}
               >
-                Send reply
+                {/* The tick itself can be scrolled out of sight. */}
+                {calls === 'ready' && reply.offerCall
+                  ? 'Send with call times'
+                  : 'Send reply'}
               </button>
             )}
             <button

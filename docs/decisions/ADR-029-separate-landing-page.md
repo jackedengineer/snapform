@@ -18,6 +18,12 @@ The new landing page shows the product moving: a night on a slider, a short film
 
 **It must read without its script.** The headline, the example answers, the setup steps, the questions and every link are in the HTML. The film and the dashboard show a written version instead, and the example to try is left out.
 
+## Extended 25 December 2026: the help and legal pages
+
+`/privacy`, `/terms`, `/refunds`, `/support` and `/report-abuse` are words and links, but each one loaded the whole app to show them. The web Worker now answers GET and HEAD for them with finished HTML as well (`apps/web/src/info/`), through the same security headers. They are still written as React components and use the app's stylesheet, so they look the same, but they are rendered in the Worker and send no script at all.
+
+They leave the app's JavaScript count because no browser downloads any for them. Nothing was moved into a file that the count skips, their styles still count towards the app's CSS, and every limit is unchanged. A page that needs a script belongs in the app.
+
 ## Consequences
 
 - A first visit downloads about 20 KiB of script and styles, instead of about 136 KiB.

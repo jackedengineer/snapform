@@ -1,10 +1,5 @@
-import { createFileRoute } from '@tanstack/react-router';
-import { PublicInfo } from '../features/info/PublicInfo';
-export const Route = createFileRoute('/support')({
-  component: Support,
-  head: () => ({ meta: [{ title: 'Support · Snapform' }] }),
-});
-function Support() {
+import { PublicInfo } from './PublicInfo';
+export function Support() {
   return (
     <PublicInfo
       title="A little help, a clear next step."

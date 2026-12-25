@@ -1,12 +1,15 @@
 import type { RefObject } from 'react';
+import { Link } from '@tanstack/react-router';
 import { REPLY_LENGTH } from '@snapform/contracts/enquiries';
 import type { replyChoices } from './brief';
 export function ReplyBox({
   id,
   field,
-  reply: { body, options },
+  reply: { body, offerCall, options },
   empty,
   note,
+  calls,
+  workspaceId,
   onWrite,
   onChoose,
   onSend,
@@ -16,8 +19,10 @@ export function ReplyBox({
   reply: ReturnType<typeof replyChoices>;
   empty: boolean;
   note: string;
-  onWrite: (body: string) => void;
-  onChoose: (body: string) => void;
+  calls: 'ready' | 'unset' | 'off';
+  workspaceId: string;
+  onWrite: (body: string, offerCall: boolean) => void;
+  onChoose: (body: string, offerCall: boolean) => void;
   onSend: () => void;
 }) {
   return (
@@ -29,7 +34,7 @@ export function ReplyBox({
             key={option.label}
             type="button"
             aria-pressed={option.body === body}
-            onClick={() => onChoose(option.body)}
+            onClick={() => onChoose(option.body, option.offerCall)}
           >
             {option.label}
           </button>
@@ -46,9 +51,9 @@ export function ReplyBox({
         aria-describedby={`${id}-to`}
         // Someone about to write keeps an empty box, even if a reply arrives.
         onFocus={() => {
-          if (!body) onWrite('');
+          if (!body) onWrite('', offerCall);
         }}
-        onChange={(event) => onWrite(event.target.value)}
+        onChange={(event) => onWrite(event.target.value, offerCall)}
         onKeyDown={(event) => {
           if (event.key !== 'Enter' || !(event.metaKey || event.ctrlKey))
             return;
@@ -59,6 +64,31 @@ export function ReplyBox({
       <p id={`${id}-to`} className="today-to">
         {empty ? <strong role="alert">Write a reply first.</strong> : note}
       </p>
+      {calls === 'ready' && (
+        <label className="today-offer">
+          <input
+            type="checkbox"
+            checked={offerCall}
+            onChange={(event) => onChoose(body, event.target.checked)}
+          />
+          <span>
+            Let them pick a time for a call
+            {offerCall && (
+              <small>
+                Your email ends with a button that shows them your open times.
+              </small>
+            )}
+          </span>
+        </label>
+      )}
+      {calls === 'unset' && (
+        <p className="today-to">
+          Want them to pick a time for a call?{' '}
+          <Link to="/workspaces/$workspaceId/calls" params={{ workspaceId }}>
+            Set your call hours
+          </Link>
+        </p>
+      )}
     </div>
   );
 }

@@ -1,14 +1,9 @@
-import { createFileRoute } from '@tanstack/react-router';
-import { PublicInfo } from '../features/info/PublicInfo';
-export const Route = createFileRoute('/privacy')({
-  component: Privacy,
-  head: () => ({ meta: [{ title: 'Privacy · Snapform' }] }),
-});
-function Privacy() {
+import { PublicInfo } from './PublicInfo';
+export function Privacy() {
   return (
     <PublicInfo
       title="Your information, explained."
-      intro="How Snapform handles information. Updated 24 December 2026."
+      intro="How Snapform handles information. Updated 25 December 2026."
     >
       <section>
         <h2>Who manages your information</h2>
@@ -64,6 +59,18 @@ function Privacy() {
           allow training models on this data, and it normally deletes it within
           30 days, or keeps it longer when the law or a safety review requires
           it.
+        </p>
+      </section>
+      <section>
+        <h2>Calls you book</h2>
+        <p>
+          A business can send you a private link to pick a time for a call.
+          Snapform stores the time you choose, the time zone you chose it in and
+          where the call happens, and emails the details to you and to the
+          business. Anyone with the link can see, move or cancel the call, so
+          keep it to yourself. The call is deleted with your response. The
+          business’s own hours and time zone are stored until it changes them or
+          deletes its workspace.
         </p>
       </section>
       <section>

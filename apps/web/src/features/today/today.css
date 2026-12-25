@@ -215,6 +215,29 @@
   color: var(--text-secondary);
   font-size: 13px;
 }
+.today-offer {
+  display: flex;
+  align-items: start;
+  gap: 10px;
+  width: fit-content;
+  margin: 4px 0 0;
+  padding: 10px 0;
+  font-size: 14px;
+}
+.today-offer input {
+  flex: none;
+  width: 18px;
+  min-height: 18px;
+  margin: 1px 0 0;
+  accent-color: var(--action-primary);
+}
+.today-offer small {
+  display: block;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 400;
+  animation: today-arrive var(--motion-normal) ease both;
+}
 .today-to strong {
   color: var(--status-danger);
 }
@@ -312,6 +335,13 @@ html:has(.today-actions) {
 }
 .today-side button[aria-current] b {
   color: var(--action-primary);
+}
+.today-calls li > :is(p, div) {
+  flex-basis: 100%;
+  margin: 0;
+}
+.today-calls div .text-button {
+  margin: 0 16px 0 0;
 }
 .today-keys {
   font-size: 13px;

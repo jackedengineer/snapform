@@ -9,6 +9,7 @@ import {
   operationsSchema,
 } from './form-builder-request.ts';
 import { operationReader } from './form-builder-stream.ts';
+import { callsOn } from './calls.ts';
 
 /** One call to Claude: the reply's text as it streams, then how it ended. */
 export type WriteForm = (
@@ -155,16 +156,19 @@ export async function buildForm({
   }
 }
 
-/** What GET /api/v1/features tells the browser: which AI features to show. */
+/** What GET /api/v1/features tells the browser: which features to show. */
 export function featuresBody(settings: {
   AI_FORM_BUILDING?: string;
   AI_ENQUIRY_ASSISTANT?: string;
   ANTHROPIC_API_KEY?: string;
+  CALL_TIMES?: string;
+  WEBHOOK_ENCRYPTION_KEY?: string;
 }) {
   const key = !!settings.ANTHROPIC_API_KEY;
   return {
     formBuilding: key && settings.AI_FORM_BUILDING === 'on',
     enquiryAssistant: key && settings.AI_ENQUIRY_ASSISTANT === 'on',
+    callTimes: callsOn(settings),
   };
 }
 

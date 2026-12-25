@@ -47,7 +47,18 @@ import {
   matchBusinessRoute,
   prepareBrief,
 } from './enquiry-assistant.ts';
-import { queueReply } from './reply-queue.ts';
+import {
+  cancelWorkspaceCall,
+  getCallSettings,
+  saveCallHours,
+} from '@snapform/database/calls';
+import { callHash, callToken } from '@snapform/contracts/call-link';
+import {
+  callsOn,
+  handleCallSettings,
+  matchCallSettingsRoute,
+} from './calls.ts';
+import { queueCall, queueReply } from './reply-queue.ts';
 import { matchDeletionRoute, handleDeletionRequest } from './deletions.ts';
 import { matchBillingRoute, handleBillingRequest } from './billing.ts';
 import { matchTeamRoute, handleTeamRequest, isTeamWrite } from './team.ts';
@@ -68,6 +79,7 @@ export function isPrivatePath(path: string) {
     matchResponsesRoute(path) !== null ||
     matchEnquiryRoute(path) !== null ||
     matchBusinessRoute(path) !== null ||
+    matchCallSettingsRoute(path) !== null ||
     matchResponseFilesRoute(path) !== null ||
     matchResponseExportRoute(path) !== null ||
     matchNotificationRoute(path) !== null ||
@@ -101,6 +113,8 @@ export const privateBody: RequestHandler = (req, res, next) => {
     matchBillingRoute(req.path) !== null && req.method === 'POST';
   const isBusiness =
     matchBusinessRoute(req.path) !== null && req.method === 'PUT';
+  const isCalls =
+    matchCallSettingsRoute(req.path) !== null && req.method === 'PUT';
   const isBuild =
     matchFormBuilderRoute(req.path) !== null && req.method === 'POST';
   if (
@@ -114,6 +128,7 @@ export const privateBody: RequestHandler = (req, res, next) => {
     !isBilling &&
     !isBuild &&
     !isBusiness &&
+    !isCalls &&
     (req.path !== workspacePath || req.method !== 'POST')
   )
     return next();
@@ -142,6 +157,7 @@ export async function handlePrivateRequest(
   const buildRoute = matchFormBuilderRoute(req.path);
   const enquiryRoute = matchEnquiryRoute(req.path);
   const businessRoute = matchBusinessRoute(req.path);
+  const callsRoute = matchCallSettingsRoute(req.path);
   if (req.path === '/api/v1/me') {
     if (req.method !== 'GET') {
       res.setHeader('Allow', 'GET');
@@ -152,10 +168,11 @@ export async function handlePrivateRequest(
   } else if (enquiryRoute) {
     const scope = requestScope.getStore();
     if (!scope) throw new Error('Request context is required.');
-    const read = enquiryReader(scope.environment);
+    const read = enquiryReader(scope.environment),
+      calls = callsOn(scope.environment);
     await handleEnquiryRequest(req, res, enquiryRoute, {
       today: (workspaceId, query) =>
-        getToday(db, user.id, workspaceId, query, { assistant: !!read }),
+        getToday(db, user.id, workspaceId, query, { assistant: !!read, calls }),
       brief: read
         ? async (workspaceId, id) =>
             prepareBrief(
@@ -166,12 +183,34 @@ export async function handlePrivateRequest(
         : null,
       setState: (workspaceId, id, input) =>
         setEnquiryState(db, user.id, workspaceId, id, input),
-      reply: (workspaceId, id, input) =>
-        queueEnquiryReply(db, user.id, workspaceId, id, input),
+      reply: async (workspaceId, id, input) =>
+        queueEnquiryReply(
+          db,
+          user.id,
+          workspaceId,
+          id,
+          input,
+          calls && input.offerCall
+            ? await callHash(
+                await callToken(
+                  scope.environment.WEBHOOK_ENCRYPTION_KEY ?? '',
+                  input.id,
+                ),
+              )
+            : null,
+        ),
       undo: (workspaceId, id, replyId) =>
         undoEnquiryReply(db, user.id, workspaceId, id, replyId),
       sendSoon: (replyId) =>
         scope.context.waitUntil(queueReply(scope.environment.REPLIES, replyId)),
+      cancelCall: calls
+        ? async (workspaceId, id, callId) => {
+            await cancelWorkspaceCall(db, user.id, workspaceId, id, callId);
+            scope.context.waitUntil(
+              queueCall(scope.environment.REPLIES, callId),
+            );
+          }
+        : null,
     });
   } else if (businessRoute) {
     await handleBusinessRequest(req, res, businessRoute, {
@@ -179,6 +218,13 @@ export async function handlePrivateRequest(
       get: (workspaceId) => getBusiness(db, user.id, workspaceId),
       save: (workspaceId, input) =>
         saveBusiness(db, user.id, workspaceId, input),
+    });
+  } else if (callsRoute) {
+    await handleCallSettings(req, res, callsRoute, {
+      enabled: callsOn(requestScope.getStore()?.environment ?? {}),
+      get: (workspaceId) => getCallSettings(db, user.id, workspaceId),
+      save: (workspaceId, input) =>
+        saveCallHours(db, user.id, workspaceId, input),
     });
   } else if (buildRoute) {
     const settings = requestScope.getStore()?.environment;

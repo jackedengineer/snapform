@@ -30,6 +30,7 @@ const codes = new Set([
   'RECIPIENT_UNAVAILABLE',
   'ALREADY_ANSWERED',
   'REPLY_LIMIT_REACHED',
+  'CALLS_UNAVAILABLE',
 ]);
 async function call<T extends Record<string, unknown>>(
   tx: Transaction,
@@ -75,6 +76,15 @@ type TodayRows = {
         reply: { id: string; status: ReplyState; body: string } | null;
       })[]
     | null;
+  calls_ready: boolean | null;
+  calls:
+    | (Row & {
+        callId: string;
+        startsAt: string;
+        endsAt: string;
+        place: string;
+      })[]
+    | null;
   definitions: Record<string, FormDefinition> | null;
 };
 const iso = (column: SQL) =>
@@ -87,13 +97,13 @@ const answers = sql`(select coalesce(jsonb_object_agg(a.key,case when jsonb_type
 const enquiry = sql`'id',i.id,'formId',i.form_id,'versionId',i.version_id,'submittedAt',${iso(sql`i.submitted_at`)},'answers',i.answers`;
 // One statement, so opening the page is one trip to the database. Each enquiry
 // falls into one bucket; the order of waiting is the rule in ADR-027, with
-// suspected spam last (ADR-028). Without the assistant its tables are not read.
+// suspected spam last (ADR-028). A feature that is off has no tables read.
 export async function getToday(
   db: Connection,
   actor: string,
   rawWorkspace: string,
   rawQuery: unknown,
-  { assistant }: { assistant: boolean } = { assistant: false },
+  { assistant = false, calls = false } = {},
 ): Promise<Today> {
   const workspaceId = identity.parse(rawWorkspace),
     { since } = todayQuerySchema.parse(rawQuery);
@@ -105,7 +115,18 @@ export async function getToday(
       ? sql`select b.session_id,b.content from public.enquiry_brief b
           join public.business_card c on c.workspace_id=b.workspace_id and c.reads_enquiries and c.profile_at=b.card_at
           where b.workspace_id=${workspaceId}::uuid and b.status='ready'`
-      : sql`select null::uuid as session_id,null::jsonb as content where false`;
+      : sql`select null::uuid as session_id,null::jsonb as content where false`,
+    ready = calls
+      ? sql`exists(select 1 from public.call_hours h where h.workspace_id=${workspaceId}::uuid and jsonb_path_exists(h.days,'$[*] ? (@ != null)'))`
+      : sql`null::boolean`,
+    // Started calls stay until they end: that is when their link is needed.
+    booked = calls
+      ? sql`select r.id,r.form_id,r.version_id,r.submitted_at,${answers} as answers,c.id as call_id,c.starts_at,c.ends_at,c.place
+          from public.client_call c join public.response_session r on r.id=c.session_id and r.workspace_id=c.workspace_id
+          where c.workspace_id=${workspaceId}::uuid and c.ends_at>now()
+            and not public.response_deletion_pending(${workspaceId}::uuid,r.id)
+          order by c.starts_at,c.id limit 50`
+      : sql`select null::uuid as version_id where false`;
   return inWorkspace(
     db,
     actor,
@@ -149,7 +170,7 @@ export async function getToday(
           select o.*,shown.place,briefs.content as brief,${answers} as answers from shown join open o on o.id=shown.id
           left join briefs on briefs.session_id=o.id
           join public.response_session r on r.id=o.id
-        )
+        ), booked as (${booked})
         select exists(select 1 from sorted) as started,${reads} as reads,
           (select count(*)::integer from waiting) as waiting_count,
           (select count(*)::integer from sorted where submitted_at>now()-interval '7 days') as received,
@@ -162,8 +183,14 @@ export async function getToday(
           (select jsonb_agg(jsonb_build_object(${enquiry},'at',${iso(sql`i.acted_at`)},'by',case when i.actor<>${actor} then u.name end,
               'reply',case when i.reply_status in ${working} then jsonb_build_object('id',i.reply_id,'status',i.reply_status,'body',i.reply_body) end) order by i.place)
             from items i left join public."user" u on u.id=i.actor where i.bucket='done') as done,
+          ${ready} as calls_ready,
+          ${
+            calls
+              ? sql`(select jsonb_agg(jsonb_build_object(${enquiry},'callId',i.call_id,'startsAt',${iso(sql`i.starts_at`)},'endsAt',${iso(sql`i.ends_at`)},'place',i.place) order by i.starts_at,i.call_id) from booked i)`
+              : sql`null::jsonb`
+          } as calls,
           (select jsonb_object_agg(v.id,v.definition) from public.form_version v
-            where v.workspace_id=${workspaceId}::uuid and v.id in (select version_id from items)) as definitions`);
+            where v.workspace_id=${workspaceId}::uuid and v.id in (select version_id from items union all select version_id from booked)) as definitions`);
       const data = rows[0];
       const definitions = data.definitions ?? {};
       const read = (row: Row) => {
@@ -223,6 +250,18 @@ export async function getToday(
           by: row.by,
           reply: row.reply,
         })),
+        ...(data.calls_ready !== null && {
+          calls: {
+            ready: data.calls_ready,
+            next: (data.calls ?? []).map((row) => ({
+              ...read(row).enquiry,
+              callId: row.callId,
+              startsAt: row.startsAt,
+              endsAt: row.endsAt,
+              place: row.place,
+            })),
+          },
+        }),
         week: {
           received: data.received,
           answered: data.answered,
@@ -291,15 +330,23 @@ export async function queueEnquiryReply(
   rawWorkspace: string,
   rawResponse: string,
   raw: unknown,
+  /** The hash of the link this reply carries, when it offers a call. */
+  callHash: string | null = null,
 ) {
   const workspaceId = identity.parse(rawWorkspace),
     id = identity.parse(rawResponse),
     input = replyInputSchema.parse(raw);
+  if (input.offerCall && !callHash) throw Error('CALLS_UNAVAILABLE');
   return inWorkspace(db, actor, workspaceId, 'enquiries.answer', async (tx) => {
     await call(
       tx,
       sql`select public.queue_enquiry_reply(${workspaceId}::uuid,${id}::uuid,${input.id}::uuid,${input.to},${input.body})`,
     );
+    if (input.offerCall)
+      await call(
+        tx,
+        sql`select public.offer_call(${workspaceId}::uuid,${input.id}::uuid,${callHash})`,
+      );
     // The reply now says what happened, so an older "later" must not.
     await tx.delete(enquiryState).where(eq(enquiryState.sessionId, id));
     const [reply] = await call<{ status: ReplyState }>(

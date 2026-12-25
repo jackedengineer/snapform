@@ -1,23 +1,15 @@
-import { useEffect, useState } from 'react';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { invitationTokenFromFragment } from '@snapform/contracts/invitation-token';
 import { AuthFrame } from '../auth/AuthFrame';
 import { currentUser } from '../auth/api';
+import { useLinkToken } from '../auth/use-link-token';
 import { acceptInvite } from './api';
 import './team.css';
 
 // The token stays in the URL fragment, which browsers never send to a server.
 // It is read here, posted once in a request body, and dropped on success.
 export function InviteAccept() {
-  const [token, setToken] = useState<string | null>();
-  useEffect(() => {
-    const read = () =>
-      setToken(invitationTokenFromFragment(window.location.hash));
-    read();
-    window.addEventListener('hashchange', read);
-    return () => window.removeEventListener('hashchange', read);
-  }, []);
+  const token = useLinkToken();
   const navigate = useNavigate();
   const profile = useQuery({
     queryKey: ['me'],

@@ -1,0 +1,177 @@
+/* The client's page. It wears the form's own colour, like the form did. */
+.call-page h1 {
+  font-size: clamp(32px, 6vw, 44px);
+}
+.call-page h1:focus {
+  outline: 0;
+}
+.call-page > * {
+  animation: rise var(--motion-step) var(--ease-entrance) both;
+}
+.call-loading {
+  animation-delay: 200ms;
+}
+.call-page .button {
+  width: auto;
+  justify-content: center;
+}
+.call-zone {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin: 24px 0;
+}
+.call-zone label {
+  margin: 0;
+}
+.call-zone select {
+  flex: 1 1 200px;
+  max-width: 280px;
+}
+.call-pick legend {
+  margin-bottom: 8px;
+  padding: 0;
+  font-size: 13px;
+  font-weight: 550;
+}
+.call-days,
+.call-times {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 8px;
+  margin-bottom: 24px;
+}
+.call-times {
+  animation: rise var(--motion-normal) var(--ease-entrance) both;
+}
+.call-pick fieldset label {
+  position: relative;
+  margin: 0;
+}
+.call-pick input {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.call-pick fieldset span {
+  display: grid;
+  place-items: center;
+  min-height: 48px;
+  padding: 0 8px;
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-control);
+  background: var(--surface-panel);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  transition:
+    background-color var(--motion-fast) ease,
+    transform var(--motion-press) var(--ease-standard);
+}
+.call-pick input:active + span {
+  transform: scale(0.97);
+}
+.call-pick input:checked + span {
+  border-color: var(--action-primary);
+  background: var(--action-primary);
+  color: var(--form-on-accent);
+}
+.call-pick input:focus-visible + span {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .call-pick input:hover:not(:checked) + span {
+    border-color: var(--action-primary);
+  }
+}
+/* In reach however many times the day has. */
+.call-book {
+  position: sticky;
+  bottom: 0;
+  padding: 12px 0;
+  background: var(--surface-panel);
+}
+.call-book .button {
+  width: 100%;
+}
+.call-none,
+.call-booked {
+  margin: 24px 0;
+  padding: 24px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-panel);
+  background: var(--surface-panel);
+  overflow-wrap: anywhere;
+}
+.call-booked p {
+  margin: 0;
+}
+.call-booked p:first-child {
+  margin-bottom: 8px;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.call-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+  margin: 24px 0;
+}
+.call-actions p {
+  flex-basis: 100%;
+  margin: 0;
+}
+/* The owner's hours. */
+.call-week legend {
+  padding: 0;
+  font-size: 13px;
+  font-weight: 550;
+}
+.call-week > div {
+  display: grid;
+  grid-template-columns: minmax(116px, 1fr) minmax(0, 132px) auto minmax(
+      0,
+      132px
+    );
+  align-items: center;
+  gap: 8px;
+  min-height: 54px;
+}
+.call-week label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin: 0;
+  font-size: 15px;
+}
+.call-week input {
+  flex: none;
+  width: 18px;
+  min-height: 18px;
+  margin: 0;
+  accent-color: var(--action-primary);
+}
+.call-week span {
+  color: var(--text-secondary);
+}
+.call-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0 16px;
+}
+@media (max-width: 480px) {
+  .call-week > div {
+    grid-template-columns: 1fr auto 1fr;
+    padding-bottom: 8px;
+  }
+  .call-week label {
+    grid-column: 1 / -1;
+  }
+}

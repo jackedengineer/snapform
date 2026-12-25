@@ -23,7 +23,8 @@ type EnquiryRoute =
   | { kind: 'state'; workspaceId: string; id: string }
   | { kind: 'brief'; workspaceId: string; id: string }
   | { kind: 'replies'; workspaceId: string; id: string }
-  | { kind: 'reply'; workspaceId: string; id: string; replyId: string };
+  | { kind: 'reply'; workspaceId: string; id: string; replyId: string }
+  | { kind: 'call'; workspaceId: string; id: string; callId: string };
 export type EnquiryCommands = {
   today: (workspaceId: string, query: { since: string }) => Promise<Today>;
   setState: (
@@ -42,6 +43,9 @@ export type EnquiryCommands = {
     replyId: string,
   ) => Promise<{ undone: boolean }>;
   sendSoon: (replyId: string) => void;
+  /** Cancels a client's call and tells them. Null while calls are off. */
+  cancelCall:
+    ((workspaceId: string, id: string, callId: string) => Promise<void>) | null;
   /** Null while the assistant is switched off. */
   brief: ((workspaceId: string, id: string) => Promise<BriefReceipt>) | null;
 };
@@ -51,22 +55,30 @@ const methods = {
   brief: 'POST',
   replies: 'POST',
   reply: 'DELETE',
+  call: 'DELETE',
 } as const;
 const id = '([A-Fa-f0-9-]{36})';
 const pattern = new RegExp(
-  `^/api/v1/workspaces/${id}/(?:(today)|enquiries/${id}(?:/(?:(replies)(?:/${id})?|(brief)))?)$`,
+  `^/api/v1/workspaces/${id}/(?:(today)|enquiries/${id}(?:/(?:(replies)(?:/${id})?|(brief)|calls/${id}))?)$`,
 );
 export function matchEnquiryRoute(path: string): EnquiryRoute | null {
   const match = pattern.exec(path);
   if (!match) return null;
-  const [workspace, enquiry, reply] = [match[1], match[3], match[5]].map(
-    (value) => (value ? identity.safeParse(value) : undefined),
-  );
+  const [workspace, enquiry, reply, call] = [
+    match[1],
+    match[3],
+    match[5],
+    match[7],
+  ].map((value) => (value ? identity.safeParse(value) : undefined));
   if (!workspace?.success) return null;
   const workspaceId = workspace.data;
   if (match[2]) return { kind: 'today', workspaceId };
   if (!enquiry?.success) return null;
   if (match[6]) return { kind: 'brief', workspaceId, id: enquiry.data };
+  if (call)
+    return call.success
+      ? { kind: 'call', workspaceId, id: enquiry.data, callId: call.data }
+      : null;
   if (!match[4]) return { kind: 'state', workspaceId, id: enquiry.data };
   if (!reply) return { kind: 'replies', workspaceId, id: enquiry.data };
   return reply.success
@@ -97,6 +109,9 @@ const statuses: Record<string, number> = {
   ALREADY_ANSWERED: 409,
   REPLY_CONFLICT: 409,
   RECIPIENT_UNAVAILABLE: 409,
+  CALLS_UNAVAILABLE: 409,
+  CALL_STARTED: 409,
+  CALL_NOT_FOUND: 404,
   WORKSPACE_DELETION_PENDING: 409,
   REPLY_LIMIT_REACHED: 429,
 };
@@ -149,6 +164,10 @@ export async function handleEnquiryRequest(
           await commands.brief(route.workspaceId, route.id),
         ),
       );
+    } else if (route.kind === 'call') {
+      if (!commands.cancelCall) throw Error('CALLS_UNAVAILABLE');
+      await commands.cancelCall(route.workspaceId, route.id, route.callId);
+      res.json({ cancelled: true });
     } else {
       res.json(
         replyUndoSchema.parse(

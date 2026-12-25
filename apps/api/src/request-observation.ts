@@ -18,6 +18,7 @@ function routeFamily(path: string) {
     /^\/api\/v1\/public\/forms\/[^/]+\/sessions(?:\/|$)/.test(path)
   )
     return 'intake';
+  if (path === '/api/v1/public/call') return 'call';
   if (/^\/api\/v1\/public\/forms\/[0-9a-f-]{36}$/i.test(path))
     return 'public-form';
   if (
@@ -61,7 +62,7 @@ export function requestObservation(input: {
 }
 // Static API path segments; anything else is an identifier, token or unknown.
 const segments = new Set(
-  'api v1 auth me health brief review public forms sessions submission intake-config workspaces deletions cancel draft publication notifications responses response-export retention webhook secret preview send deliveries hooks resend sign-up sign-in email sign-out send-verification-email request-password-reset reset-password verify-email'.split(
+  'api v1 auth me health brief review public call calls forms sessions submission intake-config workspaces deletions cancel draft publication notifications responses response-export retention webhook secret preview send deliveries hooks resend sign-up sign-in email sign-out send-verification-email request-password-reset reset-password verify-email'.split(
     ' ',
   ),
 );

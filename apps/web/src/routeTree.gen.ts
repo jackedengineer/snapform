@@ -10,18 +10,14 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AccountRouteImport } from './routes/_account'
+import { Route as CallRouteImport } from './routes/call'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as InviteRouteImport } from './routes/invite'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as PricingRouteImport } from './routes/pricing'
-import { Route as PrivacyRouteImport } from './routes/privacy'
-import { Route as RefundsRouteImport } from './routes/refunds'
-import { Route as ReportAbuseRouteImport } from './routes/report-abuse'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as StartRouteImport } from './routes/start'
-import { Route as SupportRouteImport } from './routes/support'
-import { Route as TermsRouteImport } from './routes/terms'
 import { Route as VerifyEmailRouteImport } from './routes/verify-email'
 import { Route as AccountAppRouteImport } from './routes/_account.app'
 import { Route as FPublicIdRouteImport } from './routes/f.$publicId'
@@ -29,6 +25,7 @@ import { Route as AccountWorkspacesWorkspaceIdRouteImport } from './routes/_acco
 import { Route as AccountWorkspacesWorkspaceIdIndexRouteImport } from './routes/_account.workspaces.$workspaceId.index'
 import { Route as AccountWorkspacesWorkspaceIdBillingRouteImport } from './routes/_account.workspaces.$workspaceId.billing'
 import { Route as AccountWorkspacesWorkspaceIdBusinessRouteImport } from './routes/_account.workspaces.$workspaceId.business'
+import { Route as AccountWorkspacesWorkspaceIdCallsRouteImport } from './routes/_account.workspaces.$workspaceId.calls'
 import { Route as AccountWorkspacesWorkspaceIdTeamRouteImport } from './routes/_account.workspaces.$workspaceId.team'
 import { Route as AccountWorkspacesWorkspaceIdTodayRouteImport } from './routes/_account.workspaces.$workspaceId.today'
 import { Route as AccountWorkspacesWorkspaceIdFormsFormIdRouteImport } from './routes/_account.workspaces.$workspaceId.forms.$formId'
@@ -36,6 +33,11 @@ import { Route as AccountWorkspacesWorkspaceIdResponsesFormIdRouteImport } from 
 
 const AccountRoute = AccountRouteImport.update({
   id: '/_account',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CallRoute = CallRouteImport.update({
+  id: '/call',
+  path: '/call',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
@@ -58,21 +60,6 @@ const PricingRoute = PricingRouteImport.update({
   path: '/pricing',
   getParentRoute: () => rootRouteImport,
 } as any)
-const PrivacyRoute = PrivacyRouteImport.update({
-  id: '/privacy',
-  path: '/privacy',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const RefundsRoute = RefundsRouteImport.update({
-  id: '/refunds',
-  path: '/refunds',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ReportAbuseRoute = ReportAbuseRouteImport.update({
-  id: '/report-abuse',
-  path: '/report-abuse',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
@@ -86,16 +73,6 @@ const SignupRoute = SignupRouteImport.update({
 const StartRoute = StartRouteImport.update({
   id: '/start',
   path: '/start',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SupportRoute = SupportRouteImport.update({
-  id: '/support',
-  path: '/support',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const TermsRoute = TermsRouteImport.update({
-  id: '/terms',
-  path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
 const VerifyEmailRoute = VerifyEmailRouteImport.update({
@@ -137,6 +114,12 @@ const AccountWorkspacesWorkspaceIdBusinessRoute =
     path: '/business',
     getParentRoute: () => AccountWorkspacesWorkspaceIdRoute,
   } as any)
+const AccountWorkspacesWorkspaceIdCallsRoute =
+  AccountWorkspacesWorkspaceIdCallsRouteImport.update({
+    id: '/calls',
+    path: '/calls',
+    getParentRoute: () => AccountWorkspacesWorkspaceIdRoute,
+  } as any)
 const AccountWorkspacesWorkspaceIdTeamRoute =
   AccountWorkspacesWorkspaceIdTeamRouteImport.update({
     id: '/team',
@@ -164,24 +147,21 @@ const AccountWorkspacesWorkspaceIdResponsesFormIdRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof AccountRouteWithChildren
+  '/call': typeof CallRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/invite': typeof InviteRoute
   '/login': typeof LoginRoute
   '/pricing': typeof PricingRoute
-  '/privacy': typeof PrivacyRoute
-  '/refunds': typeof RefundsRoute
-  '/report-abuse': typeof ReportAbuseRoute
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/start': typeof StartRoute
-  '/support': typeof SupportRoute
-  '/terms': typeof TermsRoute
   '/verify-email': typeof VerifyEmailRoute
   '/app': typeof AccountAppRoute
   '/f/$publicId': typeof FPublicIdRoute
   '/workspaces/$workspaceId': typeof AccountWorkspacesWorkspaceIdRouteWithChildren
   '/workspaces/$workspaceId/billing': typeof AccountWorkspacesWorkspaceIdBillingRoute
   '/workspaces/$workspaceId/business': typeof AccountWorkspacesWorkspaceIdBusinessRoute
+  '/workspaces/$workspaceId/calls': typeof AccountWorkspacesWorkspaceIdCallsRoute
   '/workspaces/$workspaceId/team': typeof AccountWorkspacesWorkspaceIdTeamRoute
   '/workspaces/$workspaceId/today': typeof AccountWorkspacesWorkspaceIdTodayRoute
   '/workspaces/$workspaceId/': typeof AccountWorkspacesWorkspaceIdIndexRoute
@@ -190,23 +170,20 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof AccountRouteWithChildren
+  '/call': typeof CallRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/invite': typeof InviteRoute
   '/login': typeof LoginRoute
   '/pricing': typeof PricingRoute
-  '/privacy': typeof PrivacyRoute
-  '/refunds': typeof RefundsRoute
-  '/report-abuse': typeof ReportAbuseRoute
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/start': typeof StartRoute
-  '/support': typeof SupportRoute
-  '/terms': typeof TermsRoute
   '/verify-email': typeof VerifyEmailRoute
   '/app': typeof AccountAppRoute
   '/f/$publicId': typeof FPublicIdRoute
   '/workspaces/$workspaceId/billing': typeof AccountWorkspacesWorkspaceIdBillingRoute
   '/workspaces/$workspaceId/business': typeof AccountWorkspacesWorkspaceIdBusinessRoute
+  '/workspaces/$workspaceId/calls': typeof AccountWorkspacesWorkspaceIdCallsRoute
   '/workspaces/$workspaceId/team': typeof AccountWorkspacesWorkspaceIdTeamRoute
   '/workspaces/$workspaceId/today': typeof AccountWorkspacesWorkspaceIdTodayRoute
   '/workspaces/$workspaceId': typeof AccountWorkspacesWorkspaceIdIndexRoute
@@ -216,24 +193,21 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_account': typeof AccountRouteWithChildren
+  '/call': typeof CallRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/invite': typeof InviteRoute
   '/login': typeof LoginRoute
   '/pricing': typeof PricingRoute
-  '/privacy': typeof PrivacyRoute
-  '/refunds': typeof RefundsRoute
-  '/report-abuse': typeof ReportAbuseRoute
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/start': typeof StartRoute
-  '/support': typeof SupportRoute
-  '/terms': typeof TermsRoute
   '/verify-email': typeof VerifyEmailRoute
   '/_account/app': typeof AccountAppRoute
   '/f/$publicId': typeof FPublicIdRoute
   '/_account/workspaces/$workspaceId': typeof AccountWorkspacesWorkspaceIdRouteWithChildren
   '/_account/workspaces/$workspaceId/billing': typeof AccountWorkspacesWorkspaceIdBillingRoute
   '/_account/workspaces/$workspaceId/business': typeof AccountWorkspacesWorkspaceIdBusinessRoute
+  '/_account/workspaces/$workspaceId/calls': typeof AccountWorkspacesWorkspaceIdCallsRoute
   '/_account/workspaces/$workspaceId/team': typeof AccountWorkspacesWorkspaceIdTeamRoute
   '/_account/workspaces/$workspaceId/today': typeof AccountWorkspacesWorkspaceIdTodayRoute
   '/_account/workspaces/$workspaceId/': typeof AccountWorkspacesWorkspaceIdIndexRoute
@@ -244,24 +218,21 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/call'
     | '/forgot-password'
     | '/invite'
     | '/login'
     | '/pricing'
-    | '/privacy'
-    | '/refunds'
-    | '/report-abuse'
     | '/reset-password'
     | '/signup'
     | '/start'
-    | '/support'
-    | '/terms'
     | '/verify-email'
     | '/app'
     | '/f/$publicId'
     | '/workspaces/$workspaceId'
     | '/workspaces/$workspaceId/billing'
     | '/workspaces/$workspaceId/business'
+    | '/workspaces/$workspaceId/calls'
     | '/workspaces/$workspaceId/team'
     | '/workspaces/$workspaceId/today'
     | '/workspaces/$workspaceId/'
@@ -270,23 +241,20 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/call'
     | '/forgot-password'
     | '/invite'
     | '/login'
     | '/pricing'
-    | '/privacy'
-    | '/refunds'
-    | '/report-abuse'
     | '/reset-password'
     | '/signup'
     | '/start'
-    | '/support'
-    | '/terms'
     | '/verify-email'
     | '/app'
     | '/f/$publicId'
     | '/workspaces/$workspaceId/billing'
     | '/workspaces/$workspaceId/business'
+    | '/workspaces/$workspaceId/calls'
     | '/workspaces/$workspaceId/team'
     | '/workspaces/$workspaceId/today'
     | '/workspaces/$workspaceId'
@@ -295,24 +263,21 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/_account'
+    | '/call'
     | '/forgot-password'
     | '/invite'
     | '/login'
     | '/pricing'
-    | '/privacy'
-    | '/refunds'
-    | '/report-abuse'
     | '/reset-password'
     | '/signup'
     | '/start'
-    | '/support'
-    | '/terms'
     | '/verify-email'
     | '/_account/app'
     | '/f/$publicId'
     | '/_account/workspaces/$workspaceId'
     | '/_account/workspaces/$workspaceId/billing'
     | '/_account/workspaces/$workspaceId/business'
+    | '/_account/workspaces/$workspaceId/calls'
     | '/_account/workspaces/$workspaceId/team'
     | '/_account/workspaces/$workspaceId/today'
     | '/_account/workspaces/$workspaceId/'
@@ -322,18 +287,14 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   AccountRoute: typeof AccountRouteWithChildren
+  CallRoute: typeof CallRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   InviteRoute: typeof InviteRoute
   LoginRoute: typeof LoginRoute
   PricingRoute: typeof PricingRoute
-  PrivacyRoute: typeof PrivacyRoute
-  RefundsRoute: typeof RefundsRoute
-  ReportAbuseRoute: typeof ReportAbuseRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SignupRoute: typeof SignupRoute
   StartRoute: typeof StartRoute
-  SupportRoute: typeof SupportRoute
-  TermsRoute: typeof TermsRoute
   VerifyEmailRoute: typeof VerifyEmailRoute
   FPublicIdRoute: typeof FPublicIdRoute
 }
@@ -345,6 +306,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AccountRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/call': {
+      id: '/call'
+      path: '/call'
+      fullPath: '/call'
+      preLoaderRoute: typeof CallRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/forgot-password': {
@@ -375,27 +343,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PricingRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/privacy': {
-      id: '/privacy'
-      path: '/privacy'
-      fullPath: '/privacy'
-      preLoaderRoute: typeof PrivacyRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/refunds': {
-      id: '/refunds'
-      path: '/refunds'
-      fullPath: '/refunds'
-      preLoaderRoute: typeof RefundsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/report-abuse': {
-      id: '/report-abuse'
-      path: '/report-abuse'
-      fullPath: '/report-abuse'
-      preLoaderRoute: typeof ReportAbuseRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/reset-password': {
       id: '/reset-password'
       path: '/reset-password'
@@ -415,20 +362,6 @@ declare module '@tanstack/react-router' {
       path: '/start'
       fullPath: '/start'
       preLoaderRoute: typeof StartRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/support': {
-      id: '/support'
-      path: '/support'
-      fullPath: '/support'
-      preLoaderRoute: typeof SupportRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/terms': {
-      id: '/terms'
-      path: '/terms'
-      fullPath: '/terms'
-      preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/verify-email': {
@@ -480,6 +413,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AccountWorkspacesWorkspaceIdBusinessRouteImport
       parentRoute: typeof AccountWorkspacesWorkspaceIdRoute
     }
+    '/_account/workspaces/$workspaceId/calls': {
+      id: '/_account/workspaces/$workspaceId/calls'
+      path: '/calls'
+      fullPath: '/workspaces/$workspaceId/calls'
+      preLoaderRoute: typeof AccountWorkspacesWorkspaceIdCallsRouteImport
+      parentRoute: typeof AccountWorkspacesWorkspaceIdRoute
+    }
     '/_account/workspaces/$workspaceId/team': {
       id: '/_account/workspaces/$workspaceId/team'
       path: '/team'
@@ -514,6 +454,7 @@ declare module '@tanstack/react-router' {
 interface AccountWorkspacesWorkspaceIdRouteChildren {
   AccountWorkspacesWorkspaceIdBillingRoute: typeof AccountWorkspacesWorkspaceIdBillingRoute
   AccountWorkspacesWorkspaceIdBusinessRoute: typeof AccountWorkspacesWorkspaceIdBusinessRoute
+  AccountWorkspacesWorkspaceIdCallsRoute: typeof AccountWorkspacesWorkspaceIdCallsRoute
   AccountWorkspacesWorkspaceIdTeamRoute: typeof AccountWorkspacesWorkspaceIdTeamRoute
   AccountWorkspacesWorkspaceIdTodayRoute: typeof AccountWorkspacesWorkspaceIdTodayRoute
   AccountWorkspacesWorkspaceIdIndexRoute: typeof AccountWorkspacesWorkspaceIdIndexRoute
@@ -527,6 +468,8 @@ const AccountWorkspacesWorkspaceIdRouteChildren: AccountWorkspacesWorkspaceIdRou
       AccountWorkspacesWorkspaceIdBillingRoute,
     AccountWorkspacesWorkspaceIdBusinessRoute:
       AccountWorkspacesWorkspaceIdBusinessRoute,
+    AccountWorkspacesWorkspaceIdCallsRoute:
+      AccountWorkspacesWorkspaceIdCallsRoute,
     AccountWorkspacesWorkspaceIdTeamRoute:
       AccountWorkspacesWorkspaceIdTeamRoute,
     AccountWorkspacesWorkspaceIdTodayRoute:
@@ -560,18 +503,14 @@ const AccountRouteWithChildren =
 
 const rootRouteChildren: RootRouteChildren = {
   AccountRoute: AccountRouteWithChildren,
+  CallRoute: CallRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
   InviteRoute: InviteRoute,
   LoginRoute: LoginRoute,
   PricingRoute: PricingRoute,
-  PrivacyRoute: PrivacyRoute,
-  RefundsRoute: RefundsRoute,
-  ReportAbuseRoute: ReportAbuseRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SignupRoute: SignupRoute,
   StartRoute: StartRoute,
-  SupportRoute: SupportRoute,
-  TermsRoute: TermsRoute,
   VerifyEmailRoute: VerifyEmailRoute,
   FPublicIdRoute: FPublicIdRoute,
 }

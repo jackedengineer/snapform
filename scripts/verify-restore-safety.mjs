@@ -28,6 +28,7 @@ export async function inspectRestoreSafety({ executeSql }) {
         'response',
         'event',
         'config',
+        'reply',
       ].map((name) => [name, randomUUID()]),
     );
     await executeSql(`BEGIN;
@@ -161,7 +162,11 @@ INSERT INTO public.webhook_configuration(id,workspace_id,form_id,sealed_destinat
 INSERT INTO public.webhook_delivery(workspace_id,form_id,configuration_id,version_id,event_id,session_id,kind,status,reason)
  VALUES('${survivor.workspace}','${survivor.form}','${survivor.config}','${survivor.version}','${survivor.event}','${survivor.response}','response.submitted','unknown','receiver-unconfirmed');
 INSERT INTO public.enquiry_reply(id,session_id,workspace_id,form_id,version_id,created_by,recipient_email,body,available_at)
- VALUES('${randomUUID()}','${survivor.response}','${survivor.workspace}','${survivor.form}','${survivor.version}','${survivor.actor}','client@example.invalid','Hello',now());
+ VALUES('${survivor.reply}','${survivor.response}','${survivor.workspace}','${survivor.form}','${survivor.version}','${survivor.actor}','client@example.invalid','Hello',now());
+INSERT INTO public.client_call(id,workspace_id,session_id,capability_hash,expires_at)
+ VALUES('${survivor.reply}','${survivor.workspace}','${survivor.response}',repeat('a',64),now()+interval '30 days');
+INSERT INTO public.call_email(call_id,change,audience,kind,recipient_email,time_zone,starts_at,ends_at)
+ VALUES('${survivor.reply}',1,'client','booked','client@example.invalid','UTC',now(),now()+interval '30 minutes');
 COMMIT;`);
   const oldHash = await scalar(
     `SELECT capability_hash FROM public.response_session WHERE id='${survivor.response}';`,
@@ -199,6 +204,12 @@ COMMIT;`);
   assert.equal(
     await scalar(
       `SELECT string_agg(status,',') FROM public.enquiry_reply WHERE session_id='${survivor.response}';`,
+    ),
+    'cancelled',
+  );
+  assert.equal(
+    await scalar(
+      `SELECT string_agg(status,',') FROM public.call_email WHERE call_id='${survivor.reply}';`,
     ),
     'cancelled',
   );

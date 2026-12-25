@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
-import { Link } from '@tanstack/react-router';
-import './info.css';
 export const contact = 'trainwithchirag@gmail.com';
+// Plain links: these pages are served without the app (info/pages.tsx).
 export function PublicLinks({ newTab = false }: { newTab?: boolean }) {
   return (
     <nav className="public-links" aria-label="Help and privacy">
@@ -14,16 +13,16 @@ export function PublicLinks({ newTab = false }: { newTab?: boolean }) {
           ['/report-abuse', 'Report abuse'],
         ] as const
       ).map(([to, label]) => (
-        <Link
+        <a
           key={to}
-          to={to}
+          href={to}
           target={newTab ? '_blank' : undefined}
           rel={newTab ? 'noopener noreferrer' : undefined}
           aria-label={newTab ? `${label} (opens in a new tab)` : undefined}
         >
           {label}
           {newTab && <span aria-hidden="true"> ↗</span>}
-        </Link>
+        </a>
       ))}
     </nav>
   );
@@ -44,9 +43,9 @@ export function PublicInfo({
           snapform
           <span className="wordmark-caret" aria-hidden="true" />
         </a>
-        <Link to="/login" className="header-link">
+        <a href="/login" className="header-link">
           Sign in
-        </Link>
+        </a>
       </header>
       <main id="main" className="info-main">
         <h1>{title}</h1>

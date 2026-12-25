@@ -1,10 +1,5 @@
-import { createFileRoute, Link } from '@tanstack/react-router';
-import { PublicInfo } from '../features/info/PublicInfo';
-export const Route = createFileRoute('/terms')({
-  component: Terms,
-  head: () => ({ meta: [{ title: 'Terms of service · Snapform' }] }),
-});
-function Terms() {
+import { PublicInfo } from './PublicInfo';
+export function Terms() {
   return (
     <PublicInfo
       title="The terms for using Snapform."
@@ -36,7 +31,7 @@ function Terms() {
           You decide what your forms ask, so you are responsible for having a
           lawful reason to collect each answer and for telling the people who
           fill them in how you use their information. Our{' '}
-          <Link to="/privacy">privacy page</Link> explains how Snapform handles
+          <a href="/privacy">privacy page</a> explains how Snapform handles
           information.
         </p>
       </section>
@@ -48,7 +43,7 @@ function Terms() {
           share in a form. Do not try to break, overload or get around the
           service’s security or limits. We may remove a form or suspend an
           account that does any of these things.{' '}
-          <Link to="/report-abuse">Report a concern</Link> if you see one.
+          <a href="/report-abuse">Report a concern</a> if you see one.
         </p>
       </section>
       <section>
@@ -56,12 +51,12 @@ function Terms() {
         <p>
           The Free plan costs nothing. Pro is a subscription billed monthly or
           yearly in Indian rupees at the prices on the{' '}
-          <Link to="/pricing">pricing page</Link>. Razorpay processes payments;
-          we never see or store your card details. A subscription renews
+          <a href="/pricing">pricing page</a>. Razorpay processes payments; we
+          never see or store your card details. A subscription renews
           automatically until you cancel it. Cancellation, failed payments and
           refunds work as described in our{' '}
-          <Link to="/refunds">cancellation and refund policy</Link>. We will
-          give at least 30 days’ notice by email before changing the price of a
+          <a href="/refunds">cancellation and refund policy</a>. We will give at
+          least 30 days’ notice by email before changing the price of a
           subscription you already have.
         </p>
       </section>

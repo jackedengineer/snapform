@@ -22,6 +22,9 @@ const messages = {
   REPLY_LIMIT_REACHED:
     'Your workspace has sent 50 replies in 24 hours, the most Snapform allows. Try again later.',
   NOT_FOUND: 'This enquiry has been deleted.',
+  CALLS_UNAVAILABLE:
+    'Picking a call time isn’t available right now. Untick it to send your reply.',
+  CALL_STARTED: 'This call has already started.',
 };
 const send = (method: string, body: unknown) => ({
   method,
@@ -65,4 +68,11 @@ export const undoReply = (workspaceId: string, id: string, replyId: string) =>
     { method: 'DELETE' },
     (value) => replyUndoSchema.parse(value).undone,
     messages,
+  );
+export const cancelCall = (workspaceId: string, id: string, callId: string) =>
+  request(
+    `${enquiryPath(workspaceId, id)}/calls/${encodeURIComponent(callId)}`,
+    { method: 'DELETE' },
+    () => true,
+    { ...messages, CALLS_UNAVAILABLE: 'Calls can’t be cancelled right now.' },
   );

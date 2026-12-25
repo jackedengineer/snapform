@@ -84,6 +84,14 @@ BEGIN
   WHERE status IN('pending','sending','needs_action');
  END IF;
 END $replies$;
+-- Nor calls, before migration 0051.
+DO $calls$
+BEGIN
+ IF to_regclass('public.call_email') IS NOT NULL THEN
+  UPDATE public.call_email SET status='cancelled',reason='superseded',lease_token=NULL,lease_until=NULL,updated_at=clock_timestamp()
+  WHERE status IN('pending','sending','needs_action');
+ END IF;
+END $calls$;
 SELECT 'SNAPFORM_RESTORE_QUARANTINED';
 COMMIT;`);
     if (!output.trim().split('\n').includes('SNAPFORM_RESTORE_QUARANTINED'))

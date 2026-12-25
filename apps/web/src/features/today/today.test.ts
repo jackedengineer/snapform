@@ -3,10 +3,10 @@ import type { Today, WaitingEnquiry } from '@snapform/contracts/enquiries';
 import {
   apply,
   dayStart,
+  dayTime,
   headline,
   pick,
   replyTime,
-  returnTime,
   statusOf,
   tomorrowMorning,
 } from './today';
@@ -111,13 +111,13 @@ it('uses the reader’s own morning and midnight', () => {
   );
   expect(dayStart(evening)).toBe(new Date(2026, 11, 31).toISOString());
 });
-it('names when someone comes back without a date when a day will do', () => {
+it('names a moment without a date when a day will do', () => {
   const now = new Date(2026, 11, 24, 15, 0);
   const until = (day: number, hour: number) =>
-    returnTime(new Date(2026, 11, day, hour, 0).toISOString(), now, 'en-GB');
-  expect(until(24, 18)).toBe('Back today at 18:00');
-  expect(until(25, 9)).toBe('Back tomorrow at 09:00');
-  expect(until(29, 9)).toBe('Back Tue 29 Dec at 09:00');
+    dayTime(new Date(2026, 11, day, hour, 0).toISOString(), now, 'en-GB');
+  expect(until(24, 18)).toBe('today at 18:00');
+  expect(until(25, 9)).toBe('tomorrow at 09:00');
+  expect(until(29, 9)).toBe('Tue 29 Dec at 09:00');
 });
 it('describes a reply only as far as is known', () => {
   const done = (status: 'pending' | 'accepted' | 'delivered' | 'complained') =>

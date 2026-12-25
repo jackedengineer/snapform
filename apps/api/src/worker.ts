@@ -9,6 +9,7 @@ import {
 } from './request-observation.ts';
 import { publicFormRoutes } from './public-form.ts';
 import { intakeConfigRoutes } from './intake-config.ts';
+import { callRoutes } from './calls.ts';
 import { intakeRoutes } from './intake-routes.ts';
 import { handleIntakeFile, matchIntakeFileRoute } from './intake-files.ts';
 import { authFailure, checkAuthRequest } from './auth-boundary.ts';
@@ -60,6 +61,7 @@ app.get('/api/v1/features', (_req, res) =>
 );
 app.use(authRoutes);
 app.use(publicFormRoutes);
+app.use(callRoutes);
 app.use(intakeRoutes);
 app.use(intakeConfigRoutes);
 app.post(

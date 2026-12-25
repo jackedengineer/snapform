@@ -40,6 +40,8 @@ const entities: Record<string, string> = {
 };
 export const escape = (value: string) =>
   value.replace(/[&<>"']/g, (character) => entities[character]);
+export const button = (link: string, label: string) =>
+  `<a href="${escape(link)}" style="display:inline-block;padding:12px 20px;border-radius:10px;background:#2B4CFF;color:#FFFFFF;font-weight:600;text-decoration:none">${label}</a>`;
 export async function boundedJson(response: Response): Promise<unknown> {
   if (!response.body) throw Error('Missing provider response');
   const reader = response.body.getReader(),

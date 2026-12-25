@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { formatRelativeTime } from '@snapform/contracts/response-display';
 import type { Today } from '@snapform/contracts/enquiries';
-import { replyTime, returnTime, statusOf } from './today';
+import { NextCalls } from './NextCalls';
+import { dayTime, replyTime, statusOf } from './today';
 type Entry = Today['later'][number] | Today['done'][number];
 const mac =
   typeof navigator !== 'undefined' && /Mac|iP/.test(navigator.userAgent);
@@ -42,6 +43,7 @@ export function TodayLists({
   canAnswer,
   onOpen,
   onPutBack,
+  onCancelled,
   workspaceId,
 }: {
   today: Today;
@@ -49,12 +51,21 @@ export function TodayLists({
   canAnswer: boolean;
   onOpen: (id: string, animate: boolean) => void;
   onPutBack: (entry: Entry) => Promise<void>;
+  onCancelled: (gone: boolean) => Promise<unknown>;
   workspaceId: string;
 }) {
   const { waiting, waitingCount, later, done, week } = today,
     now = new Date();
   return (
     <aside className="today-side" aria-label="Your enquiries">
+      {today.calls && today.calls.next.length > 0 && (
+        <NextCalls
+          calls={today.calls.next}
+          workspaceId={workspaceId}
+          canAnswer={canAnswer}
+          onCancelled={onCancelled}
+        />
+      )}
       {waiting.length > 1 && (
         <section>
           <h2>Waiting</h2>
@@ -109,7 +120,7 @@ export function TodayLists({
             {later.map((item) => (
               <li key={item.id} style={row('later', item.id)}>
                 <b dir="auto">{item.respondent ?? nobody}</b>
-                <span>{returnTime(item.until, now)}</span>
+                <span>Back {dayTime(item.until, now)}</span>
                 {canAnswer && <PutBack entry={item} onPutBack={onPutBack} />}
               </li>
             ))}

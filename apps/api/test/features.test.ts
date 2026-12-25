@@ -10,8 +10,13 @@ it('says each AI feature is off unless it is switched on with a key', async () =
   expect(await response.json()).toEqual({
     formBuilding: expect.any(Boolean),
     enquiryAssistant: expect.any(Boolean),
+    callTimes: expect.any(Boolean),
   });
-  const off = { formBuilding: false, enquiryAssistant: false };
+  const off = {
+    formBuilding: false,
+    enquiryAssistant: false,
+    callTimes: false,
+  };
   expect(
     featuresBody({ AI_FORM_BUILDING: 'on', AI_ENQUIRY_ASSISTANT: 'on' }),
   ).toEqual(off);

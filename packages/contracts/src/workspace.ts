@@ -7,6 +7,7 @@ const permissions = {
   'forms.write': ['owner', 'editor'],
   'enquiries.answer': ['owner', 'editor'],
   'assistant.manage': ['owner'],
+  'calls.manage': ['owner'],
   'responses.export': ['owner', 'editor'],
   'integrations.manage': ['owner', 'editor'],
   'integrations.read': ['owner', 'editor'],

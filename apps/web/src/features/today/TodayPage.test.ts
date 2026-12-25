@@ -112,3 +112,37 @@ it('offers to prepare replies only to the owner who can turn it on', () => {
   expect(render(data)).not.toContain(offer);
   expect(render(data)).not.toContain('Claude');
 });
+const call = {
+  id: 'ben',
+  formId: 'form',
+  formTitle: 'Website enquiry',
+  submittedAt: '2026-12-24T08:00:00.000Z',
+  respondent: 'Ben',
+  callId: 'one',
+  startsAt: '2030-01-07T09:00:00.000Z',
+  endsAt: '2030-01-07T09:30:00.000Z',
+  place: 'https://meet.example.com/ben',
+};
+it('offers a call and lists the next ones once hours are set', () => {
+  const page = render({ ...data, calls: { ready: true, next: [call] } });
+  expect(page).toContain('Let them pick a time for a call');
+  expect(page).toContain('href="https://meet.example.com/ben"');
+  expect(page).toContain('Cancel the call with Ben');
+  // Nothing goes out with call times unless the button says so.
+  expect(page).not.toContain('Send with call times');
+});
+it('never turns another kind of place into a link', () => {
+  const place = 'javascript:alert(1)';
+  const page = render({
+    ...data,
+    calls: { ready: true, next: [{ ...call, place }] },
+  });
+  expect(page).toContain(place);
+  expect(page).not.toContain(`href="${place}`);
+});
+it('points the owner, and only the owner, at setting hours', () => {
+  const calls = { ready: false, next: [] };
+  expect(render({ ...data, calls })).toContain('Set your call hours');
+  for (const page of [render(data), render({ ...data, role: 'editor', calls })])
+    expect(page).not.toMatch(/call hours|Let them pick/);
+});

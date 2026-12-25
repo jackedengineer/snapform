@@ -19,6 +19,7 @@ const paths = {
   brief: `${base}/enquiries/${response}/brief`,
   replies: `${base}/enquiries/${response}/replies`,
   reply: `${base}/enquiries/${response}/replies/${reply}`,
+  call: `${base}/enquiries/${response}/calls/${reply}`,
 };
 const page = {
   role: 'owner' as const,
@@ -47,6 +48,7 @@ function serve(overrides: Partial<EnquiryCommands> = {}) {
     undo: vi.fn(async () => ({ undone: true })),
     sendSoon: vi.fn(),
     brief: vi.fn(async () => ({ state: 'none' as const })),
+    cancelCall: vi.fn(async () => {}),
     ...overrides,
   };
   current = commands;
@@ -82,6 +84,7 @@ it('requires a signed-in person for every enquiry route', async () => {
     [paths.state, 'PUT'],
     [paths.replies, 'POST'],
     [paths.reply, 'DELETE'],
+    [paths.call, 'DELETE'],
     [paths.brief, 'POST'],
   ]) {
     expect(isPrivatePath(path)).toBe(true);
@@ -103,6 +106,8 @@ it('requires a signed-in person for every enquiry route', async () => {
     `${paths.today}/more`,
     `${paths.reply}/again`,
     `${paths.brief}/${reply}`,
+    `${paths.call}/again`,
+    `${base}/enquiries/${response}/calls`,
   ])
     expect(matchEnquiryRoute(path)).toBeNull();
 });
@@ -211,4 +216,27 @@ it('treats a time that has passed as invalid input', async () => {
   });
   expect(result.status).toBe(422);
   expect(await result.json()).toEqual({ error: { code: 'INVALID_TIME' } });
+});
+it('cancels a call, and says when it can’t', async () => {
+  const { call, commands } = serve();
+  const done = await call(paths.call, 'DELETE');
+  expect([done.status, await done.json()]).toEqual([200, { cancelled: true }]);
+  expect(commands.cancelCall).toHaveBeenCalledWith(workspace, response, reply);
+  for (const [problem, status, code] of [
+    ['CALL_NOT_FOUND', 404, 'NOT_FOUND'],
+    ['CALL_STARTED', 409, 'CALL_STARTED'],
+    ['FORBIDDEN', 403, 'FORBIDDEN'],
+  ] as const) {
+    const refused = await serve({
+      cancelCall: vi.fn(async () => {
+        throw Error(problem);
+      }),
+    }).call(paths.call, 'DELETE');
+    expect([refused.status, await refused.json()]).toEqual([
+      status,
+      { error: { code } },
+    ]);
+  }
+  const off = await serve({ cancelCall: null }).call(paths.call, 'DELETE');
+  expect(off.status).toBe(409);
 });
