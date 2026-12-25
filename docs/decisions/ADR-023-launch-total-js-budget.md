@@ -1,6 +1,8 @@
 # ADR-023: Total JavaScript ceiling for the public-launch screens
 
 Status: accepted by the user on 13 November 2026, during public-launch work.
+The 250 KiB ceiling is superseded by [ADR-033](ADR-033-app-js-budget.md); the
+rest stands.
 
 ADR-022 capped all emitted client JavaScript, including mutually exclusive lazy
 routes, at 230 KiB gzip. That ceiling was set before billing, pricing, team
