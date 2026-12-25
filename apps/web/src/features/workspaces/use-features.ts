@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 type Features = {
   formBuilding: boolean;
+  formChanges: boolean;
   enquiryAssistant: boolean;
   callTimes: boolean;
 };
@@ -19,6 +20,7 @@ export async function fetchFeatures(): Promise<Features> {
   const on = new Map(Object.entries(body ?? {}));
   return {
     formBuilding: on.get('formBuilding') === true,
+    formChanges: on.get('formChanges') === true,
     enquiryAssistant: on.get('enquiryAssistant') === true,
     callTimes: on.get('callTimes') === true,
   };

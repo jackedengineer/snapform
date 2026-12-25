@@ -11,17 +11,30 @@ const messages = {
   'too-short': 'Tell me a little more: who you are and what you need to know.',
   'too-long': 'That’s more than I can read at once. Shorten it a little.',
   unauthenticated: 'Sign in again to continue.',
-  forbidden: 'Your workspace role doesn’t allow new forms.',
-  busy: 'That’s a lot of forms at once. Wait a minute, then try again.',
+  forbidden: 'Your workspace role doesn’t allow this.',
+  busy: 'That’s a lot at once. Wait a minute, then try again.',
   unavailable: 'Building from a description isn’t available right now.',
   refused:
     'I can only build forms. Describe what you need to know from a client.',
   failed: 'Couldn’t build it this time. Your description is still here.',
   stopped: 'Stopped. Your description is still here.',
+  'too-large': 'This form is too long for me to change in one go.',
 } as const;
+// The same failures, said about a form that already exists.
+const changes: Record<keyof typeof messages, string> = {
+  ...messages,
+  'too-short': 'Say what should change.',
+  unavailable: 'Changing a form by asking isn’t available right now.',
+  refused: 'I can only change this form. Say what to add, remove or reword.',
+  failed: 'Couldn’t change it this time. Your form is as it was.',
+  stopped: 'Stopped. Your form is as it was.',
+};
 export class BuildError extends Error {
-  constructor(readonly code: keyof typeof messages) {
-    super(messages[code]);
+  constructor(
+    readonly code: keyof typeof messages,
+    change = false,
+  ) {
+    super((change ? changes : messages)[code]);
   }
 }
 
@@ -94,26 +107,45 @@ const notesOf = (value: unknown): BuildNote[] =>
  * the form after each question Claude writes; the promise settles with the
  * finished form and its notes, or a BuildError that says what to do.
  */
-export async function buildFromDescription(
+export const buildFromDescription = (
   workspaceId: string,
   description: string,
-  options: {
-    onDraft: (definition: FormDefinition) => void;
-    signal?: AbortSignal;
-  },
+  options: Options,
+) => ask(workspaceId, description, options);
+
+/**
+ * Asks the API to change the form in the editor. `onDraft` gets the form
+ * after each change Claude makes; nothing is saved by the API, so a failure
+ * or a stop leaves the owner's form for the caller to put back.
+ */
+export const changeForm = (
+  workspaceId: string,
+  request: string,
+  form: FormDefinition,
+  options: Options,
+) => ask(workspaceId, request, options, form);
+
+type Options = {
+  onDraft: (definition: FormDefinition) => void;
+  signal?: AbortSignal;
+};
+async function ask(
+  workspaceId: string,
+  words: string,
+  options: Options,
+  form?: FormDefinition,
 ): Promise<Built> {
-  const input = buildRequestSchema.safeParse({ request: description.trim() });
+  const fail = (code: BuildError['code']) => new BuildError(code, !!form);
+  const input = buildRequestSchema.safeParse({ request: words.trim() });
   if (!input.success)
-    throw new BuildError(
-      description.trim().length < 3 ? 'too-short' : 'too-long',
-    );
+    throw fail(words.trim().length < 3 ? 'too-short' : 'too-long');
   try {
     const response = await fetch(
-      `/api/v1/workspaces/${workspaceId}/forms/build`,
+      `/api/v1/workspaces/${workspaceId}/forms/${form ? 'change' : 'build'}`,
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(input.data),
+        body: JSON.stringify(form ? { ...input.data, form } : input.data),
         credentials: 'same-origin',
         cache: 'no-store',
         redirect: 'error',
@@ -122,12 +154,13 @@ export async function buildFromDescription(
           : AbortSignal.timeout(90000),
       },
     );
-    if (response.status === 401) throw new BuildError('unauthenticated');
+    if (response.status === 401) throw fail('unauthenticated');
     if (response.status === 403 || response.status === 404)
-      throw new BuildError('forbidden');
-    if (response.status === 429) throw new BuildError('busy');
-    if (response.status === 503) throw new BuildError('unavailable');
-    if (!response.ok || !response.body) throw new BuildError('failed');
+      throw fail('forbidden');
+    if (response.status === 413) throw fail('too-large');
+    if (response.status === 429) throw fail('busy');
+    if (response.status === 503) throw fail('unavailable');
+    if (!response.ok || !response.body) throw fail('failed');
     const read = serverEvents();
     const decoder = new TextDecoder();
     const reader = response.body.getReader();
@@ -138,7 +171,7 @@ export async function buildFromDescription(
         decoder.decode(value, { stream: true }),
       )) {
         if (event === 'error')
-          throw new BuildError(
+          throw fail(
             data &&
               typeof data === 'object' &&
               'code' in data &&
@@ -153,10 +186,10 @@ export async function buildFromDescription(
           return { definition: parsed.data, notes: notesOf(data) };
       }
     }
-    throw new BuildError('failed');
+    throw fail('failed');
   } catch (error) {
-    if (options.signal?.aborted) throw new BuildError('stopped');
+    if (options.signal?.aborted) throw fail('stopped');
     if (error instanceof BuildError) throw error;
-    throw new BuildError('failed');
+    throw fail('failed');
   }
 }
