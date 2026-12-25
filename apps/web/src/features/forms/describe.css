@@ -1,144 +1,131 @@
-.describe-form {
-  margin: 28px 0 8px;
-  padding: 24px;
-  border: 1px solid var(--border-default);
-  border-radius: 16px;
-  background: white;
+/* The forms page's one question, set straight on the sky. */
+.ask-form {
+  max-width: 800px;
 }
-.describe-form h2 {
-  font-size: 22px;
-  font-weight: 600;
-  letter-spacing: -0.5px;
-  margin: 0 0 14px;
+.ask-grow {
+  display: grid;
 }
-.describe-form textarea {
-  min-height: 112px;
-  font-size: 16px;
-  line-height: 1.5;
-  border-radius: 10px;
+/* A hidden copy of the words sets the height, so the box grows as you type. */
+.ask-grow::after {
+  content: attr(data-value) ' ';
+  visibility: hidden;
+  white-space: pre-wrap;
 }
-.describe-actions {
+.app-shell .shelf-page .ask,
+.ask-grow::after {
+  grid-area: 1 / 1;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  /* The words start large and ease down as the sentence grows (--n letters). */
+  font-size: max(20px, calc(clamp(34px, 6vw, 54px) - var(--n, 0) * 0.2px));
+  font-weight: 560;
+  line-height: min(1.4, calc(1.08 + var(--n, 0) * 0.001));
+  letter-spacing: -0.045em;
+  overflow-wrap: anywhere;
+  color: var(--on, var(--text-primary));
+}
+textarea.ask {
+  overflow: hidden;
+  background: none;
+  outline: 0;
+  resize: none;
+  caret-color: var(--on, var(--action-primary));
+}
+.ask::placeholder {
+  color: inherit;
+  opacity: 0.62;
+}
+.ask-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  margin-top: 12px;
+  gap: 8px;
+  min-height: 48px;
+  margin-top: 24px;
 }
-.describe-actions p,
-.describe-privacy,
-.describe-status {
-  color: var(--text-secondary);
+.ask-row p,
+.ask-note {
+  max-width: 52ch;
+  margin: 0 0 0 8px;
+  color: var(--on-2, var(--text-secondary));
   font-size: 13px;
-  line-height: 1.5;
+  line-height: 1.45;
+}
+.ask-note {
+  margin: 16px 0 0;
+}
+/* An error keeps its own red on its own pale box, whatever the sky. */
+.ask-note[role] {
+  color: var(--status-danger);
+}
+.chip,
+.ask-go {
+  min-height: 44px;
   margin: 0;
+  padding: 0 18px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--glass, rgb(255 255 255 / 0.62));
+  color: var(--on, var(--text-primary));
+  font-size: 15px;
+  font-weight: 500;
+  transition: var(--motion-fast) var(--ease-standard);
 }
-.describe-privacy {
-  color: var(--text-muted);
-  font-size: 12px;
-  margin-top: 14px;
+.ask-go {
+  min-height: 48px;
+  padding: 0 22px;
+  background: var(--action-primary);
+  color: #fff;
+  font-weight: 600;
+  animation: rise var(--motion-normal) var(--ease-standard);
 }
-.describe-message {
-  margin: 12px 0 0;
+:is(.chip, .ask-go):active {
+  scale: 0.97;
 }
-.describe-stopped {
-  color: var(--text-secondary);
-  font-size: 13px;
+:is(.chip, .ask-go):disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
-.describe-asked {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-  padding-bottom: 14px;
-  border-bottom: 1px solid var(--border-default);
+@media (hover: hover) {
+  .chip:hover:enabled {
+    background: #fff;
+    color: var(--text-primary);
+  }
+  .ask-go:hover:enabled {
+    background: var(--action-hover);
+  }
 }
-.describe-asked p {
-  margin: 0;
+/* What Vicky wrote: each question, then what it is and what it offers. */
+.ask-card {
+  margin-top: 24px;
+  padding: 8px 24px 16px;
+  border-radius: var(--radius-panel);
+  background: #fff;
   color: var(--text-secondary);
   font-size: 14px;
   line-height: 1.5;
   overflow-wrap: anywhere;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
 }
-.describe-status {
-  margin-top: 14px;
-  font-variant-numeric: tabular-nums;
-}
-.describe-draft h3 {
+.ask-card h2 {
+  margin: 14px 0 0;
   font-size: 18px;
-  font-weight: 600;
-  margin: 18px 0 4px;
 }
-.describe-draft ol {
+.ask-card :is(ol, ul) {
   list-style: none;
   margin: 8px 0 0;
   padding: 0;
 }
-.describe-draft li,
-.describe-notes li {
-  display: grid;
-  gap: 2px;
+.ask-card li {
   padding: 10px 0;
-  border-top: 1px solid var(--border-default);
-  font-size: 14px;
+  border-bottom: 1px solid var(--border-default);
+  animation: rise var(--motion-normal) var(--ease-standard) both;
 }
-.describe-draft li:first-child {
-  border-top: 0;
-}
-.describe-question {
-  font-weight: 550;
-  overflow-wrap: anywhere;
-}
-.describe-type,
-.describe-options {
-  color: var(--text-secondary);
-  font-size: 12px;
-  overflow-wrap: anywhere;
-}
-.describe-notes {
-  list-style: none;
-  margin: 12px 0 0;
-  padding: 0;
-}
-.describe-notes li {
+.ask-card :is(h2, b) {
   display: block;
-  line-height: 1.5;
-  color: var(--text-secondary);
-}
-.describe-notes strong {
   color: var(--text-primary);
-  font-weight: 600;
-}
-.describe-done {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin-top: 18px;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .describe-draft li,
-  .describe-draft h3 {
-    animation: rise 200ms ease-out both;
-  }
-}
-@media (max-width: 640px) {
-  .describe-form {
-    padding: 18px;
-    margin-top: 20px;
-  }
-  .describe-form h2 {
-    font-size: 20px;
-  }
-  .describe-actions,
-  .describe-done {
-    flex-direction: column;
-    align-items: stretch;
-  }
-  .describe-actions .button,
-  .describe-done .button {
-    width: 100%;
-  }
+  font-weight: 550;
 }

@@ -25,6 +25,23 @@ export class BuildError extends Error {
   }
 }
 
+/**
+ * Runs one job at a time. A job offered while another is still going is
+ * dropped, so two quick presses start one build, not two.
+ */
+export function oneAtATime() {
+  let busy = false;
+  return async (job: () => Promise<void>) => {
+    if (busy) return;
+    busy = true;
+    try {
+      await job();
+    } finally {
+      busy = false;
+    }
+  };
+}
+
 /** Reads `event:`/`data:` server-sent events from text chunks split anywhere. */
 export function serverEvents() {
   let buffer = '';

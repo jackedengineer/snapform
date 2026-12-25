@@ -1,24 +1,33 @@
 import type { Block, FormDefinition } from '@snapform/contracts/form';
 
 // Picker copy is for the form owner; each form's own title faces respondents.
+// `chip` names the example on the forms page and `ask` is what it types there.
 export const starters = [
   {
     id: 'agency',
+    chip: 'A new project',
+    ask: 'What a new client wants from their project, their budget, when they’d like to start and who decides',
     title: 'Agency project enquiry',
     description: 'Service, budget, start date and who decides.',
   },
   {
     id: 'coach',
+    chip: 'A coaching call',
+    ask: 'What someone wants to change before a coaching call, how ready they are and what they can invest',
     title: 'Coaching application',
     description: 'Goals, readiness, format and investment.',
   },
   {
     id: 'consultant',
+    chip: 'A discovery call',
+    ask: 'A client’s situation, the outcome they want, their timing and their budget before a discovery call',
     title: 'Consultant discovery',
     description: 'Situation, outcome, timing and budget.',
   },
   {
     id: 'startup',
+    chip: 'A demo request',
+    ask: 'Who is asking for a demo: their team size, what they’d use it for and how soon',
     title: 'Demo request',
     description: 'Team size, use case and timing.',
   },

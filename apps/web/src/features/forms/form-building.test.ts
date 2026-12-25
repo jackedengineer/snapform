@@ -4,6 +4,7 @@ import {
   BuildError,
   buildFromDescription,
   serverEvents,
+  oneAtATime,
 } from './form-building';
 import { newBlankDefinition } from './new-form';
 
@@ -129,4 +130,31 @@ describe('buildFromDescription', () => {
     }).catch((error: unknown) => error);
     expect((failure as BuildError).code).toBe('stopped');
   });
+});
+
+it('starts one build when the button is pressed twice in a hurry', async () => {
+  const single = oneAtATime();
+  let finish = () => {};
+  const started: number[] = [];
+  const job = (n: number) => () => {
+    started.push(n);
+    return new Promise<void>((resolve) => (finish = resolve));
+  };
+  const first = single(job(1));
+  await single(job(2));
+  expect(started).toEqual([1]);
+  finish();
+  await first;
+  // Once the first has finished, building again works.
+  void single(job(3));
+  expect(started).toEqual([1, 3]);
+});
+it('builds again after a build that failed', async () => {
+  const single = oneAtATime();
+  await expect(
+    single(() => Promise.reject(new Error('synthetic'))),
+  ).rejects.toThrow('synthetic');
+  let ran = false;
+  await single(async () => void (ran = true));
+  expect(ran).toBe(true);
 });
