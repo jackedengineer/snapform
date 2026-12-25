@@ -169,8 +169,8 @@ export function DescribeForm({
             </button>
           </div>
           <p className="describe-privacy">
-            Your description is sent to Anthropic, our AI provider, to write the
-            form. Snapform doesn’t keep it.
+            Vicky, Snapform’s AI assistant, writes the form. Your description is
+            sent to Anthropic, our AI provider. Snapform doesn’t keep it.
           </p>
         </form>
       ) : (
@@ -192,8 +192,8 @@ export function DescribeForm({
               ? phase.slow
                 ? 'This is taking longer than usual. Keep waiting, or start from an example below.'
                 : draft
-                  ? `Writing question ${count + 1}…`
-                  : 'Writing your form…'
+                  ? `Vicky is writing question ${count + 1}…`
+                  : 'Vicky is writing your form…'
               : phase.name === 'saving'
                 ? 'Saving your form…'
                 : `${count} ${count === 1 ? 'question' : 'questions'} on ${

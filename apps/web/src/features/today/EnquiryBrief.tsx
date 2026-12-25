@@ -56,7 +56,7 @@ export function EnquiryBrief({
     <div className="today-brief" aria-busy={!brief}>
       <p role="status" className={brief ? 'visually-hidden' : 'today-reading'}>
         {!brief
-          ? 'Claude is reading their answers…'
+          ? 'Vicky is reading their answers…'
           : watched && 'The summary and reply are ready.'}
       </p>
       {brief && (
@@ -65,7 +65,7 @@ export function EnquiryBrief({
             <Claim key={index} line={line} rows={rows} />
           ))}
           <p className="today-to">
-            Read by Claude. Open a line to see their own words.
+            Read by Vicky. Open a line to see their own words.
           </p>
         </div>
       )}

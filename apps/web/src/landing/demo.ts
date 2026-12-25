@@ -141,7 +141,7 @@ function timeTaken(ms: number) {
 }
 
 function wayButton([icon, label]: readonly [Icon, string], n: number) {
-  const note = ['Claude’s pick', 'Or this'][n];
+  const note = ['Vicky’s pick', 'Or this'][n];
   return `<button type="button" data-way="${n}"><svg viewBox="0 0 24 24" aria-hidden="true">${icons[icon]}</svg><span><b>${label}</b>${note ? `<small>${note}</small>` : ''}</span></button>`;
 }
 const ownWay = wayButton(['own', 'Your version'], 2);
