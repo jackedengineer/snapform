@@ -1,0 +1,915 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="30 0 340 400">
+  <g id="reading" transform="translate(400) scale(-1 1)">
+    <g transform="translate(176 118) rotate(128) scale(0.87)">
+      <path
+        d="M0-2C36-3 50-8 74-9C102-10 120-5 120 0C120 6 101 9 74 7.6C53 6 36 3 0 2Z"
+        fill="currentColor"
+      />
+      <path
+        d="M4 0H112"
+        stroke="#7C86A0"
+        stroke-width="1.6"
+        stroke-linecap="round"
+        fill="none"
+      />
+    </g>
+    <g transform="translate(181 123) rotate(141) scale(1.05)">
+      <path
+        d="M0-2C36-3 50-8 74-9C102-10 120-5 120 0C120 6 101 9 74 7.6C53 6 36 3 0 2Z"
+        fill="currentColor"
+      />
+      <path
+        d="M4 0H112"
+        stroke="#7C86A0"
+        stroke-width="1.6"
+        stroke-linecap="round"
+        fill="none"
+      />
+    </g>
+    <g transform="translate(176 128) rotate(153) scale(1.15)">
+      <path
+        d="M0-2C36-3 50-8 74-9C102-10 120-5 120 0C120 6 101 9 74 7.6C53 6 36 3 0 2Z"
+        fill="currentColor"
+      />
+      <path
+        d="M4 0H112"
+        stroke="#7C86A0"
+        stroke-width="1.6"
+        stroke-linecap="round"
+        fill="none"
+      />
+    </g>
+    <g transform="translate(176 138) rotate(177) scale(1.08)">
+      <path
+        d="M0-2C36-3 50-8 74-9C102-10 120-5 120 0C120 6 101 9 74 7.6C53 6 36 3 0 2Z"
+        fill="currentColor"
+      />
+      <path
+        d="M4 0H112"
+        stroke="#7C86A0"
+        stroke-width="1.6"
+        stroke-linecap="round"
+        fill="none"
+      />
+    </g>
+    <g transform="translate(181 143) rotate(189) scale(0.97)">
+      <path
+        d="M0-2C36-3 50-8 74-9C102-10 120-5 120 0C120 6 101 9 74 7.6C53 6 36 3 0 2Z"
+        fill="currentColor"
+      />
+      <path
+        d="M4 0H112"
+        stroke="#7C86A0"
+        stroke-width="1.6"
+        stroke-linecap="round"
+        fill="none"
+      />
+    </g>
+    <g transform="translate(176 148) rotate(201) scale(0.82)">
+      <path
+        d="M0-2C36-3 50-8 74-9C102-10 120-5 120 0C120 6 101 9 74 7.6C53 6 36 3 0 2Z"
+        fill="currentColor"
+      />
+      <path
+        d="M4 0H112"
+        stroke="#7C86A0"
+        stroke-width="1.6"
+        stroke-linecap="round"
+        fill="none"
+      />
+    </g>
+    <g transform="translate(178 126) rotate(165) scale(1.2)">
+      <path
+        d="M0-2C36-3 50-8 74-9C102-10 120-5 120 0C120 6 101 9 74 7.6C53 6 36 3 0 2Z"
+      />
+      <path
+        d="M4 0H112"
+        stroke="#AEBBFF"
+        stroke-width="1.6"
+        stroke-linecap="round"
+        fill="none"
+      />
+    </g>
+    <path
+      d="M84 400C92 338 138 306 148 246C152 222 147 200 149 172C153 116 196 84 243 88C287 92 309 122 306 156C304 184 284 198 270 214C254 233 256 256 266 280C282 316 316 346 324 400Z"
+      fill="#D5DBE6"
+    />
+    <path
+      d="M84 400C92 338 138 306 148 246C152 222 147 200 149 172C151 146 160 128 173 114C168 170 184 206 180 252C175 312 140 346 134 400Z"
+      fill="#B3BCCC"
+    />
+    <path
+      d="M206 206C222 220 246 220 270 206C252 226 252 250 260 272C240 258 214 240 206 206Z"
+      fill="#F1F4F9"
+    />
+    <path
+      d="M176 300q9 10 18 0M204 286q9 10 18 0M232 302q9 10 18 0M164 336q9 10 18 0M194 326q9 10 18 0M224 338q9 10 18 0M254 330q9 10 18 0"
+      stroke="#9AA5B8"
+      stroke-width="2.4"
+      fill="none"
+      stroke-linecap="round"
+    />
+    <path
+      d="M284 172C300 184 322 182 338 184C328 199 300 202 280 192Z"
+      fill="#6E7B90"
+    />
+    <path
+      d="M286 124C322 118 356 138 360 178C361 192 357 202 351 206C349 192 340 183 322 181C304 179 290 178 280 172Z"
+      fill="#93A0B5"
+    />
+    <path
+      d="M286 124C322 118 356 138 360 178C350 156 326 142 290 146Z"
+      fill="#B4BFD0"
+    />
+    <path
+      d="M314 153q8 1 11 7"
+      stroke="#5B677B"
+      stroke-width="3.4"
+      fill="none"
+      stroke-linecap="round"
+    />
+    <path
+      d="M210 134C222 106 262 98 294 122C304 134 300 162 286 178C262 190 226 180 213 160C207 151 206 143 210 134Z"
+      fill="#F26A3D"
+    />
+    <path
+      d="M286 178C262 190 226 180 213 160C240 170 268 168 296 150C296 162 292 171 286 178Z"
+      fill="#D94F27"
+    />
+    <path
+      d="M285 125C300 122 312 126 316 134C312 146 302 152 290 153C292 143 290 133 285 125Z"
+      fill="#F7C04A"
+    />
+    <circle cx="254" cy="139" r="31" fill="#fff" fill-opacity=".34" />
+    <circle cx="254" cy="139" r="18" fill="#FFF6E8" />
+    <circle cx="258" cy="144" r="11.5" fill="#6B3A1C" />
+    <circle cx="258" cy="144" r="7" fill="#13151A" />
+    <circle cx="262" cy="139.5" r="3.4" fill="#fff" />
+    <path
+      d="M235 139C240 117 268 117 273 139C264 134 244 134 235 139Z"
+      fill="#E45A2E"
+    />
+    <path
+      d="M235 139C244 134 264 134 273 139"
+      stroke="#13151A"
+      stroke-width="4.6"
+      fill="none"
+      stroke-linecap="round"
+    />
+    <circle
+      cx="254"
+      cy="139"
+      r="31"
+      fill="none"
+      stroke="#13151A"
+      stroke-width="7"
+    />
+    <path
+      d="M223 135L170 128"
+      stroke="#13151A"
+      stroke-width="7"
+      stroke-linecap="round"
+    />
+    <path
+      d="M283 128q9-9 21-5"
+      stroke="#13151A"
+      stroke-width="6"
+      fill="none"
+      stroke-linecap="round"
+    />
+    <path
+      d="M235 126q5-9 13-11"
+      stroke="#fff"
+      stroke-width="4"
+      fill="none"
+      stroke-linecap="round"
+      opacity=".9"
+    />
+  </g>
+  <g id="found" transform="translate(400) scale(-1 1)">
+    <g transform="translate(176 118) rotate(268) scale(0.87)">
+      <path
+        d="M0-2C36-3 50-8 74-9C102-10 120-5 120 0C120 6 101 9 74 7.6C53 6 36 3 0 2Z"
+        fill="currentColor"
+      />
+      <path
+        d="M4 0H112"
+        stroke="#7C86A0"
+        stroke-width="1.6"
+        stroke-linecap="round"
+        fill="none"
+      />
+    </g>
+    <g transform="translate(181 123) rotate(248) scale(1.05)">
+      <path
+        d="M0-2C36-3 50-8 74-9C102-10 120-5 120 0C120 6 101 9 74 7.6C53 6 36 3 0 2Z"
+        fill="currentColor"
+      />
+      <path
+        d="M4 0H112"
+        stroke="#7C86A0"
+        stroke-width="1.6"
+        stroke-linecap="round"
+        fill="none"
+      />
+    </g>
+    <g transform="translate(176 128) rotate(229) scale(1.15)">
+      <path
+        d="M0-2C36-3 50-8 74-9C102-10 120-5 120 0C120 6 101 9 74 7.6C53 6 36 3 0 2Z"
+        fill="currentColor"
+      />
+      <path
+        d="M4 0H112"
+        stroke="#7C86A0"
+        stroke-width="1.6"
+        stroke-linecap="round"
+        fill="none"
+      />
+    </g>
+    <g transform="translate(176 138) rotate(190) scale(1.08)">
+      <path
+        d="M0-2C36-3 50-8 74-9C102-10 120-5 120 0C120 6 101 9 74 7.6C53 6 36 3 0 2Z"
+        fill="currentColor"
+      />
+      <path
+        d="M4 0H112"
+        stroke="#7C86A0"
+        stroke-width="1.6"
+        stroke-linecap="round"
+        fill="none"
+      />
+    </g>
+    <g transform="translate(181 143) rotate(170) scale(0.97)">
+      <path
+        d="M0-2C36-3 50-8 74-9C102-10 120-5 120 0C120 6 101 9 74 7.6C53 6 36 3 0 2Z"
+        fill="currentColor"
+      />
+      <path
+        d="M4 0H112"
+        stroke="#7C86A0"
+        stroke-width="1.6"
+        stroke-linecap="round"
+        fill="none"
+      />
+    </g>
+    <g transform="translate(176 148) rotate(149) scale(0.82)">
+      <path
+        d="M0-2C36-3 50-8 74-9C102-10 120-5 120 0C120 6 101 9 74 7.6C53 6 36 3 0 2Z"
+        fill="currentColor"
+      />
+      <path
+        d="M4 0H112"
+        stroke="#7C86A0"
+        stroke-width="1.6"
+        stroke-linecap="round"
+        fill="none"
+      />
+    </g>
+    <g transform="translate(178 126) rotate(210) scale(1.2)">
+      <path
+        d="M0-2C36-3 50-8 74-9C102-10 120-5 120 0C120 6 101 9 74 7.6C53 6 36 3 0 2Z"
+      />
+      <path
+        d="M4 0H112"
+        stroke="#AEBBFF"
+        stroke-width="1.6"
+        stroke-linecap="round"
+        fill="none"
+      />
+    </g>
+    <path
+      d="M84 400C92 338 138 306 148 246C152 222 147 200 149 172C153 116 196 84 243 88C287 92 309 122 306 156C304 184 284 198 270 214C254 233 256 256 266 280C282 316 316 346 324 400Z"
+      fill="#D5DBE6"
+    />
+    <path
+      d="M84 400C92 338 138 306 148 246C152 222 147 200 149 172C151 146 160 128 173 114C168 170 184 206 180 252C175 312 140 346 134 400Z"
+      fill="#B3BCCC"
+    />
+    <path
+      d="M206 206C222 220 246 220 270 206C252 226 252 250 260 272C240 258 214 240 206 206Z"
+      fill="#F1F4F9"
+    />
+    <path
+      d="M176 300q9 10 18 0M204 286q9 10 18 0M232 302q9 10 18 0M164 336q9 10 18 0M194 326q9 10 18 0M224 338q9 10 18 0M254 330q9 10 18 0"
+      stroke="#9AA5B8"
+      stroke-width="2.4"
+      fill="none"
+      stroke-linecap="round"
+    />
+    <path
+      d="M284 172C300 184 322 182 338 184C328 199 300 202 280 192Z"
+      fill="#6E7B90"
+    />
+    <path
+      d="M286 124C322 118 356 138 360 178C361 192 357 202 351 206C349 192 340 183 322 181C304 179 290 178 280 172Z"
+      fill="#93A0B5"
+    />
+    <path
+      d="M286 124C322 118 356 138 360 178C350 156 326 142 290 146Z"
+      fill="#B4BFD0"
+    />
+    <path
+      d="M314 153q8 1 11 7"
+      stroke="#5B677B"
+      stroke-width="3.4"
+      fill="none"
+      stroke-linecap="round"
+    />
+    <path
+      d="M210 134C222 106 262 98 294 122C304 134 300 162 286 178C262 190 226 180 213 160C207 151 206 143 210 134Z"
+      fill="#F26A3D"
+    />
+    <path
+      d="M286 178C262 190 226 180 213 160C240 170 268 168 296 150C296 162 292 171 286 178Z"
+      fill="#D94F27"
+    />
+    <path
+      d="M285 125C300 122 312 126 316 134C312 146 302 152 290 153C292 143 290 133 285 125Z"
+      fill="#F7C04A"
+    />
+    <circle cx="254" cy="139" r="31" fill="#fff" fill-opacity=".34" />
+    <circle cx="254" cy="139" r="20" fill="#FFF6E8" />
+    <circle cx="257" cy="138" r="13.5" fill="#6B3A1C" />
+    <circle cx="257" cy="138" r="9" fill="#13151A" />
+    <circle cx="261" cy="133.5" r="3.4" fill="#fff" />
+    <path
+      d="M234 136C243 114 265 114 274 135"
+      stroke="#13151A"
+      stroke-width="4.6"
+      fill="none"
+      stroke-linecap="round"
+    />
+    <circle
+      cx="254"
+      cy="139"
+      r="31"
+      fill="none"
+      stroke="#13151A"
+      stroke-width="7"
+    />
+    <path
+      d="M223 135L170 128"
+      stroke="#13151A"
+      stroke-width="7"
+      stroke-linecap="round"
+    />
+    <path
+      d="M283 128q9-9 21-5"
+      stroke="#13151A"
+      stroke-width="6"
+      fill="none"
+      stroke-linecap="round"
+    />
+    <path
+      d="M235 126q5-9 13-11"
+      stroke="#fff"
+      stroke-width="4"
+      fill="none"
+      stroke-linecap="round"
+      opacity=".9"
+    />
+  </g>
+  <g id="unsure" transform="translate(400) scale(-1 1)">
+    <g transform="translate(176 118) rotate(112) scale(0.87)">
+      <path
+        d="M0-2C36-3 50-8 74-9C102-10 120-5 120 0C120 6 101 9 74 7.6C53 6 36 3 0 2Z"
+        fill="currentColor"
+      />
+      <path
+        d="M4 0H112"
+        stroke="#7C86A0"
+        stroke-width="1.6"
+        stroke-linecap="round"
+        fill="none"
+      />
+    </g>
+    <g transform="translate(181 123) rotate(124) scale(1.05)">
+      <path
+        d="M0-2C36-3 50-8 74-9C102-10 120-5 120 0C120 6 101 9 74 7.6C53 6 36 3 0 2Z"
+        fill="currentColor"
+      />
+      <path
+        d="M4 0H112"
+        stroke="#7C86A0"
+        stroke-width="1.6"
+        stroke-linecap="round"
+        fill="none"
+      />
+    </g>
+    <g transform="translate(176 128) rotate(136) scale(1.15)">
+      <path
+        d="M0-2C36-3 50-8 74-9C102-10 120-5 120 0C120 6 101 9 74 7.6C53 6 36 3 0 2Z"
+        fill="currentColor"
+      />
+      <path
+        d="M4 0H112"
+        stroke="#7C86A0"
+        stroke-width="1.6"
+        stroke-linecap="round"
+        fill="none"
+      />
+    </g>
+    <g transform="translate(176 138) rotate(160) scale(1.08)">
+      <path
+        d="M0-2C36-3 50-8 74-9C102-10 120-5 120 0C120 6 101 9 74 7.6C53 6 36 3 0 2Z"
+        fill="currentColor"
+      />
+      <path
+        d="M4 0H112"
+        stroke="#7C86A0"
+        stroke-width="1.6"
+        stroke-linecap="round"
+        fill="none"
+      />
+    </g>
+    <g transform="translate(181 143) rotate(174) scale(0.97)">
+      <path
+        d="M0-2C36-3 50-8 74-9C102-10 120-5 120 0C120 6 101 9 74 7.6C53 6 36 3 0 2Z"
+        fill="currentColor"
+      />
+      <path
+        d="M4 0H112"
+        stroke="#7C86A0"
+        stroke-width="1.6"
+        stroke-linecap="round"
+        fill="none"
+      />
+    </g>
+    <g transform="translate(176 148) rotate(232) scale(0.82)">
+      <path
+        d="M0-2C36-3 50-8 74-9C102-10 120-5 120 0C120 6 101 9 74 7.6C53 6 36 3 0 2Z"
+        fill="currentColor"
+      />
+      <path
+        d="M4 0H112"
+        stroke="#7C86A0"
+        stroke-width="1.6"
+        stroke-linecap="round"
+        fill="none"
+      />
+    </g>
+    <g transform="translate(178 126) rotate(148) scale(1.2)">
+      <path
+        d="M0-2C36-3 50-8 74-9C102-10 120-5 120 0C120 6 101 9 74 7.6C53 6 36 3 0 2Z"
+      />
+      <path
+        d="M4 0H112"
+        stroke="#AEBBFF"
+        stroke-width="1.6"
+        stroke-linecap="round"
+        fill="none"
+      />
+    </g>
+    <path
+      d="M84 400C92 338 138 306 148 246C152 222 147 200 149 172C153 116 196 84 243 88C287 92 309 122 306 156C304 184 284 198 270 214C254 233 256 256 266 280C282 316 316 346 324 400Z"
+      fill="#D5DBE6"
+    />
+    <path
+      d="M84 400C92 338 138 306 148 246C152 222 147 200 149 172C151 146 160 128 173 114C168 170 184 206 180 252C175 312 140 346 134 400Z"
+      fill="#B3BCCC"
+    />
+    <path
+      d="M206 206C222 220 246 220 270 206C252 226 252 250 260 272C240 258 214 240 206 206Z"
+      fill="#F1F4F9"
+    />
+    <path
+      d="M176 300q9 10 18 0M204 286q9 10 18 0M232 302q9 10 18 0M164 336q9 10 18 0M194 326q9 10 18 0M224 338q9 10 18 0M254 330q9 10 18 0"
+      stroke="#9AA5B8"
+      stroke-width="2.4"
+      fill="none"
+      stroke-linecap="round"
+    />
+    <path
+      d="M284 172C300 184 322 182 338 184C328 199 300 202 280 192Z"
+      fill="#6E7B90"
+    />
+    <path
+      d="M286 124C322 118 356 138 360 178C361 192 357 202 351 206C349 192 340 183 322 181C304 179 290 178 280 172Z"
+      fill="#93A0B5"
+    />
+    <path
+      d="M286 124C322 118 356 138 360 178C350 156 326 142 290 146Z"
+      fill="#B4BFD0"
+    />
+    <path
+      d="M314 153q8 1 11 7"
+      stroke="#5B677B"
+      stroke-width="3.4"
+      fill="none"
+      stroke-linecap="round"
+    />
+    <path
+      d="M210 134C222 106 262 98 294 122C304 134 300 162 286 178C262 190 226 180 213 160C207 151 206 143 210 134Z"
+      fill="#F26A3D"
+    />
+    <path
+      d="M286 178C262 190 226 180 213 160C240 170 268 168 296 150C296 162 292 171 286 178Z"
+      fill="#D94F27"
+    />
+    <path
+      d="M285 125C300 122 312 126 316 134C312 146 302 152 290 153C292 143 290 133 285 125Z"
+      fill="#F7C04A"
+    />
+    <circle cx="254" cy="139" r="31" fill="#fff" fill-opacity=".34" />
+    <circle cx="254" cy="139" r="18" fill="#FFF6E8" />
+    <circle cx="249" cy="135" r="11.5" fill="#6B3A1C" />
+    <circle cx="249" cy="135" r="7" fill="#13151A" />
+    <circle cx="253" cy="130.5" r="3.4" fill="#fff" />
+    <path
+      d="M236 136C243 116 265 116 272 135"
+      stroke="#13151A"
+      stroke-width="4.6"
+      fill="none"
+      stroke-linecap="round"
+    />
+    <circle
+      cx="254"
+      cy="139"
+      r="31"
+      fill="none"
+      stroke="#13151A"
+      stroke-width="7"
+    />
+    <path
+      d="M223 135L170 128"
+      stroke="#13151A"
+      stroke-width="7"
+      stroke-linecap="round"
+    />
+    <path
+      d="M283 128q9-9 21-5"
+      stroke="#13151A"
+      stroke-width="6"
+      fill="none"
+      stroke-linecap="round"
+    />
+    <path
+      d="M235 126q5-9 13-11"
+      stroke="#fff"
+      stroke-width="4"
+      fill="none"
+      stroke-linecap="round"
+      opacity=".9"
+    />
+  </g>
+  <g id="ready" transform="translate(400) scale(-1 1)">
+    <g transform="translate(176 118) rotate(138) scale(0.87)">
+      <path
+        d="M0-2C36-3 50-8 74-9C102-10 120-5 120 0C120 6 101 9 74 7.6C53 6 36 3 0 2Z"
+        fill="currentColor"
+      />
+      <path
+        d="M4 0H112"
+        stroke="#7C86A0"
+        stroke-width="1.6"
+        stroke-linecap="round"
+        fill="none"
+      />
+    </g>
+    <g transform="translate(181 123) rotate(150) scale(1.05)">
+      <path
+        d="M0-2C36-3 50-8 74-9C102-10 120-5 120 0C120 6 101 9 74 7.6C53 6 36 3 0 2Z"
+        fill="currentColor"
+      />
+      <path
+        d="M4 0H112"
+        stroke="#7C86A0"
+        stroke-width="1.6"
+        stroke-linecap="round"
+        fill="none"
+      />
+    </g>
+    <g transform="translate(176 128) rotate(162) scale(1.15)">
+      <path
+        d="M0-2C36-3 50-8 74-9C102-10 120-5 120 0C120 6 101 9 74 7.6C53 6 36 3 0 2Z"
+        fill="currentColor"
+      />
+      <path
+        d="M4 0H112"
+        stroke="#7C86A0"
+        stroke-width="1.6"
+        stroke-linecap="round"
+        fill="none"
+      />
+    </g>
+    <g transform="translate(176 138) rotate(174) scale(1.08)">
+      <path
+        d="M0-2C36-3 50-8 74-9C102-10 120-5 120 0C120 6 101 9 74 7.6C53 6 36 3 0 2Z"
+        fill="currentColor"
+      />
+      <path
+        d="M4 0H112"
+        stroke="#7C86A0"
+        stroke-width="1.6"
+        stroke-linecap="round"
+        fill="none"
+      />
+    </g>
+    <g transform="translate(181 143) rotate(186) scale(0.97)">
+      <path
+        d="M0-2C36-3 50-8 74-9C102-10 120-5 120 0C120 6 101 9 74 7.6C53 6 36 3 0 2Z"
+        fill="currentColor"
+      />
+      <path
+        d="M4 0H112"
+        stroke="#7C86A0"
+        stroke-width="1.6"
+        stroke-linecap="round"
+        fill="none"
+      />
+    </g>
+    <g transform="translate(176 148) rotate(198) scale(0.82)">
+      <path
+        d="M0-2C36-3 50-8 74-9C102-10 120-5 120 0C120 6 101 9 74 7.6C53 6 36 3 0 2Z"
+        fill="currentColor"
+      />
+      <path
+        d="M4 0H112"
+        stroke="#7C86A0"
+        stroke-width="1.6"
+        stroke-linecap="round"
+        fill="none"
+      />
+    </g>
+    <g transform="translate(178 126) rotate(262) scale(1.2)">
+      <path
+        d="M0-2C36-3 50-8 74-9C102-10 120-5 120 0C120 6 101 9 74 7.6C53 6 36 3 0 2Z"
+      />
+      <path
+        d="M4 0H112"
+        stroke="#AEBBFF"
+        stroke-width="1.6"
+        stroke-linecap="round"
+        fill="none"
+      />
+    </g>
+    <path
+      d="M84 400C92 338 138 306 148 246C152 222 147 200 149 172C153 116 196 84 243 88C287 92 309 122 306 156C304 184 284 198 270 214C254 233 256 256 266 280C282 316 316 346 324 400Z"
+      fill="#D5DBE6"
+    />
+    <path
+      d="M84 400C92 338 138 306 148 246C152 222 147 200 149 172C151 146 160 128 173 114C168 170 184 206 180 252C175 312 140 346 134 400Z"
+      fill="#B3BCCC"
+    />
+    <path
+      d="M206 206C222 220 246 220 270 206C252 226 252 250 260 272C240 258 214 240 206 206Z"
+      fill="#F1F4F9"
+    />
+    <path
+      d="M176 300q9 10 18 0M204 286q9 10 18 0M232 302q9 10 18 0M164 336q9 10 18 0M194 326q9 10 18 0M224 338q9 10 18 0M254 330q9 10 18 0"
+      stroke="#9AA5B8"
+      stroke-width="2.4"
+      fill="none"
+      stroke-linecap="round"
+    />
+    <path
+      d="M284 172C300 184 322 182 338 184C328 199 300 202 280 192Z"
+      fill="#6E7B90"
+    />
+    <path
+      d="M286 124C322 118 356 138 360 178C361 192 357 202 351 206C349 192 340 183 322 181C304 179 290 178 280 172Z"
+      fill="#93A0B5"
+    />
+    <path
+      d="M286 124C322 118 356 138 360 178C350 156 326 142 290 146Z"
+      fill="#B4BFD0"
+    />
+    <path
+      d="M314 153q8 1 11 7"
+      stroke="#5B677B"
+      stroke-width="3.4"
+      fill="none"
+      stroke-linecap="round"
+    />
+    <path
+      d="M210 134C222 106 262 98 294 122C304 134 300 162 286 178C262 190 226 180 213 160C207 151 206 143 210 134Z"
+      fill="#F26A3D"
+    />
+    <path
+      d="M286 178C262 190 226 180 213 160C240 170 268 168 296 150C296 162 292 171 286 178Z"
+      fill="#D94F27"
+    />
+    <path
+      d="M285 125C300 122 312 126 316 134C312 146 302 152 290 153C292 143 290 133 285 125Z"
+      fill="#F7C04A"
+    />
+    <circle cx="254" cy="139" r="31" fill="#fff" fill-opacity=".34" />
+    <path
+      d="M238 143C246 127 262 127 270 143M240 139q-6-3-9-9M248 132q-3-4-4-10M258 131q1-4 3-10"
+      stroke="#13151A"
+      stroke-width="4.6"
+      fill="none"
+      stroke-linecap="round"
+    />
+    <circle
+      cx="254"
+      cy="139"
+      r="31"
+      fill="none"
+      stroke="#13151A"
+      stroke-width="7"
+    />
+    <path
+      d="M223 135L170 128"
+      stroke="#13151A"
+      stroke-width="7"
+      stroke-linecap="round"
+    />
+    <path
+      d="M283 128q9-9 21-5"
+      stroke="#13151A"
+      stroke-width="6"
+      fill="none"
+      stroke-linecap="round"
+    />
+    <path
+      d="M235 126q5-9 13-11"
+      stroke="#fff"
+      stroke-width="4"
+      fill="none"
+      stroke-linecap="round"
+      opacity=".9"
+    />
+  </g>
+  <g id="resting" transform="translate(400) scale(-1 1)">
+    <g transform="rotate(7 210 330)">
+      <g transform="translate(176 118) rotate(104) scale(0.87)">
+        <path
+          d="M0-2C36-3 50-8 74-9C102-10 120-5 120 0C120 6 101 9 74 7.6C53 6 36 3 0 2Z"
+          fill="currentColor"
+        />
+        <path
+          d="M4 0H112"
+          stroke="#7C86A0"
+          stroke-width="1.6"
+          stroke-linecap="round"
+          fill="none"
+        />
+      </g>
+      <g transform="translate(181 123) rotate(112) scale(1.05)">
+        <path
+          d="M0-2C36-3 50-8 74-9C102-10 120-5 120 0C120 6 101 9 74 7.6C53 6 36 3 0 2Z"
+          fill="currentColor"
+        />
+        <path
+          d="M4 0H112"
+          stroke="#7C86A0"
+          stroke-width="1.6"
+          stroke-linecap="round"
+          fill="none"
+        />
+      </g>
+      <g transform="translate(176 128) rotate(120) scale(1.15)">
+        <path
+          d="M0-2C36-3 50-8 74-9C102-10 120-5 120 0C120 6 101 9 74 7.6C53 6 36 3 0 2Z"
+          fill="currentColor"
+        />
+        <path
+          d="M4 0H112"
+          stroke="#7C86A0"
+          stroke-width="1.6"
+          stroke-linecap="round"
+          fill="none"
+        />
+      </g>
+      <g transform="translate(176 138) rotate(128) scale(1.08)">
+        <path
+          d="M0-2C36-3 50-8 74-9C102-10 120-5 120 0C120 6 101 9 74 7.6C53 6 36 3 0 2Z"
+          fill="currentColor"
+        />
+        <path
+          d="M4 0H112"
+          stroke="#7C86A0"
+          stroke-width="1.6"
+          stroke-linecap="round"
+          fill="none"
+        />
+      </g>
+      <g transform="translate(181 143) rotate(136) scale(0.97)">
+        <path
+          d="M0-2C36-3 50-8 74-9C102-10 120-5 120 0C120 6 101 9 74 7.6C53 6 36 3 0 2Z"
+          fill="currentColor"
+        />
+        <path
+          d="M4 0H112"
+          stroke="#7C86A0"
+          stroke-width="1.6"
+          stroke-linecap="round"
+          fill="none"
+        />
+      </g>
+      <g transform="translate(176 148) rotate(144) scale(0.82)">
+        <path
+          d="M0-2C36-3 50-8 74-9C102-10 120-5 120 0C120 6 101 9 74 7.6C53 6 36 3 0 2Z"
+          fill="currentColor"
+        />
+        <path
+          d="M4 0H112"
+          stroke="#7C86A0"
+          stroke-width="1.6"
+          stroke-linecap="round"
+          fill="none"
+        />
+      </g>
+      <g transform="translate(178 126) rotate(116) scale(1.2)">
+        <path
+          d="M0-2C36-3 50-8 74-9C102-10 120-5 120 0C120 6 101 9 74 7.6C53 6 36 3 0 2Z"
+        />
+        <path
+          d="M4 0H112"
+          stroke="#AEBBFF"
+          stroke-width="1.6"
+          stroke-linecap="round"
+          fill="none"
+        />
+      </g>
+      <path
+        d="M84 400C92 338 138 306 148 246C152 222 147 200 149 172C153 116 196 84 243 88C287 92 309 122 306 156C304 184 284 198 270 214C254 233 256 256 266 280C282 316 316 346 324 400Z"
+        fill="#D5DBE6"
+      />
+      <path
+        d="M84 400C92 338 138 306 148 246C152 222 147 200 149 172C151 146 160 128 173 114C168 170 184 206 180 252C175 312 140 346 134 400Z"
+        fill="#B3BCCC"
+      />
+      <path
+        d="M206 206C222 220 246 220 270 206C252 226 252 250 260 272C240 258 214 240 206 206Z"
+        fill="#F1F4F9"
+      />
+      <path
+        d="M176 300q9 10 18 0M204 286q9 10 18 0M232 302q9 10 18 0M164 336q9 10 18 0M194 326q9 10 18 0M224 338q9 10 18 0M254 330q9 10 18 0"
+        stroke="#9AA5B8"
+        stroke-width="2.4"
+        fill="none"
+        stroke-linecap="round"
+      />
+      <path
+        d="M284 172C300 184 322 182 338 184C328 199 300 202 280 192Z"
+        fill="#6E7B90"
+      />
+      <path
+        d="M286 124C322 118 356 138 360 178C361 192 357 202 351 206C349 192 340 183 322 181C304 179 290 178 280 172Z"
+        fill="#93A0B5"
+      />
+      <path
+        d="M286 124C322 118 356 138 360 178C350 156 326 142 290 146Z"
+        fill="#B4BFD0"
+      />
+      <path
+        d="M314 153q8 1 11 7"
+        stroke="#5B677B"
+        stroke-width="3.4"
+        fill="none"
+        stroke-linecap="round"
+      />
+      <path
+        d="M210 134C222 106 262 98 294 122C304 134 300 162 286 178C262 190 226 180 213 160C207 151 206 143 210 134Z"
+        fill="#F26A3D"
+      />
+      <path
+        d="M286 178C262 190 226 180 213 160C240 170 268 168 296 150C296 162 292 171 286 178Z"
+        fill="#D94F27"
+      />
+      <path
+        d="M285 125C300 122 312 126 316 134C312 146 302 152 290 153C292 143 290 133 285 125Z"
+        fill="#F7C04A"
+      />
+      <circle cx="254" cy="139" r="31" fill="#fff" fill-opacity=".34" />
+      <path
+        d="M238 137C246 148 262 148 270 137M241 141q-5 4-8 7M250 145q-2 4-3 9M260 145q1 4 3 9"
+        stroke="#13151A"
+        stroke-width="4.6"
+        fill="none"
+        stroke-linecap="round"
+      />
+      <circle
+        cx="254"
+        cy="139"
+        r="31"
+        fill="none"
+        stroke="#13151A"
+        stroke-width="7"
+      />
+      <path
+        d="M223 135L170 128"
+        stroke="#13151A"
+        stroke-width="7"
+        stroke-linecap="round"
+      />
+      <path
+        d="M283 128q9-9 21-5"
+        stroke="#13151A"
+        stroke-width="6"
+        fill="none"
+        stroke-linecap="round"
+      />
+      <path
+        d="M235 126q5-9 13-11"
+        stroke="#fff"
+        stroke-width="4"
+        fill="none"
+        stroke-linecap="round"
+        opacity=".9"
+      />
+    </g>
+  </g>
+</svg>

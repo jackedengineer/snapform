@@ -1,4 +1,5 @@
 import type { WaitingEnquiry } from '@snapform/contracts/enquiries';
+import { formatRelativeTime } from '@snapform/contracts/response-display';
 import type {
   AssistantBrief,
   BriefReceipt,
@@ -23,12 +24,13 @@ export function replyChoices(
   { brief, failed }: Pick<WaitingEnquiry, 'brief' | 'failed'>,
   draft: Draft | undefined,
   name: string,
-): { body: string; offerCall: boolean; options: Choice[] } {
-  const ready = (brief?.replies ?? []).map(({ intent, body }) => ({
-    label: labels[intent],
-    body: `${body}\n\n${name}`.trim(),
-    offerCall: intent === 'call',
-  }));
+): { body: string; offerCall: boolean; options: Choice[]; send: string } {
+  const replies = brief?.replies ?? [],
+    ready = replies.map(({ intent, body }) => ({
+      label: labels[intent],
+      body: `${body}\n\n${name}`.trim(),
+      offerCall: intent === 'call',
+    }));
   const offerCall =
     draft?.offerCall ?? (!draft && !failed && ready[0]?.offerCall === true);
   const body = draft?.body ?? failed?.body ?? ready[0]?.body ?? '',
@@ -43,7 +45,53 @@ export function replyChoices(
     });
   // The one reply already in the box is not a choice.
   const same = options.every((option) => option.body === body);
-  return { body, offerCall, options: same ? [] : options };
+  // The button says what the reply in the box does.
+  const intent =
+    replies[ready.findIndex((reply) => reply.body === body)]?.intent;
+  return {
+    body,
+    offerCall,
+    options: same ? [] : options,
+    send: !intent
+      ? 'Send reply'
+      : intent === 'answer'
+        ? 'Send answer'
+        : labels[intent],
+  };
+}
+/** The few words that say who is waiting and what matters about them. */
+export function saying(
+  person: Pick<
+    WaitingEnquiry,
+    'respondent' | 'formTitle' | 'submittedAt' | 'email' | 'failed' | 'brief'
+  >,
+  reading: boolean,
+  now: number,
+) {
+  const { brief, failed } = person,
+    name = person.respondent ?? 'No name given',
+    form = person.formTitle || 'Untitled form',
+    time = formatRelativeTime(person.submittedAt, now);
+  const trouble = failed
+    ? failed.certain
+      ? `Your last reply didn’t reach ${person.email ?? 'this person'}. Check the address, or try another way to reach them.`
+      : 'We couldn’t confirm that your last reply was sent, so it may have arrived.'
+    : brief?.spam
+      ? 'This looks like spam. If it isn’t, reply as usual.'
+      : null;
+  return {
+    over: brief ? `${name} · ${time}` : undefined,
+    title: brief ? brief.summary.text : name,
+    sub:
+      trouble ??
+      brief?.points[0]?.text ??
+      (reading
+        ? 'Vicky is reading their answers…'
+        : brief
+          ? form
+          : `${form} · ${time}`),
+    warn: trouble !== null,
+  };
 }
 /** Which picture of Vicky, from `public/vicky`, goes with the brief. */
 export function moodOf(brief: AssistantBrief | null) {
