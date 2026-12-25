@@ -3,7 +3,7 @@ import type {
   AssistantBrief,
   BriefReceipt,
 } from '@snapform/contracts/enquiry-assistant';
-import { readBrief, replyChoices, sourcesOf } from './brief';
+import { moodOf, readBrief, replyChoices, sourcesOf } from './brief';
 import type { Draft } from './brief';
 const brief: AssistantBrief = {
   spam: false,
@@ -140,4 +140,17 @@ it('stops waiting, and stops asking, when it takes too long', async () => {
   release();
   await new Promise((done) => setTimeout(done));
   expect(asked).toHaveBeenCalledTimes(1);
+});
+it('gives Vicky the mood the brief calls for', () => {
+  const brief = (kinds: AssistantBrief['points'][number]['kind'][]) => ({
+    spam: false,
+    summary: { text: 'A shop by May.', from: [0] },
+    points: kinds.map((kind) => ({ kind, text: 'One point.', from: [0] })),
+    replies: [],
+  });
+  expect(moodOf(null)).toBe('reading');
+  expect(moodOf(brief(['fits', 'asks']))).toBe('ready');
+  expect(moodOf(brief(['fits', 'missing']))).toBe('unsure');
+  expect(moodOf(brief(['missing', 'concern']))).toBe('found');
+  expect(moodOf({ ...brief(['fits']), spam: true })).toBe('found');
 });

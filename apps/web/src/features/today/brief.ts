@@ -45,6 +45,14 @@ export function replyChoices(
   const same = options.every((option) => option.body === body);
   return { body, offerCall, options: same ? [] : options };
 }
+/** Which picture of Vicky, from `public/vicky`, goes with the brief. */
+export function moodOf(brief: AssistantBrief | null) {
+  if (!brief) return 'reading';
+  const has = (kind: AssistantBrief['points'][number]['kind']) =>
+    brief.points.some((point) => point.kind === kind);
+  if (brief.spam || has('concern')) return 'found';
+  return has('missing') ? 'unsure' : 'ready';
+}
 /** The client's own words behind a line of the brief. */
 export const sourcesOf = (
   from: readonly number[],

@@ -140,6 +140,16 @@ export function TodayPage({ workspaceId }: { workspaceId: string }) {
             >
               Go to your forms
             </Link>
+            {today.assistant === 'on' && (
+              // Sits on the panel's bottom edge.
+              <img
+                src="/vicky/resting.svg"
+                alt=""
+                width="160"
+                height="165"
+                style={{ display: 'block', margin: '32px auto -48px' }}
+              />
+            )}
           </section>
         )}
         <TodayLists

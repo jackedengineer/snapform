@@ -100,10 +100,13 @@ export function TodayLists({
       {today.assistant === 'available' && today.role === 'owner' && (
         <section>
           <h2>Have replies ready for you</h2>
-          <p>
-            Vicky, Snapform’s AI assistant, can read each enquiry, sum it up and
-            write a reply for you to check and send.
-          </p>
+          <div className="today-vicky">
+            <img src="/vicky/calm.svg" alt="" width="48" height="48" />
+            <p>
+              Vicky, Snapform’s AI assistant, can read each enquiry, sum it up
+              and write a reply for you to check and send.
+            </p>
+          </div>
           <Link
             className="text-button"
             to="/workspaces/$workspaceId/business"
