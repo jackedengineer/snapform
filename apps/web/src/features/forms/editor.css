@@ -1,0 +1,255 @@
+/* The form's colour fills the screen; its question sits on it as the card the
+   client will see, with the row of questions docked below. */
+.app-shell:has(.stage) .topbar {
+  display: none;
+}
+.stage {
+  display: flow-root;
+  min-height: 100svh;
+  padding: 0 20px 132px;
+  background: var(--stage, var(--brand-cobalt));
+  color: var(--on, #fff);
+  view-transition-name: stage;
+}
+::view-transition-group(stage) {
+  animation-duration: var(--motion-step);
+  animation-timing-function: var(--ease-entrance);
+}
+::view-transition-old(stage) {
+  animation: rise var(--motion-fast) reverse both;
+}
+::view-transition-new(stage) {
+  animation: rise var(--motion-normal) var(--ease-entrance) both;
+}
+.stage > p {
+  padding-top: 40svh;
+  text-align: center;
+}
+.stage-bar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 72px;
+  background: inherit;
+}
+.stage-bar > div {
+  flex: 1;
+  min-width: 0;
+}
+.stage-bar > a {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-left: -12px;
+  border-radius: 50%;
+}
+.stage-bar input {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-overflow: ellipsis;
+}
+.save-status {
+  margin: 0;
+  font-size: 12px;
+  opacity: 0.78;
+}
+.stage-bar > button {
+  flex: none;
+  height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: inherit;
+  font-size: 15px;
+  font-weight: 550;
+}
+.stage-bar > button:not(.stage-go):hover,
+.dock button:hover {
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+.stage-bar > .stage-go,
+.dock [aria-current] {
+  background: var(--on, #fff);
+  color: var(--stage, var(--brand-cobalt));
+}
+.stage-bar > .stage-go {
+  padding: 0 20px;
+  font-weight: 600;
+}
+.stage :disabled {
+  opacity: 0.6;
+}
+.stage :is(.stage-bar, .dock) :focus-visible {
+  outline-color: var(--on, #fff);
+}
+.stage-note,
+.stage-card {
+  max-width: 620px;
+  margin: 0 auto 16px;
+}
+.stage-note {
+  padding: 4px 24px;
+  border-radius: 20px;
+  background: #fff;
+  color: var(--text-primary);
+}
+.stage-note:empty {
+  display: none;
+}
+.stage-card {
+  margin-top: clamp(8px, 7svh, 72px);
+  animation: rise var(--motion-normal) var(--ease-entrance) both;
+}
+.stage .question-card {
+  padding: 34px 32px 14px;
+  border: 0;
+  border-radius: 28px;
+  box-shadow: 0 40px 90px rgb(0 0 0 / 0.24);
+  color: var(--text-primary);
+}
+.stage .editor-empty {
+  padding-bottom: 34px;
+}
+.editor-empty .button {
+  margin-inline: auto;
+}
+.card-more summary {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  min-height: 44px;
+  margin-top: 8px;
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 550;
+  cursor: pointer;
+}
+.card-more summary::-webkit-details-marker {
+  display: none;
+}
+.card-more summary::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  margin-bottom: 4px;
+  border: solid currentColor;
+  border-width: 0 1.8px 1.8px 0;
+  rotate: 45deg;
+  transition: rotate var(--motion-normal) var(--ease-standard);
+}
+.card-more[open] summary::after {
+  margin-bottom: -4px;
+  rotate: 225deg;
+}
+.card-more .block-actions {
+  margin: 0 0 14px;
+}
+.card-more .page-actions {
+  flex-basis: 100%;
+}
+.sheet .settings-actions {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  justify-content: space-between;
+  align-items: center;
+  margin: 0;
+  padding-bottom: 12px;
+  background: inherit;
+}
+.dock {
+  position: fixed;
+  z-index: 3;
+  left: 50%;
+  bottom: 20px;
+  translate: -50%;
+  display: flex;
+  gap: 6px;
+  max-width: calc(100% - 32px);
+  padding: 8px;
+  border-radius: 24px;
+  background: color-mix(
+    in srgb,
+    var(--stage, var(--brand-cobalt)) 76%,
+    var(--shade, #000)
+  );
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 16%, transparent);
+}
+.dock ol {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.dock [data-break] {
+  margin-left: 12px;
+}
+.dock button {
+  flex: none;
+  width: 124px;
+  height: 60px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 16px;
+  background: none;
+  color: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.25;
+  text-align: left;
+}
+.dock > button {
+  width: 60px;
+  font-size: 26px;
+  font-weight: 400;
+  text-align: center;
+}
+.dock span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.sheet {
+  width: min(760px, calc(100% - 32px));
+}
+.menu.stage-pop {
+  top: 68px;
+  width: min(380px, calc(100% - 32px));
+  max-height: calc(100dvh - 88px);
+  padding: 22px;
+  overflow: auto;
+}
+.stage-pop .publication-actions {
+  gap: 8px 16px;
+}
+@media (max-width: 600px) {
+  .stage {
+    padding-inline: 14px;
+  }
+  .card-more select {
+    min-height: 44px;
+  }
+  .stage-bar > button {
+    padding: 0 10px;
+  }
+  .stage-bar > .stage-go {
+    padding: 0 16px;
+  }
+}

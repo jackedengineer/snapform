@@ -5,8 +5,8 @@ import {
   publishingIssues,
   publishStatus,
   publishLabel,
+  opensShare,
   publishReason,
-  statusLabels,
 } from './prepare-publication';
 
 function question(type: Parameters<typeof newBlock>[0], label: string) {
@@ -116,18 +116,13 @@ it('derives the header status from the saved publication and local edits', () =>
   expect(publishStatus(live, 8, false)).toBe('changes');
   expect(publishStatus(live, 7, true)).toBe('changes');
   expect(publishStatus({ ...live, active: false }, 7, false)).toBe('stopped');
-  expect(statusLabels).toEqual({
-    draft: 'Draft',
-    live: 'Live',
-    changes: 'Live · unpublished changes',
-    stopped: 'Stopped',
-  });
 });
 it('says Publishing while a publish is in flight and Retry only after a failure', () => {
   expect(publishLabel('draft', 'idle')).toBe('Publish');
   expect(publishLabel('stopped', 'idle')).toBe('Publish');
-  expect(publishLabel('changes', 'idle')).toBe('Publish changes');
-  expect(publishLabel('live', 'idle')).toBe('Published');
+  expect(publishLabel('changes', 'idle')).toBe('Publish');
+  // Nothing is left to publish, so the button offers the link instead.
+  expect(publishLabel('live', 'idle')).toBe('Share');
   for (const status of ['draft', 'changes', 'stopped'] as const) {
     expect(publishLabel(status, 'running')).toBe('Publishing…');
     expect(publishLabel(status, 'failed')).toBe('Retry publishing');
@@ -143,4 +138,18 @@ it('explains why Publish is unavailable with a count of what to fix', () => {
   expect(publishReason(0, 'blocked')).toBe(
     'Saving is paused. Review the message below.',
   );
+});
+
+it('opens the share panel when the form is live or needs fixing, and publishes otherwise', () => {
+  expect(opensShare('live', 'idle', '')).toBe(true);
+  expect(
+    opensShare('draft', 'idle', '2 things to fix before publishing.'),
+  ).toBe(true);
+  expect(opensShare('draft', 'idle', '')).toBe(false);
+  expect(opensShare('changes', 'idle', '')).toBe(false);
+  expect(opensShare('stopped', 'idle', '')).toBe(false);
+  // A prepared publish is retried as it was, whatever has changed since.
+  expect(
+    opensShare('draft', 'failed', '1 thing to fix before publishing.'),
+  ).toBe(false);
 });

@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
-import type { KeyboardEvent } from 'react';
+import type { KeyboardEvent, ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import type { Block } from '@snapform/contracts/form';
 import { useAccountUser } from '../auth/AccountLayout';
@@ -47,15 +47,19 @@ const focusSoon = (id: string) =>
   requestAnimationFrame(() => document.getElementById(id)?.focus());
 // The question is edited where the client will read it: the label is the
 // heading, the description sits under it and options are typed in place.
+// Everything else about it waits behind one line at the foot of the card.
 export function BlockInspector({
   block,
   onChange,
   workspaceId,
+  children,
 }: {
   block: Block;
   onChange: (block: Block) => void;
   /** Absent before sign-up, when there is no plan to describe. */
   workspaceId?: string;
+  /** What this editor can do with the question: move it, delete it. */
+  children?: ReactNode;
 }) {
   const content = block.type === 'heading' || block.type === 'help';
   const text = content ? block.text : block.label;
@@ -94,24 +98,7 @@ export function BlockInspector({
     if (!content) description.current?.focus();
   }
   return (
-    <section className="block-inspector" aria-labelledby="inspector-title">
-      <div className="inspector-bar">
-        <h2 id="inspector-title">{blockNames[block.type]}</h2>
-        {!content && (
-          <label className="inspector-required">
-            <input
-              type="checkbox"
-              role="switch"
-              checked={block.required}
-              onChange={(event) =>
-                onChange({ ...block, required: event.target.checked })
-              }
-            />
-            <span className="switch" aria-hidden="true" />
-            Required
-          </label>
-        )}
-      </div>
+    <section className="block-inspector" aria-label={blockNames[block.type]}>
       <div
         className="question-card"
         data-kind={block.type === 'help' ? 'help' : content ? 'heading' : ''}
@@ -232,13 +219,39 @@ export function BlockInspector({
             </p>
           )
         )}
+        <details className="card-more" key={block.id}>
+          <summary>
+            {content
+              ? blockNames[block.type]
+              : block.required
+                ? 'Must answer'
+                : 'Can skip'}
+          </summary>
+          <div className="block-actions">
+            {!content && (
+              <label className="inspector-required">
+                <input
+                  type="checkbox"
+                  role="switch"
+                  checked={block.required}
+                  onChange={(event) =>
+                    onChange({ ...block, required: event.target.checked })
+                  }
+                />
+                <span className="switch" aria-hidden="true" />
+                Must answer
+              </label>
+            )}
+            <AnswerSettings block={block} onChange={onChange} />
+            {children}
+          </div>
+        </details>
       </div>
-      <div className="inspector-foot">
-        <AnswerSettings key={block.id} block={block} onChange={onChange} />
-        {block.type === 'file' && workspaceId && (
+      {block.type === 'file' && workspaceId && (
+        <div className="inspector-foot">
           <FileQuestionNote workspaceId={workspaceId} />
-        )}
-      </div>
+        </div>
+      )}
     </section>
   );
 }

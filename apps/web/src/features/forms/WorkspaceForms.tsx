@@ -49,6 +49,8 @@ export function WorkspaceForms({ workspaceId }: { workspaceId: string }) {
     navigate = useNavigate();
   const cache = useQueryClient();
   const [dataOpen, setDataOpen] = useState(false);
+  // The cover that was pressed grows into the editor.
+  const [opened, setOpened] = useState('');
   const [cursors, setCursors] = useState<(string | undefined)[]>([undefined]);
   const cursor = cursors.at(-1);
   const query = useQuery({
@@ -231,9 +233,15 @@ export function WorkspaceForms({ workspaceId }: { workspaceId: string }) {
                   <li key={form.id}>
                     <Link
                       className="cover"
-                      style={{ background: form.accent }}
+                      style={{
+                        background: form.accent,
+                        viewTransitionName:
+                          opened === form.id ? 'stage' : undefined,
+                      }}
                       to="/workspaces/$workspaceId/forms/$formId"
                       params={{ workspaceId, formId: form.id }}
+                      viewTransition
+                      onClick={() => setOpened(form.id)}
                       aria-label={`Open ${name}`}
                       title={`Updated ${updatedAgo(form.updatedAt)}`}
                     >

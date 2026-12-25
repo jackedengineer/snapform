@@ -1,30 +1,30 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import type { CSSProperties } from 'react';
 import { Link } from '@tanstack/react-router';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { Block, FormDefinition } from '@snapform/contracts/form';
-import type { FormSnapshot } from '@snapform/contracts/draft';
+import type { FormSnapshot, FormsPage } from '@snapform/contracts/draft';
+import { accentColours } from '@snapform/contracts/form-accent';
 import { can } from '@snapform/contracts/workspace';
 import { useAccountUser } from '../auth/AccountLayout';
 import { fetchWorkspaces } from '../workspaces/api';
 import { fetchForm, request } from './api';
+import { PublicationControls, usePublication } from './PublicationControls';
 import {
-  PublicationControls,
-  PublishAction,
-  StatusChip,
-  usePublication,
-} from './PublicationControls';
-import {
+  opensShare,
   preparePublication,
   publishingIssues,
+  publishLabel,
+  publishReason,
   type PublishingIssue,
 } from './prepare-publication';
 import { useDraftAutosave } from './use-draft-autosave';
 import {
   blockNames,
+  changeKind,
   newBlock,
   duplicateBlock,
   blockCaption,
-  questionNumbers,
 } from './new-form';
 import { BlockInspector } from './BlockInspector';
 import { DraftRecovery } from './DraftRecovery';
@@ -35,6 +35,17 @@ import { moveBlockToPage } from './pages';
 import { insertQuestion } from './insert-question';
 import { DraftPreview } from './DraftPreview';
 import { badgeRequired } from './plan-features';
+// The form's colour fills the screen, with the text colour that reads on it.
+// The dock shades away from that text, so a bright colour gets a paler dock.
+function paint(accent: string | undefined) {
+  if (!accent) return undefined;
+  const { on } = accentColours(accent);
+  return {
+    '--stage': accent,
+    '--on': on,
+    '--shade': on === '#000000' ? '#fff' : '#000',
+  } as CSSProperties;
+}
 export function FormEditor({
   workspaceId,
   formId,
@@ -49,23 +60,46 @@ export function FormEditor({
     staleTime: 1000,
     refetchOnWindowFocus: false,
   });
+  // Until the form arrives, the screen takes the colour its cover had. The
+  // list is forgotten once its page has gone, so read it on the way in.
+  const cache = useQueryClient();
+  const [tint] = useState(() =>
+    paint(
+      cache
+        .getQueriesData<FormsPage>({
+          queryKey: ['forms', user.id, workspaceId],
+        })
+        .flatMap(([, page]) => page?.forms ?? [])
+        .find((form) => form.id === formId)?.accent,
+    ),
+  );
   if (query.isPending)
     return (
-      <div className="workspace-home">
+      <div className="stage" style={tint}>
         <p role="status">Opening your form…</p>
       </div>
     );
   if (query.isError)
     return (
-      <div className="workspace-home">
-        <h1>Let’s reconnect.</h1>
-        <p role="alert">{query.error.message}</p>
-        <button className="text-button" onClick={() => void query.refetch()}>
-          Try again
-        </button>
-        <Link to="/workspaces/$workspaceId" params={{ workspaceId }}>
-          Back to forms
-        </Link>
+      <div className="stage" style={tint}>
+        <div className="stage-card">
+          <div className="question-card editor-empty">
+            <h2>Let’s reconnect.</h2>
+            <p role="alert">{query.error.message}</p>
+            <p>
+              <button
+                type="button"
+                className="button primary compact-button"
+                onClick={() => void query.refetch()}
+              >
+                Try again
+              </button>
+            </p>
+            <Link to="/workspaces/$workspaceId" params={{ workspaceId }}>
+              Back to forms
+            </Link>
+          </div>
+        </div>
       </div>
     );
   return <Editor key={query.data.id} snapshot={query.data} />;
@@ -120,14 +154,21 @@ function Editor({ snapshot }: { snapshot: FormSnapshot }) {
   const [activePageId, setActivePageId] = useState(
     snapshot.definition.pages[0].id,
   );
-  const [panel, setPanel] = useState<'build' | 'settings' | 'share'>('build');
-  const [pickerOpen, setPickerOpen] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(false);
-  const [focusLink, setFocusLink] = useState(false);
   const [moveNote, setMoveNote] = useState('');
   const [emailOffer, setEmailOffer] = useState(false);
-  useEffect(() => setMoveNote(''), [selected]);
-  const linkFocused = useCallback(() => setFocusLink(false), []);
+  const sheet = useRef<HTMLDialogElement>(null),
+    pop = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    setMoveNote('');
+    // Keep the question being edited in view in the row of questions.
+    document
+      .getElementById(`question-${selected}`)
+      ?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }, [selected]);
+  function openSettings() {
+    if (!sheet.current?.open) sheet.current?.showModal();
+  }
   const [loading, setLoading] = useState(false),
     [loadError, setLoadError] = useState('');
   const [backup, setBackup] = useState<typeof snapshot.definition | null>(null);
@@ -155,7 +196,6 @@ function Editor({ snapshot }: { snapshot: FormSnapshot }) {
     if (editable && ready) autosave.edit({ ...values, rules });
   }, [values, rules, editable, ready, autosave.edit]);
   const issues = publishingIssues(definition);
-  const numbers = questionNumbers(definition);
   const publication = usePublication({
     workspaceId: snapshot.workspaceId,
     formId: snapshot.id,
@@ -169,16 +209,16 @@ function Editor({ snapshot }: { snapshot: FormSnapshot }) {
       ),
   });
   function showIssue({ targetId }: PublishingIssue) {
+    pop.current?.togglePopover(false);
     const page = definition.pages.find((item) =>
       item.blocks.some((block) => block.id === targetId),
     );
     if (page && targetId) {
-      setPanel('build');
       setActivePageId(page.id);
       setSelected(targetId);
       return;
     }
-    setPanel('settings');
+    openSettings();
     requestAnimationFrame(() => {
       const summary = document.getElementById(`rule-${targetId}`);
       if (summary?.parentElement instanceof HTMLDetailsElement)
@@ -227,6 +267,23 @@ function Editor({ snapshot }: { snapshot: FormSnapshot }) {
     edit({ pages: updated.pages });
     setSelected(next.id);
   }
+  function replace(next: Block | null) {
+    if (!block || !selectedPage) return;
+    const at = selectedIndex;
+    edit({
+      pages: latest.current.pages.map((page) => ({
+        ...page,
+        blocks: page.blocks.flatMap((item) =>
+          item.id !== block.id ? [item] : next ? [next] : [],
+        ),
+      })),
+    });
+    // After a delete, the question before takes its place on screen.
+    setSelected(
+      (next || selectedPage.blocks[at - 1] || selectedPage.blocks[at + 1])
+        ?.id || null,
+    );
+  }
   function move(direction: number) {
     if (!block) return;
     const trigger = document.activeElement;
@@ -245,7 +302,7 @@ function Editor({ snapshot }: { snapshot: FormSnapshot }) {
     });
     if (selectedPage)
       setMoveNote(
-        `Moved ${direction < 0 ? 'up' : 'down'} to position ${selectedIndex + direction + 1} of ${selectedPage.blocks.length}.`,
+        `Moved ${direction < 0 ? 'earlier' : 'later'}, to position ${selectedIndex + direction + 1} of ${selectedPage.blocks.length}.`,
       );
     requestAnimationFrame(() => {
       if (trigger instanceof HTMLButtonElement && trigger.disabled)
@@ -266,7 +323,7 @@ function Editor({ snapshot }: { snapshot: FormSnapshot }) {
     setMoveNote(
       `Moved to ${next.pages[index].title || `page ${index + 1}`}.` +
         (ruleIssues(next) > ruleIssues(definition)
-          ? ' A rule now needs attention. Review it in Publish & share.'
+          ? ' A rule now needs attention. Press Publish to review it.'
           : ''),
     );
   }
@@ -303,9 +360,29 @@ function Editor({ snapshot }: { snapshot: FormSnapshot }) {
       setLoading(false);
     }
   }
+  const phase =
+    publication.phase.kind === 'publish' ? publication.phase.state : 'idle';
+  const state = publication.status || 'draft';
+  const reason = publishReason(
+    issues.length,
+    conflict
+      ? 'conflict'
+      : status === 'blocked'
+        ? 'blocked'
+        : dirty
+          ? 'saving'
+          : 'saved',
+  );
+  const share = opensShare(state, phase, reason);
+  // A question becomes any kind that still fits the form's limits.
+  const full =
+    block && 'required' in block
+      ? blocks.length - answerCount >= 100
+      : answerCount >= 50;
   return (
     <form
-      className="builder-home"
+      className="stage"
+      style={paint(values.accent)}
       noValidate
       onSubmit={(event) => {
         event.preventDefault();
@@ -313,37 +390,37 @@ function Editor({ snapshot }: { snapshot: FormSnapshot }) {
       }}
     >
       <h1 className="visually-hidden">Form editor</h1>
-      <Link
-        className="back-link"
-        to="/workspaces/$workspaceId"
-        params={{ workspaceId: snapshot.workspaceId }}
-      >
-        ← Back to forms
-      </Link>
-      <Link
-        className="back-link responses-entry"
-        to="/workspaces/$workspaceId/responses/$formId"
-        params={{ workspaceId: snapshot.workspaceId, formId: snapshot.id }}
-      >
-        View responses →
-      </Link>
       <fieldset disabled={publishing || loading || (editable && !ready)}>
-        <div className="editor-header">
+        <header className="stage-bar">
+          <Link
+            to="/workspaces/$workspaceId"
+            params={{ workspaceId: snapshot.workspaceId }}
+            aria-label="Back to forms"
+            viewTransition
+          >
+            <svg
+              width="10"
+              height="17"
+              viewBox="0 0 10 17"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M8.5 1.5l-7 7 7 7" />
+            </svg>
+          </Link>
           <div>
-            <p className="editor-context">Your form studio</p>
-            <div className="editor-title-row">
-              <textarea
-                className="form-title-input"
-                aria-label="Form title"
-                placeholder="Untitled form"
-                rows={1}
-                maxLength={120}
-                readOnly={!editable}
-                value={values.title}
-                onChange={(event) => edit({ title: event.target.value })}
-              />
-              <StatusChip publication={publication} />
-            </div>
+            <input
+              aria-label="Form name"
+              placeholder="Untitled form"
+              maxLength={120}
+              readOnly={!editable}
+              value={values.title}
+              onChange={(event) => edit({ title: event.target.value })}
+            />
             <p role="status" className="save-status" data-revision={revision}>
               {!ready && editable
                 ? 'Preparing local recovery…'
@@ -362,104 +439,314 @@ function Editor({ snapshot }: { snapshot: FormSnapshot }) {
                           : 'All changes saved'}
             </p>
           </div>
-          {editable && (
-            <PublishAction
-              publication={publication}
-              issues={issues.length}
-              save={
-                conflict
-                  ? 'conflict'
-                  : status === 'blocked'
-                    ? 'blocked'
-                    : dirty
-                      ? 'saving'
-                      : 'saved'
-              }
-              onReview={() => {
-                setPanel('share');
-                requestAnimationFrame(() =>
-                  document.getElementById('readiness-title')?.focus(),
-                );
-              }}
-              onPublished={(first) => {
-                if (!first) return;
-                setPanel('share');
-                setFocusLink(true);
-                setEmailOffer(true);
-              }}
-            />
-          )}
-          {/* Keeps Enter in a field as "save now"; Publish is never a submit. */}
+          {/* Keeps Enter in a field as "save now"; Publish is never a submit.
+              It shows only when a save did not get through. */}
           {editable && (
             <button
               type="submit"
-              hidden
+              hidden={status !== 'offline'}
               disabled={!dirty || conflict || saving || status === 'blocked'}
             >
               Save now
             </button>
           )}
-        </div>
-        {(autosave.storageWarning || autosave.state?.storageError) && (
-          <p role="alert" className="request-error">
-            {autosave.storageWarning ||
-              'Local recovery is unavailable. Keep this tab open until all changes are saved.'}
-          </p>
-        )}
-        {autosave.state?.message && (
-          <p role="alert" className="request-error">
-            {autosave.state.message}
-          </p>
-        )}
-        {(conflict || status === 'blocked') && (
-          <DraftRecovery
-            loading={loading || saving}
-            onReload={() => void loadSaved()}
-          />
-        )}
-        <nav className="editor-navigation" aria-label="Editor views">
-          {(['build', 'settings', 'share'] as const).map((view) => (
-            <button
-              key={view}
-              type="button"
-              aria-current={panel === view ? 'page' : undefined}
-              onClick={() => setPanel(view)}
-            >
-              {
-                {
-                  build: 'Build',
-                  settings: 'Settings',
-                  share: 'Publish & share',
-                }[view]
-              }
+          <button type="button" onClick={openSettings}>
+            Settings
+          </button>
+          {publication.publication?.active && !share && (
+            <button type="button" popoverTarget="share">
+              Share
             </button>
-          ))}
+          )}
+          {(editable || share) && (
+            <button
+              type="button"
+              className="stage-go"
+              popoverTarget={share ? 'share' : undefined}
+              disabled={
+                !share &&
+                (!publication.editable ||
+                  publication.query.isPending ||
+                  phase === 'running' ||
+                  (publication.phase.kind === 'stop' &&
+                    publication.phase.state !== 'idle'))
+              }
+              onClick={
+                share
+                  ? undefined
+                  : ({ currentTarget: pill }) => {
+                      const first = !publication.publication;
+                      // The panel says how it went, and holds the link.
+                      void publication.run('publish').then((done) => {
+                        if (done && first) setEmailOffer(true);
+                        // Once the button is live again the panel opens from
+                        // it, so Escape hands focus back to it.
+                        requestAnimationFrame(() => {
+                          pill.focus();
+                          pop.current?.togglePopover(true);
+                          pop.current?.querySelector('button')?.focus();
+                        });
+                      });
+                    }
+              }
+            >
+              {publishLabel(state, phase)}
+            </button>
+          )}
+        </header>
+        <div className="stage-note">
+          {(autosave.storageWarning || autosave.state?.storageError) && (
+            <p role="alert" className="request-error">
+              {autosave.storageWarning ||
+                'Local recovery is unavailable. Keep this tab open until all changes are saved.'}
+            </p>
+          )}
+          {autosave.state?.message && (
+            <p role="alert" className="request-error">
+              {autosave.state.message}
+            </p>
+          )}
+          {(conflict || status === 'blocked') && (
+            <DraftRecovery
+              loading={loading || saving}
+              onReload={() => void loadSaved()}
+            />
+          )}
+          {!editable && (
+            <p className="request-error">
+              Viewer access. Ask an owner or editor to make changes.
+            </p>
+          )}
+          {autosave.recoveries.length > 0 && (
+            <section aria-label="Local recovery">
+              <h2>Edits found on this device</h2>
+              <p>
+                Review a local copy before replacing your saved form. Older
+                copies may need conflict review.
+              </p>
+              <ul className="local-recovery-list">
+                {autosave.recoveries.map((record) => (
+                  <li key={record.editorId}>
+                    <button
+                      className="local-recovery-button"
+                      type="button"
+                      disabled={saving || loading}
+                      onClick={() => {
+                        load(record.definition);
+                        void autosave.recover(record);
+                      }}
+                    >
+                      <span>
+                        Recover local edit:{' '}
+                        {record.definition.title || 'Untitled form'}
+                      </span>
+                      <time dateTime={new Date(record.updatedAt).toISOString()}>
+                        Edited locally{' '}
+                        {new Date(record.updatedAt).toLocaleString()}
+                      </time>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+          {(backup || autosave.state?.record.backup) && (
+            <button
+              className="text-button"
+              type="button"
+              disabled={saving || loading}
+              onClick={() => {
+                const previous = backup || autosave.state?.record.backup;
+                if (!previous) return;
+                load(previous);
+                setBackup(null);
+              }}
+            >
+              Restore previous edit
+            </button>
+          )}
+          {loadError && (
+            <p role="alert" className="request-error">
+              {loadError}
+            </p>
+          )}
+        </div>
+        <div className="stage-card" key={block?.id}>
+          {block ? (
+            <fieldset disabled={!editable}>
+              <BlockInspector
+                block={block}
+                onChange={update}
+                workspaceId={snapshot.workspaceId}
+              >
+                {editable && (
+                  <>
+                    <div className="field move-page-field">
+                      <label htmlFor="question-kind">Kind</label>
+                      <select
+                        id="question-kind"
+                        value={block.type}
+                        onChange={(event) =>
+                          replace(
+                            changeKind(
+                              block,
+                              event.target.value as Block['type'],
+                            ),
+                          )
+                        }
+                      >
+                        {Object.entries(blockNames).map(([value, label]) => (
+                          <option
+                            key={value}
+                            value={value}
+                            disabled={
+                              full &&
+                              (value === 'heading' || value === 'help') ===
+                                'required' in block
+                            }
+                          >
+                            {value === 'acknowledgment' ? 'Consent' : label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    {definition.pages.length > 1 && selectedPage && (
+                      <div className="field move-page-field">
+                        <label htmlFor="move-question-page">Page</label>
+                        <select
+                          id="move-question-page"
+                          value={selectedPage.id}
+                          onChange={(event) => moveToPage(event.target.value)}
+                        >
+                          {definition.pages.map((page) => (
+                            <option key={page.id} value={page.id}>
+                              {page.title || 'Untitled page'}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    )}
+                    <div className="page-actions">
+                      <button
+                        className="text-button"
+                        type="button"
+                        disabled={selectedIndex <= 0}
+                        onClick={() => move(-1)}
+                      >
+                        Move earlier
+                      </button>
+                      <button
+                        className="text-button"
+                        type="button"
+                        disabled={
+                          !selectedPage ||
+                          selectedIndex >= selectedPage.blocks.length - 1
+                        }
+                        onClick={() => move(1)}
+                      >
+                        Move later
+                      </button>
+                      <button
+                        className="text-button"
+                        type="button"
+                        onClick={duplicate}
+                        disabled={
+                          'required' in block
+                            ? answerCount >= 50
+                            : blocks.length - answerCount >= 100
+                        }
+                      >
+                        Duplicate
+                      </button>
+                      <button
+                        className="text-button danger-text"
+                        type="button"
+                        onClick={() => replace(null)}
+                      >
+                        Delete question
+                      </button>
+                    </div>
+                    <p role="status" className="move-note">
+                      {moveNote}
+                    </p>
+                  </>
+                )}
+              </BlockInspector>
+            </fieldset>
+          ) : (
+            <div className="question-card editor-empty">
+              <h2>
+                {activePage.blocks.length
+                  ? 'Choose a question to edit.'
+                  : 'What would you like to ask?'}
+              </h2>
+              <p>
+                {activePage.blocks.length
+                  ? 'Pick one from the row below.'
+                  : 'Press + to write the first question. Your changes save as you go.'}
+              </p>
+            </div>
+          )}
+        </div>
+        <nav className="dock" aria-label="Questions">
           <button
             type="button"
-            className="preview-trigger"
+            aria-label="Preview"
             onClick={() => setPreviewOpen(true)}
           >
-            Preview
+            <svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true">
+              <path d="M1 1.5v13l12-6.5z" fill="currentColor" />
+            </svg>
           </button>
+          <ol>
+            {definition.pages.map((page, at) =>
+              page.blocks.map((item, index) => (
+                <li
+                  key={item.id}
+                  data-break={at > 0 && index === 0 ? '' : undefined}
+                >
+                  <button
+                    id={`question-${item.id}`}
+                    type="button"
+                    aria-current={selected === item.id ? 'true' : undefined}
+                    onClick={() => {
+                      setActivePageId(page.id);
+                      setSelected(item.id);
+                    }}
+                  >
+                    <span>{blockCaption(item)}</span>
+                  </button>
+                </li>
+              )),
+            )}
+          </ol>
+          {editable && (
+            <button
+              type="button"
+              aria-label="Add a question"
+              disabled={answerCount >= 50}
+              onClick={() => add('short-text')}
+            >
+              +
+            </button>
+          )}
         </nav>
-        {previewOpen && (
-          <WorkspacePreview
-            workspaceId={snapshot.workspaceId}
-            definition={definition}
-            onClose={() => setPreviewOpen(false)}
-          />
-        )}
-        <div hidden={panel !== 'share'}>
-          <PublicationControls
-            publication={publication}
-            issues={issues}
-            focusLink={focusLink && panel === 'share'}
-            onLinkFocused={linkFocused}
-            onIssue={showIssue}
-            emailOffer={emailOffer ? { owner: role === 'owner' } : null}
-          />
-        </div>
-        <div hidden={panel !== 'settings'}>
+        <dialog
+          ref={sheet}
+          className="sheet"
+          aria-label="Settings"
+          {...{ closedby: 'any' }}
+        >
+          <div className="settings-actions">
+            <h2>Settings</h2>
+            <button
+              type="button"
+              className="button primary compact-button"
+              onClick={() => sheet.current?.close()}
+            >
+              Done
+            </button>
+          </div>
           <FormSettings
             definition={definition}
             editable={editable}
@@ -493,248 +780,24 @@ function Editor({ snapshot }: { snapshot: FormSnapshot }) {
             onChange={(pages) => edit({ pages })}
             onSelect={selectPage}
           />
+        </dialog>
+        <div ref={pop} id="share" popover="auto" className="menu stage-pop">
+          <PublicationControls
+            publication={publication}
+            issues={issues}
+            note={reason}
+            onIssue={showIssue}
+            emailOffer={emailOffer ? { owner: role === 'owner' } : null}
+          />
         </div>
-        <div hidden={panel !== 'build'}>
-          <div className="editor-grid">
-            <aside className="form-outline" aria-label="Form outline">
-              <div className="outline-heading">
-                <h2>Your questions</h2>
-                <span>{blocks.length}</span>
-              </div>
-              {definition.pages.map((page) => (
-                <div key={page.id}>
-                  <h3 hidden={definition.pages.length === 1}>
-                    <button
-                      className="page-name-button"
-                      type="button"
-                      aria-current={
-                        activePage.id === page.id ? 'true' : undefined
-                      }
-                      onClick={() => selectPage(page.id)}
-                    >
-                      {page.title || 'Untitled page'}
-                    </button>
-                  </h3>
-                  <ol>
-                    {page.blocks.map((item) => (
-                      <li key={item.id}>
-                        <button
-                          id={`question-${item.id}`}
-                          type="button"
-                          aria-pressed={selected === item.id}
-                          onClick={() => {
-                            setActivePageId(page.id);
-                            setSelected(item.id);
-                          }}
-                        >
-                          <span>{numbers.get(item.id)}</span>
-                          <span>{blockCaption(item)}</span>
-                          <small>{blockNames[item.type]}</small>
-                        </button>
-                      </li>
-                    ))}
-                  </ol>
-                </div>
-              ))}
-              {editable && (
-                <div className="add-block">
-                  <h3>Add a question</h3>
-                  <button
-                    type="button"
-                    className="question-picker-toggle"
-                    aria-expanded={pickerOpen}
-                    aria-controls="question-palette"
-                    onClick={() => setPickerOpen(!pickerOpen)}
-                  >
-                    {pickerOpen ? 'Close question types' : '+ Add a question'}
-                  </button>
-                  <div
-                    className="question-palette"
-                    id="question-palette"
-                    data-open={pickerOpen}
-                  >
-                    {Object.entries(blockNames).map(([value, label]) => (
-                      <button
-                        type="button"
-                        key={value}
-                        disabled={
-                          value === 'heading' || value === 'help'
-                            ? blocks.length - answerCount >= 100
-                            : answerCount >= 50
-                        }
-                        onClick={() => {
-                          add(value as Block['type']);
-                          setPickerOpen(false);
-                        }}
-                      >
-                        <span aria-hidden="true">+</span>{' '}
-                        {value === 'acknowledgment' ? 'Consent' : label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </aside>
-            <div className="editor-canvas">
-              {block ? (
-                <>
-                  <fieldset disabled={!editable}>
-                    <BlockInspector
-                      block={block}
-                      onChange={update}
-                      workspaceId={snapshot.workspaceId}
-                    />
-                  </fieldset>
-                  {editable && (
-                    <div className="block-actions">
-                      {definition.pages.length > 1 && selectedPage && (
-                        <div className="field move-page-field">
-                          <label htmlFor="move-question-page">
-                            Move to page
-                          </label>
-                          <select
-                            id="move-question-page"
-                            value={selectedPage.id}
-                            onChange={(event) => moveToPage(event.target.value)}
-                          >
-                            {definition.pages.map((page) => (
-                              <option key={page.id} value={page.id}>
-                                {page.title || 'Untitled page'}
-                              </option>
-                            ))}
-                          </select>
-                        </div>
-                      )}
-
-                      <button
-                        className="text-button"
-                        type="button"
-                        disabled={selectedIndex <= 0}
-                        onClick={() => move(-1)}
-                      >
-                        Move up ↑
-                      </button>
-                      <button
-                        className="text-button"
-                        type="button"
-                        disabled={
-                          !selectedPage ||
-                          selectedIndex >= selectedPage.blocks.length - 1
-                        }
-                        onClick={() => move(1)}
-                      >
-                        Move down ↓
-                      </button>
-                      <button
-                        className="text-button"
-                        type="button"
-                        onClick={duplicate}
-                        disabled={
-                          'required' in block
-                            ? answerCount >= 50
-                            : blocks.length - answerCount >= 100
-                        }
-                      >
-                        Duplicate
-                      </button>
-                      <button
-                        className="text-button danger-text"
-                        type="button"
-                        onClick={() => {
-                          edit({
-                            pages: latest.current.pages.map((page) => ({
-                              ...page,
-                              blocks: page.blocks.filter(
-                                (item) => item.id !== block.id,
-                              ),
-                            })),
-                          });
-                          setSelected(null);
-                        }}
-                      >
-                        Remove
-                      </button>
-                      <p role="status" className="move-note">
-                        {moveNote}
-                      </p>
-                    </div>
-                  )}
-                </>
-              ) : (
-                <div className="editor-empty">
-                  <h2>
-                    {activePage.blocks.length
-                      ? 'Choose a question to edit.'
-                      : 'What would you like to ask?'}
-                  </h2>
-                  <p>
-                    {activePage.blocks.length
-                      ? 'Choose a question from the outline to edit it.'
-                      : 'Choose Add a question, pick a type and start writing. Your changes save automatically.'}
-                  </p>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
+        {previewOpen && (
+          <WorkspacePreview
+            workspaceId={snapshot.workspaceId}
+            definition={definition}
+            onClose={() => setPreviewOpen(false)}
+          />
+        )}
       </fieldset>
-      {!editable && (
-        <p className="request-error">
-          Viewer access. Ask an owner or editor to make changes.
-        </p>
-      )}
-      {autosave.recoveries.length > 0 && (
-        <section className="definition-checks" aria-label="Local recovery">
-          <h2>Edits found on this device</h2>
-          <p>
-            Review a local copy before replacing your saved form. Older copies
-            may need conflict review.
-          </p>
-          <ul className="local-recovery-list">
-            {autosave.recoveries.map((record) => (
-              <li key={record.editorId}>
-                <button
-                  className="local-recovery-button"
-                  type="button"
-                  disabled={saving || loading}
-                  onClick={() => {
-                    load(record.definition);
-                    void autosave.recover(record);
-                  }}
-                >
-                  <span>
-                    Recover local edit:{' '}
-                    {record.definition.title || 'Untitled form'}
-                  </span>
-                  <time dateTime={new Date(record.updatedAt).toISOString()}>
-                    Edited locally {new Date(record.updatedAt).toLocaleString()}
-                  </time>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-      {(backup || autosave.state?.record.backup) && (
-        <button
-          className="text-button"
-          type="button"
-          disabled={saving || loading}
-          onClick={() => {
-            const previous = backup || autosave.state?.record.backup;
-            if (!previous) return;
-            load(previous);
-            setBackup(null);
-          }}
-        >
-          Restore previous edit
-        </button>
-      )}
-      {loadError && (
-        <p role="alert" className="request-error">
-          {loadError}
-        </p>
-      )}
     </form>
   );
 }
