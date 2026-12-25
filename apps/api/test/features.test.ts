@@ -9,11 +9,13 @@ it('says each AI feature is off unless it is switched on with a key', async () =
   // Which one depends on whether this machine has a key; the rule is below.
   expect(await response.json()).toEqual({
     formBuilding: expect.any(Boolean),
+    formChanges: expect.any(Boolean),
     enquiryAssistant: expect.any(Boolean),
     callTimes: expect.any(Boolean),
   });
   const off = {
     formBuilding: false,
+    formChanges: false,
     enquiryAssistant: false,
     callTimes: false,
   };
@@ -27,4 +29,9 @@ it('says each AI feature is off unless it is switched on with a key', async () =
   expect(
     featuresBody({ AI_FORM_BUILDING: 'on', ANTHROPIC_API_KEY: 'set' }),
   ).toEqual({ ...off, formBuilding: true });
+  // Changing a form has its own switch: building being on does not turn it on.
+  expect(featuresBody({ AI_FORM_CHANGES: 'on' })).toEqual(off);
+  expect(
+    featuresBody({ AI_FORM_CHANGES: 'on', ANTHROPIC_API_KEY: 'set' }),
+  ).toEqual({ ...off, formChanges: true });
 });
