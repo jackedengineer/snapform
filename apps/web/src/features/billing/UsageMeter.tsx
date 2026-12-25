@@ -46,25 +46,16 @@ export function Usage({
     </>
   );
 }
-/** Plan usage for the workspace page. Quiet while loading; never blocks forms. */
-export function UsageMeter({ workspaceId }: { workspaceId: string }) {
-  const query = useBilling(workspaceId);
-  if (query.isError)
-    return (
-      <p className="usage-meter usage-note">
-        Plan usage is unavailable right now.{' '}
-        <button
-          type="button"
-          className="text-button"
-          onClick={() => void query.refetch()}
-        >
-          Try again
-        </button>
-      </p>
-    );
-  return query.data ? (
-    <section className="usage-meter" aria-label="Plan usage">
-      <Usage billing={query.data} workspaceId={workspaceId} />
-    </section>
+/** Speaks on the forms page only when a plan limit is holding forms back. */
+export function LimitNotice({ workspaceId }: { workspaceId: string }) {
+  const { data } = useBilling(workspaceId),
+    notice = data && limitNotice(data);
+  return notice ? (
+    <p role="status" className="deletion-status">
+      {notice}{' '}
+      <Link to="/workspaces/$workspaceId/billing" params={{ workspaceId }}>
+        Plan and billing
+      </Link>
+    </p>
   ) : null;
 }

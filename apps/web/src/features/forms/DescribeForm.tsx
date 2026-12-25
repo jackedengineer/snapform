@@ -1,7 +1,19 @@
-import { useEffect, useRef, useState } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from 'react';
 import type { FormDefinition } from '@snapform/contracts/form';
-import { BuildError, buildFromDescription, type Built } from './form-building';
+import {
+  BuildError,
+  buildFromDescription,
+  oneAtATime,
+  type Built,
+} from './form-building';
 import { blockNames, questionNumbers } from './new-form';
+import { starters } from './starters';
 import './describe.css';
 
 type Phase =
@@ -17,26 +29,30 @@ const minutes = (questions: number) =>
   Math.max(1, Math.round((questions * 15) / 60));
 
 /**
- * The owner describes the form; questions appear as Claude writes them. The
- * finished form is saved as a draft at once and summarised with what Claude
- * assumed or left out, then the owner opens it to check and publish.
+ * The forms page's one question. The owner says what they need to know and the
+ * questions appear as Vicky writes them. The finished form is saved as a draft
+ * at once, with what Vicky assumed or left out, ready to open and check.
  */
 export function DescribeForm({
   workspaceId,
   disabled,
   save,
   open,
+  children,
 }: {
   workspaceId: string;
   disabled: boolean;
   /** Saves the definition as a new draft and returns its id. */
   save: (definition: FormDefinition) => Promise<string>;
   open: (formId: string) => void;
+  /** Other ways to start, shown after the examples. */
+  children?: ReactNode;
 }) {
   const [description, setDescription] = useState('');
   const [phase, setPhase] = useState<Phase>({ name: 'idle' });
   const [announcement, setAnnouncement] = useState('');
   const stop = useRef<AbortController | null>(null);
+  const [single] = useState(oneAtATime);
   const box = useRef<HTMLTextAreaElement>(null);
   useEffect(() => () => stop.current?.abort(), []);
 
@@ -58,8 +74,7 @@ export function DescribeForm({
   }
 
   async function build() {
-    if (phase.name === 'building' || phase.name === 'saving' || disabled)
-      return;
+    if (phase.name !== 'idle' || disabled || !description.trim()) return;
     const controller = new AbortController();
     stop.current = controller;
     const slow = setTimeout(
@@ -112,129 +127,128 @@ export function DescribeForm({
       : phase.name === 'idle'
         ? null
         : phase.built.definition;
-  const count = questionsIn(draft);
+  const count = questionsIn(draft),
+    done = phase.name === 'built' || phase.name === 'unsaved';
   return (
-    <section className="describe-form" aria-labelledby="describe-title">
-      <h2 id="describe-title">What do you need to know from a client?</h2>
+    <section className="ask-form">
+      <h1 className="visually-hidden" id="describe-title">
+        What do you need to know from a client?
+      </h1>
       <p className="visually-hidden" role="status">
         {announcement}
       </p>
-      {phase.name === 'idle' ? (
-        <form
-          onSubmit={(event) => {
-            event.preventDefault();
-            void build();
-          }}
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          void single(build);
+        }}
+      >
+        <div
+          className="ask-grow"
+          data-value={description || 'What do you need to know?'}
+          style={{ '--n': description.length } as CSSProperties}
         >
           <textarea
             ref={box}
+            className="ask"
+            rows={1}
             aria-labelledby="describe-title"
-            aria-describedby="describe-help"
-            aria-invalid={phase.message && !phase.stopped ? true : undefined}
+            aria-invalid={
+              phase.name === 'idle' && phase.message && !phase.stopped
+                ? true
+                : undefined
+            }
             maxLength={4000}
-            rows={4}
+            readOnly={phase.name !== 'idle'}
             value={description}
-            placeholder="I run a design studio. Before a call I need their goals, budget and timeline."
+            placeholder="What do you need to know?"
             onChange={(event) => setDescription(event.target.value)}
             onKeyDown={(event) => {
-              if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) {
+              // Enter builds, as in a chat box. Shift+Enter starts a new line.
+              if (
+                event.key === 'Enter' &&
+                !event.shiftKey &&
+                !event.nativeEvent.isComposing
+              ) {
                 event.preventDefault();
-                void build();
+                void single(build);
               }
             }}
           />
-          {phase.message && (
-            <p
-              role={phase.stopped ? undefined : 'alert'}
-              className={
-                phase.stopped
-                  ? 'describe-stopped describe-message'
-                  : 'request-error describe-message'
-              }
-            >
-              {phase.message}
-            </p>
-          )}
-          <div className="describe-actions">
-            <p id="describe-help">
-              Say who you are and what you need to know. You can paste a brief
-              or your old form’s questions too.
-            </p>
-            <button
-              type="submit"
-              className="button primary compact-button"
-              disabled={disabled}
-            >
-              Build my form <span aria-hidden="true">→</span>
-            </button>
-          </div>
-          <p className="describe-privacy">
-            Vicky, Snapform’s AI assistant, writes the form. Your description is
-            sent to Anthropic, our AI provider. Snapform doesn’t keep it.
+        </div>
+        {phase.name === 'idle' && phase.message && (
+          <p
+            role={phase.stopped ? undefined : 'alert'}
+            className={phase.stopped ? 'ask-note' : 'request-error ask-note'}
+          >
+            {phase.message}
           </p>
-        </form>
-      ) : (
-        <div className="describe-result">
-          <div className="describe-asked">
-            <p>{description.trim()}</p>
-            {phase.name === 'building' && (
+        )}
+        <div className="ask-row">
+          {phase.name === 'idle' ? (
+            description.trim() ? (
+              <>
+                <button type="submit" className="ask-go" disabled={disabled}>
+                  Build it
+                </button>
+                <p>
+                  Vicky, Snapform’s AI assistant, writes the form. Your
+                  description is sent to Anthropic, our AI provider. Snapform
+                  doesn’t keep it.
+                </p>
+              </>
+            ) : (
+              <>
+                {starters.map((starter) => (
+                  <button
+                    type="button"
+                    className="chip"
+                    key={starter.id}
+                    onClick={() => {
+                      setDescription(starter.ask);
+                      box.current?.focus();
+                    }}
+                  >
+                    {starter.chip}
+                  </button>
+                ))}
+                {children}
+              </>
+            )
+          ) : phase.name === 'building' ? (
+            <>
               <button
                 type="button"
-                className="button secondary compact-button"
-                onClick={() => stop.current?.abort()}
+                className="chip"
+                // The second click of a double-click on “Build it” lands here.
+                onClick={(event) => event.detail < 2 && stop.current?.abort()}
               >
                 Stop
               </button>
-            )}
-          </div>
-          <p className="describe-status" aria-hidden="true">
-            {phase.name === 'building'
-              ? phase.slow
-                ? 'This is taking longer than usual. Keep waiting, or start from an example below.'
-                : draft
-                  ? `Vicky is writing question ${count + 1}…`
-                  : 'Vicky is writing your form…'
-              : phase.name === 'saving'
-                ? 'Saving your form…'
-                : `${count} ${count === 1 ? 'question' : 'questions'} on ${
-                    draft?.pages.length ?? 1
-                  } ${draft?.pages.length === 1 ? 'page' : 'pages'}, about ${minutes(
-                    count,
-                  )} ${minutes(count) === 1 ? 'minute' : 'minutes'} for a client. Check the wording, then publish.`}
-          </p>
-          {draft && <DraftList definition={draft} />}
-          {(phase.name === 'built' || phase.name === 'unsaved') &&
-            phase.built.notes.length > 0 && (
-              <ul className="describe-notes" aria-label="Notes about this form">
-                {phase.built.notes.map((note, index) => (
-                  <li key={index} data-kind={note.kind}>
-                    <strong>
-                      {note.kind === 'left_out' ? 'Left out' : 'Assumed'}
-                    </strong>{' '}
-                    {note.text}
-                  </li>
-                ))}
-              </ul>
-            )}
-          {phase.name === 'unsaved' && (
-            <p role="alert" className="request-error describe-message">
-              {phase.message}
-            </p>
-          )}
-          {(phase.name === 'built' || phase.name === 'unsaved') && (
-            <div className="describe-done">
+              <p aria-hidden="true">
+                {phase.slow
+                  ? 'This is taking longer than usual. Keep waiting, or stop and try again.'
+                  : draft
+                    ? `Vicky is writing question ${count + 1}…`
+                    : 'Vicky is writing your form…'}
+              </p>
+            </>
+          ) : phase.name === 'saving' ? (
+            <p aria-hidden="true">Saving your form…</p>
+          ) : (
+            <>
               {phase.name === 'built' ? (
                 <button
                   type="button"
-                  className="button primary compact-button"
+                  className="ask-go"
                   onClick={() => open(phase.formId)}
                 >
-                  Open your form <span aria-hidden="true">→</span>
+                  Open your form
                 </button>
               ) : (
                 <button
                   type="button"
-                  className="button primary compact-button"
+                  className="ask-go"
                   onClick={() => void keep(phase.built)}
                 >
                   Try saving again
@@ -242,15 +256,45 @@ export function DescribeForm({
               )}
               <button
                 type="button"
-                className="text-button"
+                className="chip"
                 onClick={() => {
+                  setDescription('');
                   setPhase({ name: 'idle' });
                   setAnnouncement('');
                 }}
               >
-                Describe another form
+                Ask for another
               </button>
-            </div>
+            </>
+          )}
+        </div>
+      </form>
+      {draft && (
+        <div className="ask-card">
+          {phase.name === 'unsaved' && (
+            <p role="alert" className="request-error">
+              {phase.message}
+            </p>
+          )}
+          {done && (
+            <p>
+              {`${count} ${count === 1 ? 'question' : 'questions'} on ${
+                draft.pages.length
+              } ${draft.pages.length === 1 ? 'page' : 'pages'}, about ${minutes(
+                count,
+              )} ${minutes(count) === 1 ? 'minute' : 'minutes'} for a client. Check the wording, then publish.`}
+            </p>
+          )}
+          <DraftList definition={draft} />
+          {done && phase.built.notes.length > 0 && (
+            <ul aria-label="Notes about this form">
+              {phase.built.notes.map((note, index) => (
+                <li key={index} data-kind={note.kind}>
+                  <b>{note.kind === 'left_out' ? 'Left out' : 'Assumed'}</b>
+                  {note.text}
+                </li>
+              ))}
+            </ul>
           )}
         </div>
       )}
@@ -260,30 +304,27 @@ export function DescribeForm({
 
 function DraftList({ definition }: { definition: FormDefinition }) {
   return (
-    <div className="describe-draft">
+    <>
       {definition.title && definition.title !== 'Untitled form' && (
-        <h3>{definition.title}</h3>
+        <h2>{definition.title}</h2>
       )}
       <ol>
         {definition.pages.flatMap((page) =>
           page.blocks.map((block) =>
             'label' in block ? (
               <li key={block.id}>
-                <span className="describe-question">{block.label}</span>
-                <span className="describe-type">
-                  {blockNames[block.type]}
-                  {'required' in block && !block.required ? ', optional' : ''}
-                </span>
-                {'options' in block && (
-                  <span className="describe-options">
-                    {block.options.map((option) => option.label).join(' · ')}
-                  </span>
-                )}
+                <b>{block.label}</b>
+                {blockNames[block.type] +
+                  ('required' in block && !block.required ? ', optional' : '') +
+                  ('options' in block
+                    ? ': ' +
+                      block.options.map((option) => option.label).join(' · ')
+                    : '')}
               </li>
             ) : null,
           ),
         )}
       </ol>
-    </div>
+    </>
   );
 }

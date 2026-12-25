@@ -4,7 +4,6 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   formListResponseLimit,
   type CreateForm,
-  type FormStatus,
 } from '@snapform/contracts/draft';
 import { can } from '@snapform/contracts/workspace';
 import { useAccountUser } from '../auth/AccountLayout';
@@ -20,8 +19,8 @@ import {
   useDeletionStatus,
 } from '../deletion/DeletionControl';
 import { WorkspaceDeleted } from '../deletion/WorkspaceDeleted';
-import { UsageMeter } from '../billing/UsageMeter';
-const dates = new Intl.DateTimeFormat('en', { dateStyle: 'medium' });
+import { LimitNotice } from '../billing/UsageMeter';
+import './shelf.css';
 const relative = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
 const counts = new Intl.NumberFormat('en');
 const units = [
@@ -39,15 +38,11 @@ export function updatedAgo(value: string, now = Date.now()) {
       return relative.format(Math.round(seconds / size), unit);
   return 'just now';
 }
-const statusNames: Record<FormStatus, string> = {
-  draft: 'Draft',
-  live: 'Live',
-  stopped: 'Stopped',
-};
-function responseLabel(count: number) {
+function answers(count: number) {
+  if (!count) return 'No answers yet';
   if (count >= formListResponseLimit)
-    return `${counts.format(formListResponseLimit)}+ responses`;
-  return `${counts.format(count)} ${count === 1 ? 'response' : 'responses'}`;
+    return `${counts.format(formListResponseLimit)}+ answers`;
+  return `${counts.format(count)} ${count === 1 ? 'answer' : 'answers'}`;
 }
 export function WorkspaceForms({ workspaceId }: { workspaceId: string }) {
   const user = useAccountUser(),
@@ -84,6 +79,20 @@ export function WorkspaceForms({ workspaceId }: { workspaceId: string }) {
     mutationFn: (input: CreateForm) => createFormRequest(workspaceId, input),
   });
   const features = useFeatures();
+  const role = query.data?.workspace.role,
+    canWrite = !!role && can(role, 'forms.write'),
+    locked = mutation.isPending || mutation.isError || blocksWrites;
+  // Starting without Vicky sits last among the ways to begin.
+  const blank = (
+    <button
+      type="button"
+      className="chip"
+      disabled={locked}
+      onClick={() => void create()}
+    >
+      {mutation.isPending ? 'Creating…' : 'Blank form'}
+    </button>
+  );
   async function create(starter?: StarterId) {
     if (busy.current || blocksWrites) return;
     busy.current = true;
@@ -107,11 +116,13 @@ export function WorkspaceForms({ workspaceId }: { workspaceId: string }) {
     }
   }
   return (
-    <div className="workspace-home">
+    <div className="workspace-home shelf-page">
       {deletion.data?.state === 'deleted' ? (
         <WorkspaceDeleted receipt={deletion.data} />
       ) : query.isPending ? (
-        <p role="status">Loading your forms…</p>
+        <p role="status" className="shelf-wait">
+          Loading your forms…
+        </p>
       ) : query.isError ? (
         <div className="workspace-empty">
           <h1>Let’s reconnect.</h1>
@@ -122,61 +133,20 @@ export function WorkspaceForms({ workspaceId }: { workspaceId: string }) {
         </div>
       ) : (
         <>
-          <div className="workspace-heading">
-            <div>
-              <div className="workspace-title-row">
-                <h1>{query.data.workspace.name}</h1>
-                {query.data.workspace.role !== 'owner' && (
-                  <span className="role-badge">
-                    {query.data.workspace.role === 'editor'
-                      ? 'Editor'
-                      : 'Viewer'}
-                  </span>
-                )}
-              </div>
-              <p className="intro-copy">
-                Start with a question. Turn the answers into your next step.
-              </p>
-            </div>
-            <div className="workspace-heading-actions">
-              <Link
-                className="button secondary compact-button"
-                to="/workspaces/$workspaceId/team"
-                params={{ workspaceId }}
+          {role === 'owner' && deletion.isError && !dataOpen && (
+            <p role="alert" className="request-error">
+              We couldn’t confirm this workspace is ready for new forms. Your
+              existing forms are still available.{' '}
+              <button
+                type="button"
+                className="text-button"
+                disabled={deletion.isFetching}
+                onClick={() => void deletion.refetch()}
               >
-                Team
-              </Link>
-              {can(query.data.workspace.role, 'forms.write') && (
-                <button
-                  className="button primary compact-button"
-                  disabled={
-                    mutation.isPending || mutation.isError || blocksWrites
-                  }
-                  onClick={() => void create()}
-                >
-                  {mutation.isPending ? 'Creating…' : 'Blank form'}
-                  <span aria-hidden="true">+</span>
-                </button>
-              )}
-            </div>
-          </div>
-          <UsageMeter workspaceId={workspaceId} />
-          {query.data.workspace.role === 'owner' &&
-            deletion.isError &&
-            !dataOpen && (
-              <p role="alert" className="request-error">
-                We couldn’t confirm this workspace is ready for new forms. Your
-                existing forms are still available.{' '}
-                <button
-                  type="button"
-                  className="text-button"
-                  disabled={deletion.isFetching}
-                  onClick={() => void deletion.refetch()}
-                >
-                  Retry workspace check
-                </button>
-              </p>
-            )}
+                Retry workspace check
+              </button>
+            </p>
+          )}
           {deletionPending && (
             <p role="status" className="deletion-status">
               Workspace deletion is scheduled. Collection and changes are
@@ -195,106 +165,106 @@ export function WorkspaceForms({ workspaceId }: { workspaceId: string }) {
               </button>
             </p>
           )}
-          {can(query.data.workspace.role, 'forms.write') &&
-            features?.formBuilding && (
-              <DescribeForm
-                workspaceId={workspaceId}
-                disabled={blocksWrites}
-                save={async (definition) => {
-                  const form = await createFormRequest(workspaceId, {
-                    id: crypto.randomUUID(),
-                    definition,
-                  });
-                  cache.setQueryData(
-                    ['draft', user.id, workspaceId, form.id],
-                    form,
-                  );
-                  void cache.invalidateQueries({
-                    queryKey: ['forms', user.id, workspaceId],
-                  });
-                  return form.id;
-                }}
-                open={(formId) =>
-                  void navigate({
-                    to: '/workspaces/$workspaceId/forms/$formId',
-                    params: { workspaceId, formId },
-                  })
-                }
-              />
-            )}
-          {can(query.data.workspace.role, 'forms.write') && (
-            <section className="form-starters" aria-labelledby="starter-title">
-              <div className="starter-heading">
-                <h2 id="starter-title">A head start, if you need one.</h2>
-                <p>Useful questions. All yours to change.</p>
-              </div>
-              <div className="starter-list">
+          <LimitNotice workspaceId={workspaceId} />
+          {!canWrite ? (
+            <h1 className="ask">Forms</h1>
+          ) : features?.formBuilding ? (
+            <DescribeForm
+              workspaceId={workspaceId}
+              disabled={!!blocksWrites}
+              save={async (definition) => {
+                const form = await createFormRequest(workspaceId, {
+                  id: crypto.randomUUID(),
+                  definition,
+                });
+                cache.setQueryData(
+                  ['draft', user.id, workspaceId, form.id],
+                  form,
+                );
+                void cache.invalidateQueries({
+                  queryKey: ['forms', user.id, workspaceId],
+                });
+                return form.id;
+              }}
+              open={(formId) =>
+                void navigate({
+                  to: '/workspaces/$workspaceId/forms/$formId',
+                  params: { workspaceId, formId },
+                })
+              }
+            >
+              {blank}
+            </DescribeForm>
+          ) : (
+            <>
+              <h1 className="ask">What do you need to know?</h1>
+              <div className="ask-row">
                 {starters.map((starter) => (
                   <button
                     type="button"
+                    className="chip"
                     key={starter.id}
-                    disabled={
-                      mutation.isPending || mutation.isError || blocksWrites
-                    }
+                    disabled={locked}
                     onClick={() => void create(starter.id)}
                   >
-                    <strong>{starter.title}</strong>
-                    <span>{starter.description}</span>
+                    {starter.chip}
                   </button>
                 ))}
+                {blank}
               </div>
-            </section>
+            </>
           )}
-          <h2 className="forms-section-title">Your forms</h2>
           {query.data.forms.length === 0 ? (
-            <div className="workspace-empty">
-              <h2>Your next conversation starts here.</h2>
-              <p>
-                {can(query.data.workspace.role, 'forms.write')
-                  ? 'Create a form and give your questions a place to live.'
-                  : 'An owner or editor can add your first form.'}
-              </p>
-            </div>
+            <p className="shelf-wait">
+              {canWrite
+                ? 'Your forms will sit here.'
+                : 'An owner or editor can add your first form.'}
+            </p>
           ) : (
-            <ul className="form-list">
-              {query.data.forms.map((form) => (
-                <li key={form.id}>
-                  <Link
-                    className="form-open"
-                    to="/workspaces/$workspaceId/forms/$formId"
-                    params={{ workspaceId, formId: form.id }}
-                  >
-                    <span className="form-icon" aria-hidden="true">
-                      ≡
-                    </span>
-                    <div>
-                      <h2>{form.title.trim() || 'Untitled form'}</h2>
-                      <p className="form-meta">
-                        <span className="status-chip" data-status={form.status}>
-                          {statusNames[form.status]}
-                        </span>
-                        <span>{responseLabel(form.responseCount)}</span>
-                        <time
-                          dateTime={form.updatedAt}
-                          title={dates.format(new Date(form.updatedAt))}
-                        >
-                          Updated {updatedAgo(form.updatedAt)}
-                        </time>
-                      </p>
-                    </div>
-                  </Link>
-                  {form.status !== 'draft' && (
+            <ul className="shelf">
+              {query.data.forms.map((form) => {
+                const name = form.title.trim() || 'Untitled form',
+                  count =
+                    (form.status === 'stopped' ? 'Stopped · ' : '') +
+                    answers(form.responseCount);
+                return (
+                  <li key={form.id}>
                     <Link
-                      className="responses-link"
-                      to="/workspaces/$workspaceId/responses/$formId"
+                      className="cover"
+                      style={{ background: form.accent }}
+                      to="/workspaces/$workspaceId/forms/$formId"
                       params={{ workspaceId, formId: form.id }}
-                      aria-label={`Responses for ${form.title.trim() || 'Untitled form'}`}
+                      aria-label={`Open ${name}`}
+                      title={`Updated ${updatedAgo(form.updatedAt)}`}
                     >
-                      Responses
+                      <span aria-hidden="true">
+                        <span>
+                          {form.cover?.label.trim() || 'No questions yet'}
+                        </span>
+                        {form.cover &&
+                          (form.cover.options.length
+                            ? form.cover.options
+                            : ['They’ll type here']
+                          ).map((option, at) => <b key={at}>{option}</b>)}
+                      </span>
                     </Link>
-                  )}
-                </li>
-              ))}
+                    <div>
+                      <h2>{name}</h2>
+                      {form.status === 'draft' ? (
+                        <span>Draft</span>
+                      ) : (
+                        <Link
+                          to="/workspaces/$workspaceId/responses/$formId"
+                          params={{ workspaceId, formId: form.id }}
+                          aria-label={`${count} for ${name}`}
+                        >
+                          {count}
+                        </Link>
+                      )}
+                    </div>
+                  </li>
+                );
+              })}
             </ul>
           )}
           {(cursors.length > 1 || query.data.nextCursor) && (
@@ -304,9 +274,8 @@ export function WorkspaceForms({ workspaceId }: { workspaceId: string }) {
                 disabled={cursors.length === 1}
                 onClick={() => setCursors((previous) => previous.slice(0, -1))}
               >
-                ← Previous
+                ← Newer
               </button>
-              <span>{query.data.forms.length} forms on this page</span>
               <button
                 className="text-button"
                 disabled={!query.data.nextCursor}
@@ -317,7 +286,7 @@ export function WorkspaceForms({ workspaceId }: { workspaceId: string }) {
                   ])
                 }
               >
-                Next →
+                Older →
               </button>
             </nav>
           )}

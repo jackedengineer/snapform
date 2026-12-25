@@ -28,6 +28,14 @@ it('serializes list status and bounded response counts inside workerd', () => {
       atob((body.nextCursor || '').replace(/-/g, '+').replace(/_/g, '/')),
     ),
   ).toEqual(cursor);
+  const covered = {
+    ...item,
+    accent: '#8a3318',
+    cover: { label: 'When is the wedding?', options: [] },
+  };
+  expect(
+    formsPageBody({ workspace, forms: [covered], nextCursor: null }).forms,
+  ).toEqual([{ ...covered, updatedAt: '2026-11-12T09:30:00.000Z' }]);
   for (const changed of [{ responseCount: 1001 }, { responseCount: -1 }])
     expect(() =>
       formsPageBody({

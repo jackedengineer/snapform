@@ -63,10 +63,13 @@ export function AccountLayout() {
   const location = useLocation();
   const signedOut = !profile.data && !profile.isPending && !profile.isError;
   const returnTo = signInSearch(location.pathname, location.searchStr);
-  // Only Today has a sky so far. Other pages keep their plain background.
-  const place = location.pathname.split('/')[3],
+  // Today and Forms share the sky. Other pages keep their plain background.
+  const [, area, , place] = location.pathname.split('/'),
     sky =
-      place === 'today' && choice && hour !== null
+      area === 'workspaces' &&
+      (!place || place === 'today') &&
+      choice &&
+      hour !== null
         ? choice === 'auto'
           ? skyAt(hour)
           : choice

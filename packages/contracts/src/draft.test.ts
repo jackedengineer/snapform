@@ -5,6 +5,7 @@ import {
   draftReceiptSchema,
   formCursorSchema,
   formsPageSchema,
+  formCover,
   formStatus,
   formListResponseLimit,
 } from './draft.ts';
@@ -82,6 +83,53 @@ it('lists each form with its collection status and a bounded response count', ()
     { responseCount: 1.5 },
     { responseCount: formListResponseLimit + 1 },
     { responseCount: undefined },
+  ])
+    expect(
+      formsPageSchema.safeParse({ ...page, forms: [{ ...item, ...changed }] })
+        .success,
+    ).toBe(false);
+});
+it('gives a listed form a cover: its colour, first question and first two choices', () => {
+  const [choice, budget] = formFixture().definition.pages[0]!.blocks.filter(
+    (block) => 'label' in block,
+  );
+  expect(formCover(choice!)).toEqual({
+    label: 'Business',
+    options: ['Agency', 'Startup'],
+  });
+  expect(formCover(budget!)).toEqual({ label: 'Budget', options: [] });
+  expect(
+    formCover({
+      label: 'Size',
+      options: ['S', 'M', 'L'].map((label) => ({ label })),
+    })?.options,
+  ).toEqual(['S', 'M']);
+  expect(formCover(null)).toBeUndefined();
+  const item = {
+    id: crypto.randomUUID(),
+    title: 'Wedding dates',
+    revision: 1,
+    updatedAt: '2026-12-25T09:30:00.000Z',
+    status: 'draft',
+    responseCount: 0,
+    accent: '#8a3318',
+    cover: { label: 'Business', options: ['Agency', 'Startup'] },
+  };
+  const page = {
+    workspace: {
+      id: crypto.randomUUID(),
+      name: 'QA Agency',
+      segment: 'agency',
+      role: 'owner',
+    },
+    forms: [item],
+    nextCursor: null,
+  };
+  expect(formsPageSchema.parse(page)).toEqual(page);
+  for (const changed of [
+    { accent: 'red' },
+    { cover: { label: 'Business', options: ['A', 'B', 'C'] } },
+    { cover: { options: [] } },
   ])
     expect(
       formsPageSchema.safeParse({ ...page, forms: [{ ...item, ...changed }] })

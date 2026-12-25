@@ -58,6 +58,22 @@ export type FormStatus = z.infer<typeof formStatusSchema>;
 export function formStatus(active: boolean | null): FormStatus {
   return active === null ? 'draft' : active ? 'live' : 'stopped';
 }
+// A form's cover in the list: its first question and the first two choices.
+const formCoverSchema = z.strictObject({
+  label: z.string(),
+  options: z.array(z.string()).check(z.maxLength(2)),
+});
+/** The cover for a form whose first question is `block`; none without one. */
+export function formCover(
+  block: { label: string; options?: { label: string }[] } | null,
+): z.infer<typeof formCoverSchema> | undefined {
+  return block
+    ? {
+        label: block.label,
+        options: (block.options ?? []).slice(0, 2).map((item) => item.label),
+      }
+    : undefined;
+}
 export const formsPageSchema = z.strictObject({
   workspace: workspaceSchema,
   forms: z
@@ -71,6 +87,8 @@ export const formsPageSchema = z.strictObject({
         responseCount: z
           .int()
           .check(z.minimum(0), z.maximum(formListResponseLimit)),
+        accent: formDefinitionSchema.shape.accent,
+        cover: z.optional(formCoverSchema),
       }),
     )
     .check(z.maxLength(20)),

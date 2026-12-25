@@ -1,0 +1,108 @@
+/* The forms page: one question, then each form as a cover in its own colour. */
+.app-shell .shelf-page {
+  width: min(1040px, calc(100% - 40px));
+  margin-top: 28px;
+}
+.shelf {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(270px, 100%), 1fr));
+  gap: 28px 22px;
+  margin: clamp(40px, 7vw, 60px) 0 28px;
+  padding: 0;
+}
+.cover {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 11;
+  overflow: hidden;
+  border-radius: 22px;
+  background: var(--brand-cobalt);
+  box-shadow: 0 16px 36px rgb(10 18 70 / 0.16);
+  text-decoration: none;
+  transition: var(--motion-press) var(--ease-standard);
+}
+.cover:active {
+  scale: 0.985;
+}
+/* The form in miniature: its first question and what a client can pick. */
+.cover > span {
+  width: 64%;
+  padding: 14px 14px 12px;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  translate: 0 8px;
+  transition: var(--motion-step) var(--ease-standard);
+}
+.cover span span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+.cover b {
+  display: block;
+  overflow: hidden;
+  margin-top: 6px;
+  padding: 5px 8px;
+  border: 1px solid var(--border-default);
+  border-radius: 6px;
+  font-size: 10.5px;
+  font-weight: 450;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (hover: hover) {
+  .cover:hover > span {
+    translate: 0;
+    scale: 1.05;
+  }
+  .shelf div a:hover {
+    text-decoration: underline;
+  }
+}
+.shelf div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  margin-top: 8px;
+}
+.shelf h2 {
+  overflow: hidden;
+  margin: 0;
+  color: var(--on, var(--text-primary));
+  font-size: 17px;
+  font-weight: 580;
+  letter-spacing: -0.02em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.shelf div > :last-child,
+.shelf-wait,
+.shelf-page .pagination button {
+  flex: none;
+  color: var(--on-2, var(--text-secondary));
+  font-size: 15px;
+}
+.shelf div a {
+  padding-block: 11px;
+  text-decoration: none;
+}
+.shelf-wait {
+  margin: clamp(40px, 7vw, 60px) 0 0;
+}
+/* Notices sit above the question, with air before it. */
+.shelf-page > [role]:not(.shelf-wait) {
+  margin: 0 0 20px;
+}
+/* Straight on a dark sky, the keyboard focus ring is light. */
+:is(.ask-row, .shelf, .shelf-page > nav, .workspace-data-settings:not([open]))
+  :focus-visible {
+  outline-color: var(--on, var(--focus));
+}
