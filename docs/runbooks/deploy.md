@@ -161,3 +161,8 @@ Owners build forms from a description through `POST /api/v1/workspaces/:id/forms
 - When the limit is reached, Anthropic refuses requests and owners see "Couldn't
   build it this time". Logs carry the `ai_form_build` event with token counts,
   never the description or the form.
+- Changing a form by asking, in the editor, is a second route,
+  `POST /api/v1/workspaces/:id/forms/change`, with its own switch:
+  `AI_FORM_CHANGES`. It is not set in `apps/api/wrangler.jsonc`, so it is off
+  in production. It uses the same key, limit and write rate limit, reads at
+  most 20,000 characters of form, and logs the same event with `change: true`.

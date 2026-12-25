@@ -115,8 +115,8 @@ export const privateBody: RequestHandler = (req, res, next) => {
     matchBusinessRoute(req.path) !== null && req.method === 'PUT';
   const isCalls =
     matchCallSettingsRoute(req.path) !== null && req.method === 'PUT';
-  const isBuild =
-    matchFormBuilderRoute(req.path) !== null && req.method === 'POST';
+  const build = req.method === 'POST' && matchFormBuilderRoute(req.path);
+  const isBuild = !!build;
   if (
     !isTeamWrite(req) &&
     !isWebhook &&
@@ -136,7 +136,12 @@ export const privateBody: RequestHandler = (req, res, next) => {
     res.status(415).json({ error: { code: 'JSON_REQUIRED' } });
     return;
   }
-  (isForm ? formBody : workspaceBody)(req, res, next);
+  // A change carries the owner's whole draft, as saving it does.
+  (isForm || (build && build.change) ? formBody : workspaceBody)(
+    req,
+    res,
+    next,
+  );
 };
 export async function handlePrivateRequest(
   req: Request,
@@ -230,7 +235,10 @@ export async function handlePrivateRequest(
     const settings = requestScope.getStore()?.environment;
     const key = settings?.ANTHROPIC_API_KEY;
     await handleFormBuilderRequest(req, res, buildRoute, {
-      enabled: settings?.AI_FORM_BUILDING === 'on',
+      enabled:
+        settings?.[
+          buildRoute.change ? 'AI_FORM_CHANGES' : 'AI_FORM_BUILDING'
+        ] === 'on',
       write: key ? makeFormWriter(key) : null,
       authorize: (workspaceId) =>
         inWorkspace(db, user.id, workspaceId, 'forms.write', async () => {}),

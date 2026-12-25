@@ -7,6 +7,8 @@ import {
   matchFormBuilderRoute,
   type WriteForm,
 } from '../src/form-builder.ts';
+import { applyOperations } from '@snapform/contracts/form-operations';
+import { blankForm } from '../src/form-builder-request.ts';
 import { sessionCookie } from './session-cookie.ts';
 
 const operations = [
@@ -52,10 +54,12 @@ function writer(
 async function run(
   write: WriteForm,
   request = 'An enquiry form for my wedding photography',
+  form?: FormDefinition,
 ) {
   const events: { event: string; data: unknown }[] = [];
   const summary = await buildForm({
     request,
+    form,
     write,
     send: (event, data) => events.push({ event, data }),
     signal: new AbortController().signal,
@@ -137,6 +141,98 @@ describe('buildForm', () => {
   });
 });
 
+describe('changing a form', () => {
+  const blank = blankForm();
+  const existing = applyOperations(
+    blank.definition,
+    blank.keys,
+    operations,
+  ).definition;
+  const [when, name] = existing.pages[0]!.blocks;
+  const change = (list: unknown[]) =>
+    run(
+      writer(JSON.stringify({ operations: list })),
+      'make the name optional and ask how they found me',
+      existing,
+    );
+
+  it('changes what was asked and keeps every other question as it was', async () => {
+    const write = writer(
+      JSON.stringify({
+        operations: [
+          { op: 'edit', question: 'q2', required: false },
+          {
+            op: 'add',
+            key: 'q3',
+            page: 'p1',
+            after: 'q1',
+            type: 'short-text',
+            label: 'How did you find us?',
+          },
+        ],
+      }),
+    );
+    const { events, summary } = await run(
+      write,
+      'ask how they found me',
+      existing,
+    );
+    expect(events.map((item) => item.event)).toEqual([
+      'draft',
+      'draft',
+      'done',
+    ]);
+    const { definition } = events.at(-1)!.data as {
+      definition: FormDefinition;
+    };
+    const [first, added, last] = definition.pages[0]!.blocks;
+    expect(first).toEqual(when);
+    expect(added).toMatchObject({ label: 'How did you find us?' });
+    expect(last).toEqual({ ...name, required: false });
+    expect(definition.title).toBe(existing.title);
+    expect(definition.endings).toEqual(existing.endings);
+    expect(summary).toMatchObject({ outcome: 'built', change: true });
+    const sent = JSON.stringify(write.seen?.messages);
+    expect(sent).toContain('<form>');
+    expect(sent).toContain('q2 short-text: \\"Your name\\"');
+    expect(sent).toContain('<request>\\nask how they found me');
+  });
+
+  it('hands the form back untouched, with the reason, when it cannot be done', async () => {
+    const { events } = await change([
+      { op: 'note', kind: 'left_out', text: 'Snapform can’t take payments.' },
+    ]);
+    expect(events).toEqual([
+      {
+        event: 'done',
+        data: {
+          definition: existing,
+          notes: [{ kind: 'left_out', text: 'Snapform can’t take payments.' }],
+          skipped: 0,
+        },
+      },
+    ]);
+  });
+
+  it('refuses to add a question Snapform never asks, even when told to', async () => {
+    const { events } = await change([
+      {
+        op: 'add',
+        key: 'q3',
+        page: 'p1',
+        type: 'short-text',
+        label: 'Your card number',
+      },
+    ]);
+    expect(events).toEqual([{ event: 'error', data: { code: 'EMPTY' } }]);
+  });
+
+  it('does not report a new form as a change', async () => {
+    const { summary } = await run(writer(reply));
+    expect(summary).not.toHaveProperty('change');
+  });
+});
+
 describe('the build route', () => {
   const workspace = crypto.randomUUID();
   const url = `http://127.0.0.1:5173/api/v1/workspaces/${workspace}/forms/build`;
@@ -144,7 +240,11 @@ describe('the build route', () => {
   it('matches only a workspace form-build path', () => {
     expect(matchFormBuilderRoute(new URL(url).pathname)).toEqual({
       workspaceId: workspace,
+      change: false,
     });
+    expect(
+      matchFormBuilderRoute(`/api/v1/workspaces/${workspace}/forms/change`),
+    ).toEqual({ workspaceId: workspace, change: true });
     expect(
       matchFormBuilderRoute(`/api/v1/workspaces/${workspace}/forms`),
     ).toBeNull();
@@ -175,5 +275,14 @@ describe('the build route', () => {
       body: JSON.stringify({ request: 'x'.repeat(20000) }),
     });
     expect(large.status).toBe(413);
+  });
+
+  it('reads a whole draft on the change path, then still asks who is calling', async () => {
+    const response = await SELF.fetch(url.replace(/build$/, 'change'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: sessionCookie },
+      body: JSON.stringify({ request: 'x'.repeat(20000) }),
+    });
+    expect(response.status).toBe(401);
   });
 });

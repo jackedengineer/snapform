@@ -2,9 +2,11 @@ import { httpServerHandler } from 'cloudflare:node';
 import express from 'express';
 import { expect, it } from 'vitest';
 import {
+  featuresBody,
   handleFormBuilderRequest,
   type WriteForm,
 } from '../src/form-builder.ts';
+import { blankForm } from '../src/form-builder-request.ts';
 
 const route = { workspaceId: crypto.randomUUID() };
 let release = () => {};
@@ -32,14 +34,27 @@ const settings = {
 const app = express();
 app.use(express.json());
 app.post('/build/:id', (req, res) =>
-  handleFormBuilderRequest(req, res, { workspaceId: req.params.id }, settings),
+  handleFormBuilderRequest(
+    req,
+    res,
+    { workspaceId: req.params.id, change: false },
+    settings,
+  ),
+);
+app.post('/change/:id', (req, res) =>
+  handleFormBuilderRequest(
+    req,
+    res,
+    { workspaceId: req.params.id, change: true },
+    settings,
+  ),
 );
 app.listen(3101);
 const serve = httpServerHandler({ port: 3101 }).fetch!;
-const post = (id: string, body: unknown) => {
+const post = (id: string, body: unknown, path = 'build') => {
   const text = JSON.stringify(body);
   return serve(
-    new Request(`http://local/build/${id}`, {
+    new Request(`http://local/${path}/${id}`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -96,7 +111,12 @@ it('stays off unless switched on with a key', async () => {
   const off = express();
   off.use(express.json());
   off.post('/off', (req, res) =>
-    handleFormBuilderRequest(req, res, route, { ...settings, enabled: false }),
+    handleFormBuilderRequest(
+      req,
+      res,
+      { ...route, change: false },
+      { ...settings, enabled: false },
+    ),
   );
   off.listen(3102);
   const response = await httpServerHandler({ port: 3102 }).fetch!(
@@ -110,4 +130,62 @@ it('stays off unless switched on with a key', async () => {
   );
   expect(response.status).toBe(503);
   expect(await response.json()).toEqual({ error: { code: 'AI_UNAVAILABLE' } });
+});
+
+it('changes a form only when it is sent a whole, valid one', async () => {
+  const { definition } = blankForm();
+  const request = 'ask when the wedding is';
+  const changed = await post(
+    route.workspaceId,
+    { request, form: definition },
+    'change',
+  );
+  expect(changed.status).toBe(200);
+  expect(await changed.text()).toContain('event: done');
+  for (const body of [
+    { request },
+    { request, form: { ...definition, pages: [] } },
+    { request, form: definition, extra: 1 },
+    { request: '', form: definition },
+  ])
+    expect((await post(route.workspaceId, body, 'change')).status).toBe(422);
+  expect(
+    (await post(route.workspaceId, { request, form: definition })).status,
+  ).toBe(422);
+});
+
+it('will not read a form too long to change in one go', async () => {
+  const { definition } = blankForm();
+  const page = definition.pages[0]!;
+  const blocks = Array.from({ length: 50 }, () => ({
+    id: crypto.randomUUID(),
+    type: 'email' as const,
+    label: 'x'.repeat(480),
+    description: '',
+    required: true,
+    aiEnabled: false,
+  }));
+  const response = await post(
+    route.workspaceId,
+    {
+      request: 'shorten it',
+      form: { ...definition, pages: [{ ...page, blocks }] },
+    },
+    'change',
+  );
+  expect(response.status).toBe(413);
+  expect(await response.json()).toEqual({ error: { code: 'FORM_TOO_LARGE' } });
+});
+
+it('shows the change box only when its own switch and a key are set', () => {
+  const on = { ANTHROPIC_API_KEY: 'k', AI_FORM_CHANGES: 'on' };
+  expect(featuresBody(on).formChanges).toBe(true);
+  expect(featuresBody({ ...on, AI_FORM_CHANGES: 'off' }).formChanges).toBe(
+    false,
+  );
+  expect(featuresBody({ AI_FORM_CHANGES: 'on' }).formChanges).toBe(false);
+  expect(
+    featuresBody({ ANTHROPIC_API_KEY: 'k', AI_FORM_BUILDING: 'on' })
+      .formChanges,
+  ).toBe(false);
 });
