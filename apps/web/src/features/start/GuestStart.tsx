@@ -339,18 +339,15 @@ export function GuestEditor({
         </nav>
         <div className="editor-canvas start-canvas">
           {block ? (
-            <>
-              <BlockInspector block={block} onChange={update} />
-              <div className="block-actions">
-                <button
-                  type="button"
-                  className="text-button danger-text"
-                  onClick={() => remove(block.id)}
-                >
-                  Remove question
-                </button>
-              </div>
-            </>
+            <BlockInspector block={block} onChange={update}>
+              <button
+                type="button"
+                className="text-button danger-text"
+                onClick={() => remove(block.id)}
+              >
+                Remove question
+              </button>
+            </BlockInspector>
           ) : selected === intro ? (
             <MessageCard
               id={intro}

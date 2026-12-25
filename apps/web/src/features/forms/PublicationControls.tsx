@@ -17,10 +17,7 @@ import {
   request,
 } from './api';
 import {
-  publishLabel,
-  publishReason,
   publishStatus,
-  statusLabels,
   type OperationPhase,
   type PublishingIssue,
 } from './prepare-publication';
@@ -43,6 +40,8 @@ export function usePublication(options: Options) {
     pending = useRef<Operation | null>(null),
     running = useRef(false);
   const [message, setMessage] = useState('');
+  // What the last publish said stops being true once the draft moves on.
+  useEffect(() => setMessage(''), [options.revision]);
   const [phase, setPhase] = useState<{
     kind: Operation['kind'];
     state: OperationPhase;
@@ -148,72 +147,6 @@ export function usePublication(options: Options) {
   };
 }
 type Publication = ReturnType<typeof usePublication>;
-export function PublishAction({
-  publication,
-  issues,
-  save,
-  onPublished,
-  onReview,
-}: {
-  publication: Publication;
-  issues: number;
-  save: Parameters<typeof publishReason>[1];
-  onPublished: (first: boolean) => void;
-  onReview: () => void;
-}) {
-  const { status, phase } = publication;
-  const publishing = phase.kind === 'publish' ? phase.state : 'idle';
-  const reason = publishReason(issues, save);
-  return (
-    <div className="publish-action">
-      <button
-        type="button"
-        className="button primary compact-button"
-        aria-describedby={reason ? 'publish-reason' : undefined}
-        disabled={
-          !publication.editable ||
-          // An exact retry of a prepared operation stays available.
-          (Boolean(reason) && publishing !== 'failed') ||
-          publication.query.isPending ||
-          publishing === 'running' ||
-          (phase.kind === 'stop' && phase.state !== 'idle') ||
-          (status === 'live' && publishing === 'idle')
-        }
-        onClick={() => {
-          const first = !publication.publication;
-          void publication.run('publish').then((done) => {
-            if (done) onPublished(first);
-          });
-        }}
-      >
-        {publishLabel(status || 'draft', publishing)}
-      </button>
-      {reason && (
-        <p id="publish-reason" className="publish-reason">
-          {reason}{' '}
-          {issues > 0 && (
-            <button type="button" className="text-button" onClick={onReview}>
-              Review
-            </button>
-          )}
-        </p>
-      )}
-      {publication.message && (
-        <p role="status" className="publish-reason">
-          {publication.message}
-        </p>
-      )}
-    </div>
-  );
-}
-export function StatusChip({ publication }: { publication: Publication }) {
-  if (!publication.status) return null;
-  return (
-    <span className="status-chip" data-status={publication.status}>
-      {statusLabels[publication.status]}
-    </span>
-  );
-}
 // Reads only the plan's embed flag from the billing API, so the editor does
 // not load the billing schemas. The API alone decides the plan.
 export function embedAllowed(value: unknown) {
@@ -276,44 +209,40 @@ export const whatsAppShare = (link: string) =>
 export const embedCode = (origin: string, publicId: string) =>
   `<div data-snapform="${publicId}"></div>\n<script async src="${origin}/embed.js"></script>`;
 const summaries = {
-  draft:
-    'This form isn’t collecting responses yet. Publish it to get a share link.',
-  live: 'Live and collecting responses.',
-  changes:
-    'Live and collecting responses. Your latest edits aren’t live yet. Publishing updates new responses; existing responses keep the version they started with.',
-  stopped:
-    'Collection is stopped. Publish again to reopen the same share link.',
+  draft: ['Not live yet', 'Publish this form to get a link you can share.'],
+  live: ['It’s live.', 'Send this link to your next client.'],
+  changes: [
+    'It’s live.',
+    'Your latest edits aren’t live yet. Publishing updates new responses; existing responses keep the version they started with.',
+  ],
+  stopped: [
+    'Collection is stopped',
+    'Publish again to reopen the same share link.',
+  ],
 };
 export function PublicationControls({
   publication,
   issues,
-  focusLink,
-  onLinkFocused,
+  note,
   onIssue,
   emailOffer,
 }: {
   publication: Publication;
   issues: PublishingIssue[];
-  focusLink: boolean;
-  onLinkFocused: () => void;
+  /** Why publishing has to wait, when it does. */
+  note: string;
   onIssue: (issue: PublishingIssue) => void;
   /** Set after a first publish; owner chooses the "emailed to you" wording. */
   emailOffer: { owner: boolean } | null;
 }) {
   const dialog = useRef<HTMLDialogElement>(null),
     link = useRef<HTMLInputElement>(null),
-    code = useRef<HTMLTextAreaElement>(null),
-    copy = useRef<HTMLButtonElement>(null);
+    code = useRef<HTMLTextAreaElement>(null);
   const [copied, setCopied] = useState('');
   const { query, status, phase } = publication;
   const current = publication.publication;
   const { origin } = window.location;
   const url = current ? new URL('/f/' + current.publicId, origin).href : '';
-  useEffect(() => {
-    if (!focusLink || !copy.current) return;
-    copy.current.focus();
-    onLinkFocused();
-  }, [focusLink, url, onLinkFocused]);
   async function copyField(
     field: HTMLInputElement | HTMLTextAreaElement | null,
     name: string,
@@ -330,7 +259,7 @@ export function PublicationControls({
   const stopping = phase.kind === 'stop' ? phase.state : 'idle';
   return (
     <section className="publication-panel" aria-labelledby="share-title">
-      <h2 id="share-title">Publish & share</h2>
+      <h2 id="share-title">{status ? summaries[status][0] : 'Share'}</h2>
       {query.isPending ? (
         <p role="status">Checking publication…</p>
       ) : query.isError ? (
@@ -346,7 +275,10 @@ export function PublicationControls({
         </>
       ) : (
         <>
-          {status && <p>{summaries[status]}</p>}
+          {status && <p>{summaries[status][1]}</p>}
+          {(note || publication.message) && (
+            <p role="status">{note || publication.message}</p>
+          )}
           {issues.length > 0 && (
             <div className="definition-checks">
               <h3 id="readiness-title" tabIndex={-1}>
@@ -383,7 +315,6 @@ export function PublicationControls({
               />
               <div className="publication-actions">
                 <button
-                  ref={copy}
                   type="button"
                   className="button primary compact-button"
                   onClick={() => void copyField(link.current, 'Link')}
@@ -401,6 +332,15 @@ export function PublicationControls({
                 <a href={url} target="_blank" rel="noopener noreferrer">
                   Open published form ↗
                 </a>
+                <Link
+                  to="/workspaces/$workspaceId/responses/$formId"
+                  params={{
+                    workspaceId: publication.workspaceId,
+                    formId: publication.formId,
+                  }}
+                >
+                  See answers
+                </Link>
               </div>
               <EmbedOffer
                 workspaceId={publication.workspaceId}

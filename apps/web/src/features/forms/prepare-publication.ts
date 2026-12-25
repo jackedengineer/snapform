@@ -20,23 +20,24 @@ export function publishStatus(
   if (!publication.active) return 'stopped';
   return publication.sourceRevision === revision && !dirty ? 'live' : 'changes';
 }
-export const statusLabels: Record<PublishStatus, string> = {
-  draft: 'Draft',
-  live: 'Live',
-  changes: 'Live · unpublished changes',
-  stopped: 'Stopped',
-};
 // "failed" means the same operation is kept for an exact retry.
 export type OperationPhase = 'idle' | 'running' | 'failed';
 export function publishLabel(status: PublishStatus, phase: OperationPhase) {
   if (phase === 'running') return 'Publishing…';
   if (phase === 'failed') return 'Retry publishing';
-  return status === 'live'
-    ? 'Published'
-    : status === 'changes'
-      ? 'Publish changes'
-      : 'Publish';
+  // Nothing is left to publish on a live form, so the button offers its link.
+  return status === 'live' ? 'Share' : 'Publish';
 }
+/**
+ * Whether the header button opens the share panel instead of publishing: for
+ * a live form's link, or for the list of what to fix first. A prepared publish
+ * that failed is retried as it was.
+ */
+export const opensShare = (
+  status: PublishStatus,
+  phase: OperationPhase,
+  reason: string,
+) => phase === 'idle' && (status === 'live' || Boolean(reason));
 export function publishReason(
   issues: number,
   save: 'saved' | 'saving' | 'conflict' | 'blocked',
