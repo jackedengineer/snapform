@@ -47,7 +47,8 @@ export function Privacy() {
           configured by that business.
         </p>
         <p>
-          Snapform uses one AI provider, Anthropic. When a business asks
+          Snapform’s AI assistant is called Vicky. Vicky runs on Claude, an AI
+          model from Anthropic, our only AI provider. When a business asks
           Snapform to build a form from a description, that description is sent
           to Anthropic and Snapform doesn’t store it. When a business owner
           turns on prepared replies, the answers in its enquiries, and what the

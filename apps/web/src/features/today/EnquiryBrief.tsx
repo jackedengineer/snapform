@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { WaitingEnquiry } from '@snapform/contracts/enquiries';
 import type { AssistantBrief } from '@snapform/contracts/enquiry-assistant';
-import { sourcesOf } from './brief';
+import { moodOf, sourcesOf } from './brief';
 type Row = WaitingEnquiry['rows'][number];
 export function Answers({ rows }: { rows: Row[] }) {
   return (
@@ -54,19 +54,34 @@ export function EnquiryBrief({
   const [watched] = useState(!brief);
   return (
     <div className="today-brief" aria-busy={!brief}>
-      <p role="status" className={brief ? 'visually-hidden' : 'today-reading'}>
-        {!brief
-          ? 'Claude is reading their answers…'
-          : watched && 'The summary and reply are ready.'}
-      </p>
+      {/* One row from start to finish, so only the bird and the words change. */}
+      <div className="today-to today-vicky">
+        <img
+          src={`/vicky/${moodOf(brief)}.svg`}
+          alt=""
+          width="48"
+          height="48"
+        />
+        <p role="status">
+          {!brief ? (
+            'Vicky is reading their answers…'
+          ) : (
+            <>
+              {watched && (
+                <span className="visually-hidden">
+                  The summary and reply are ready.{' '}
+                </span>
+              )}
+              Read by Vicky. Open a line to see their own words.
+            </>
+          )}
+        </p>
+      </div>
       {brief && (
         <div className={watched ? 'today-arrived' : undefined}>
           {[brief.summary, ...brief.points].map((line, index) => (
             <Claim key={index} line={line} rows={rows} />
           ))}
-          <p className="today-to">
-            Read by Claude. Open a line to see their own words.
-          </p>
         </div>
       )}
     </div>

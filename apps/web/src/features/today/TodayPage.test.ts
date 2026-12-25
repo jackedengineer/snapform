@@ -101,7 +101,14 @@ it('shows the brief as text, their own words, and a reply ready to edit', () => 
   expect(page).toContain('Fits');
   expect(page).toContain('A shop, by May');
   expect(page).toMatch(/<textarea[^>]*>Hi Asha,\s+Shall we talk\?/);
-  expect(page).toContain('Read by Claude.');
+  expect(page).toContain('Read by Vicky.');
+  // Decoration beside the name, so nothing is announced twice.
+  expect(page).toMatch(/<img[^>]*src="\/vicky\/ready\.svg"[^>]*alt=""/);
+});
+it('shows Vicky resting only where Vicky reads the enquiries', () => {
+  const empty = { ...data, waiting: [], waitingCount: 0 };
+  expect(render({ ...empty, assistant: 'on' })).toContain('/vicky/resting.svg');
+  expect(render(empty)).not.toContain('/vicky/');
 });
 it('offers to prepare replies only to the owner who can turn it on', () => {
   const offer = 'Have replies ready for you';
@@ -110,7 +117,7 @@ it('offers to prepare replies only to the owner who can turn it on', () => {
     render({ ...data, assistant: 'available', role: 'editor' }),
   ).not.toContain(offer);
   expect(render(data)).not.toContain(offer);
-  expect(render(data)).not.toContain('Claude');
+  expect(render(data)).not.toContain('Vicky');
 });
 const call = {
   id: 'ben',

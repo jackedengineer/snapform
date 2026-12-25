@@ -29,7 +29,7 @@ function render(business: Business) {
 const off: Business = { canEdit: true, readsEnquiries: false, profile: null };
 it('says who receives the answers before the owner turns reading on', () => {
   const page = render(off);
-  expect(page).toContain('Claude isn’t reading your enquiries.');
+  expect(page).toContain('Vicky isn’t reading your enquiries.');
   expect(page).toContain('Anthropic');
   expect(page).toContain('Save and turn on');
   expect(page.indexOf('Anthropic')).toBeLessThan(
@@ -38,7 +38,7 @@ it('says who receives the answers before the owner turns reading on', () => {
 });
 it('lets the owner turn reading off again', () => {
   const page = render({ ...off, readsEnquiries: true });
-  expect(page).toContain('Claude reads new enquiries as they arrive.');
+  expect(page).toContain('Vicky reads new enquiries as they arrive.');
   expect(page).toContain('Save and turn off');
 });
 it('shows anyone else the page without letting them change it', () => {

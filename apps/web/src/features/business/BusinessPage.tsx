@@ -44,9 +44,9 @@ export function BusinessPage({ workspaceId }: { workspaceId: string }) {
       <div style={{ maxWidth: '44rem' }}>
         <h1>Your business</h1>
         <p className="intro-copy" style={{ marginBottom: 24 }}>
-          Claude can read each new enquiry, sum it up and write a reply for you
-          to check and send. What you write here tells it who suits you and how
-          you sound.
+          Vicky, Snapform’s AI assistant, can read each new enquiry, sum it up
+          and write a reply for you to check and send. What you write here tells
+          Vicky who suits you and how you sound.
         </p>
         {query.data ? (
           <BusinessForm workspaceId={workspaceId} business={query.data} />
@@ -188,12 +188,12 @@ function BusinessForm({
       </fieldset>
       <p className="panel-description">
         {on
-          ? 'Claude reads new enquiries as they arrive. While this is on, we'
-          : 'Claude isn’t reading your enquiries. If you turn this on, we'}{' '}
+          ? 'Vicky reads new enquiries as they arrive. While this is on, we'
+          : 'Vicky isn’t reading your enquiries. If you turn this on, we'}{' '}
         send each enquiry’s questions and answers, and what you write here, to
-        Anthropic, the company that makes Claude. Uploaded files and answers to
-        email questions are not sent. Nothing goes to a client until you send
-        it. <a href="/privacy">Privacy</a>
+        Anthropic. Vicky runs on its AI model, Claude. Uploaded files and
+        answers to email questions are not sent. Nothing goes to a client until
+        you send it. <a href="/privacy">Privacy</a>
       </p>
       {canEdit && (
         <>

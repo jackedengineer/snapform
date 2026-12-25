@@ -122,15 +122,18 @@
 .today-brief {
   margin-top: 8px;
 }
+.today-vicky {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.today-vicky p {
+  margin: 0;
+}
 /* Hold the space a brief usually needs, so the reply doesn't move. */
-.today-brief:has(.today-reading, .today-arrived) {
-  min-height: 148px;
+.today-brief:is([aria-busy='true'], :has(.today-arrived)) {
+  min-height: 176px;
 }
-.today-reading {
-  margin: 8px 0;
-  color: var(--text-secondary);
-}
-.today-reading,
 .today-arrived {
   animation: today-arrive var(--motion-normal) ease both;
 }

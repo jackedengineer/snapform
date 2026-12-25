@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80">
+  <style>
+    .q {
+      transform-origin: 27px 20px;
+      animation: q 0.45s 0.15s cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
+    }
+    @keyframes q {
+      from {
+        transform: rotate(-78deg);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .q,
+      .e {
+        animation: none;
+      }
+    }
+  </style>
+  <clipPath id="c"><circle cx="40" cy="40" r="40" /></clipPath>
+  <circle cx="40" cy="40" r="40" fill="#E3E9FF" />
+  <g clip-path="url(#c)">
+    <g transform="translate(2 8) scale(1.16)">
+      <g stroke-linecap="round" fill="none">
+        <path d="M24 27L6 27" stroke="#13151A" stroke-width="6" />
+        <path d="M24 31L7 36" stroke="#13151A" stroke-width="6" />
+        <path d="M25 34L11 43" stroke="#13151A" stroke-width="6" />
+        <path class="q" d="M27 20L21 -1" stroke="#2B4CFF" stroke-width="6.5" />
+      </g>
+      <path
+        d="M15 70C18 56 24 49 23 41C19 34 19 24 26 18C34 11 47 13 50 23C52 31 47 37 43 42C41 48 46 56 50 70Z"
+        fill="#CBD3E0"
+      />
+      <path d="M47 20C56 20 62 27 61 38C58 35 53 34 46 34Z" fill="#8391A8" />
+      <path
+        d="M26 25C30 13 46 12 52 20C54 28 51 35 46 39C38 41 29 37 26 31Z"
+        fill="#F26A3D"
+      />
+      <circle
+        cx="39"
+        cy="26.5"
+        r="8.4"
+        fill="#fff"
+        stroke="#13151A"
+        stroke-width="3.2"
+      />
+      <path
+        d="M35.4 28C36.6 24.4 41.4 24.4 42.6 28"
+        stroke="#13151A"
+        stroke-width="2.6"
+        fill="none"
+        stroke-linecap="round"
+      />
+      <path
+        d="M31 25L23 23"
+        stroke="#13151A"
+        stroke-width="3.2"
+        stroke-linecap="round"
+      />
+    </g>
+  </g>
+</svg>
