@@ -66,10 +66,6 @@ export function pick<T extends { id: string }>(
   const next = at < 0 ? Math.max(0, Math.min(index, list.length - 1)) : at;
   return { person: list[next], index: next };
 }
-export function headline(count: number): string {
-  if (!count) return 'You’re all caught up.';
-  return `${count} ${count === 1 ? 'person is' : 'people are'} waiting for you.`;
-}
 export const dayStart = (now: Date) =>
   new Date(now.getFullYear(), now.getMonth(), now.getDate()).toISOString();
 export const tomorrowMorning = (now: Date) =>

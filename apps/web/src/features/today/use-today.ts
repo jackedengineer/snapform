@@ -17,9 +17,15 @@ export type Notice = {
   key: number;
 };
 const calm = '(prefers-reduced-motion: reduce)';
-// Pointer actions cross-fade the card and slide the queue. Keyboard ones are
-// repeated all day, so they are instant. `after` runs once the page has changed.
-function show(update: () => void, after: () => void, animate: boolean) {
+// Pointer actions move the card and slide the queue. Keyboard ones are repeated
+// all day, so they are instant. `after` runs once the page has changed, and
+// `way` tells the stylesheet which way the card goes.
+function show(
+  update: () => void,
+  after: () => void,
+  animate: boolean,
+  way = '',
+) {
   const run = () => {
     flushSync(update);
     after();
@@ -30,8 +36,11 @@ function show(update: () => void, after: () => void, animate: boolean) {
     matchMedia(calm).matches
   )
     run();
-  // A newer change cuts an animation short, which is not an error.
-  else document.startViewTransition(run).ready.catch(() => {});
+  else {
+    document.documentElement.dataset.way = way;
+    // A newer change cuts an animation short, which is not an error.
+    document.startViewTransition(run).ready.catch(() => {});
+  }
 }
 const recent = 2 * 60 * 1000;
 export function useToday(userId: string, workspaceId: string) {
@@ -56,8 +65,8 @@ export function useToday(userId: string, workspaceId: string) {
   });
   const [notice, setNotice] = useState<Notice | null>(null);
   const jobs = useRef(new Map<string, Promise<boolean>>());
-  const heading = useRef<HTMLHeadingElement>(null),
-    title = useRef<HTMLHeadingElement>(null);
+  // The page's one heading: the person in front, or the words for nobody.
+  const heading = useRef<HTMLHeadingElement>(null);
   const loaded = query.data && apply(query.data, acts.values());
   // Hold on to the person being read. A refresh may bring in someone more
   // urgent, and must not swap the card while a reply is being written.
@@ -102,17 +111,23 @@ export function useToday(userId: string, workspaceId: string) {
   }, [query.dataUpdatedAt]);
 
   const open = (id: string) => setCurrent({ id, index: 0 });
-  const focus = () => (heading.current ?? title.current)?.focus();
-  // Arriving starts at the count. Later, if the page takes away whatever had
-  // focus, move to the new person so the keyboard keeps working.
+  const focus = () => heading.current?.focus();
+  // Arriving starts at the heading without scrolling to it, even from the top
+  // bar, whose link would otherwise keep focus outside the page and its keys.
+  // Later, if the page takes away whatever had focus, move to the new person
+  // so the keyboard keeps working.
   const arrived = useRef(false),
     ready = Boolean(today);
   useEffect(() => {
     if (!ready) return;
-    if (document.activeElement === document.body) {
-      if (arrived.current) focus();
-      else title.current?.focus({ preventScroll: true });
-    }
+    const active = document.activeElement;
+    if (arrived.current) {
+      if (active === document.body) focus();
+    } else if (
+      !active?.closest('.today') &&
+      !document.querySelector(':popover-open')
+    )
+      heading.current?.focus({ preventScroll: true });
     arrived.current = true;
   }, [ready, person?.id]);
   const say = (next: Omit<Notice, 'key'>) =>
@@ -157,6 +172,7 @@ export function useToday(userId: string, workspaceId: string) {
       },
       focus,
       animate,
+      act.to === 'done' && act.reply ? 'send' : 'aside',
     );
     start(act, async () => {
       await work();
@@ -171,7 +187,6 @@ export function useToday(userId: string, workspaceId: string) {
     reading: !!person && !person.brief && !!found.get(person.id)?.reading,
     notice,
     heading,
-    title,
     dismiss: (key: number) =>
       setNotice((now) => (now?.key === key ? null : now)),
     open(id: string, animate: boolean) {
@@ -237,6 +252,7 @@ export function useToday(userId: string, workspaceId: string) {
         },
         focus,
         animate,
+        'back',
       );
       start(back, async () => {
         if (act.to !== 'done' || !act.reply) {

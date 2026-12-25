@@ -4,7 +4,6 @@ import {
   apply,
   dayStart,
   dayTime,
-  headline,
   pick,
   replyTime,
   statusOf,
@@ -98,11 +97,6 @@ it('moves on to whoever takes the place of the person who left', () => {
     person: undefined,
     index: 0,
   });
-});
-it('says how many are waiting in words that fit the number', () => {
-  expect(headline(0)).toBe('You’re all caught up.');
-  expect(headline(1)).toBe('1 person is waiting for you.');
-  expect(headline(24)).toBe('24 people are waiting for you.');
 });
 it('uses the reader’s own morning and midnight', () => {
   const evening = new Date(2026, 11, 31, 23, 30);

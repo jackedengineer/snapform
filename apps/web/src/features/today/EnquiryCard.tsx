@@ -1,10 +1,10 @@
 import { useId, useRef, useState } from 'react';
 import type { RefObject } from 'react';
 import { Link } from '@tanstack/react-router';
-import { formatRelativeTime } from '@snapform/contracts/response-display';
 import type { WaitingEnquiry } from '@snapform/contracts/enquiries';
+import { saying } from './brief';
 import type { replyChoices } from './brief';
-import { Answers, EnquiryBrief } from './EnquiryBrief';
+import { Answers, Perch } from './EnquiryBrief';
 import { ReplyBox } from './ReplyBox';
 type Row = WaitingEnquiry['rows'][number];
 const long = 420;
@@ -49,7 +49,7 @@ export function EnquiryCard({
   heading: RefObject<HTMLHeadingElement | null>;
   canAnswer: boolean;
   replyTo: string;
-  /** Claude is reading this one now. */
+  /** Vicky is reading this one now. */
   reading: boolean;
   reply: ReturnType<typeof replyChoices>;
   /** Whether this reply can offer a call, or the owner must set hours. */
@@ -62,9 +62,12 @@ export function EnquiryCard({
 }) {
   const id = useId(),
     field = useRef<HTMLTextAreaElement>(null);
-  const [empty, setEmpty] = useState(false);
-  const { rows, email, failed, brief } = person,
-    name = person.respondent ?? 'No name given',
+  const [empty, setEmpty] = useState(false),
+    // Reading is all a viewer can do here, so their answers start open.
+    [open, setOpen] = useState(!canAnswer),
+    // Only a brief that arrives while someone watches is announced.
+    [watched] = useState(!person.brief);
+  const { rows, email, brief } = person,
     of = (place: Row['place']) => rows.filter((row) => row.place === place),
     message = of('message')[0],
     key = of('key'),
@@ -82,7 +85,11 @@ export function EnquiryCard({
       : key,
     // The brief replaces the answers on the card, never the way to read them.
     folded = briefed ? [...shown, ...rest] : rest,
-    count = folded.length + person.more;
+    say = saying(person, reading, Date.now()),
+    // Nobody to write to, or spam with nothing written: the next step is to
+    // clear it. Typing a reply brings the send button back.
+    clears = !email || (brief?.spam === true && !reply.body.trim()),
+    size = say.title.length;
   function send(animate: boolean) {
     if (reply.body.trim()) return onSend(animate);
     setEmpty(true);
@@ -95,126 +102,147 @@ export function EnquiryCard({
       if (event.detail < 2) act(event.detail === 1);
     };
   return (
-    <section className="today-card" aria-labelledby={id}>
-      <p className="today-meta">
-        <span>{person.formTitle || 'Untitled form'}</span>
-        <time dateTime={person.submittedAt}>
-          {formatRelativeTime(person.submittedAt, Date.now())}
-        </time>
-      </p>
-      <h2 id={id} ref={heading} tabIndex={-1} dir="auto">
-        {name}
-      </h2>
-      {failed && (
-        <p className="today-failed">
-          {failed.certain
-            ? `Your last reply didn’t reach ${email ?? 'this person'}. Check the address, or try another way to reach them.`
-            : 'We couldn’t confirm that your last reply was sent, so it may have arrived.'}
+    <>
+      <header
+        // Holds the room a brief usually needs, so the card doesn't jump.
+        className={`today-say${reading || (watched && brief) ? ' today-held' : ''}`}
+      >
+        {say.over && (
+          <p className="today-over" dir="auto">
+            {say.over} · read by Vicky
+          </p>
+        )}
+        <h1
+          id={id}
+          ref={heading}
+          tabIndex={-1}
+          dir="auto"
+          data-long={size > 110 ? 2 : size > 48 ? 1 : undefined}
+        >
+          {say.title}
+        </h1>
+        <p dir="auto" className={say.warn ? 'today-warn' : undefined}>
+          {say.sub}
         </p>
-      )}
-      {brief?.spam && (
-        <p className="today-failed">
-          This looks like spam. If it isn’t, reply as usual.
-        </p>
-      )}
-      {briefed ? (
-        <>
-          <EnquiryBrief brief={brief} rows={rows} />
-          {/* The only way to reach them. */}
-          {!email && key.length > 0 && <Answers rows={key} />}
-        </>
-      ) : (
-        <>
-          {message && <Message row={message} />}
-          {facts.length > 0 && <Answers rows={facts} />}
-          {missing.length > 0 && (
-            <p className="today-missing">
-              <strong>Not answered:</strong>{' '}
-              {missing.map(({ label }) => label).join(', ')}
-            </p>
+        <span className="visually-hidden" role="status">
+          {watched && brief && 'The summary and reply are ready.'}
+        </span>
+      </header>
+      <section className="today-card" aria-labelledby={id}>
+        {briefed && <Perch id={`${id}-why`} brief={brief} rows={rows} />}
+        {!briefed && shown.length + missing.length > 0 && (
+          <div className="today-words">
+            {message && <Message row={message} />}
+            {facts.length > 0 && <Answers rows={facts} />}
+            {missing.length > 0 && (
+              <p className="today-label">
+                <strong>Not answered:</strong>{' '}
+                {missing.map(({ label }) => label).join(', ')}
+              </p>
+            )}
+          </div>
+        )}
+        {!canAnswer ? (
+          <p className="today-note">
+            You can read enquiries here. An owner or editor can reply to them.
+          </p>
+        ) : email ? (
+          <ReplyBox
+            id={id}
+            field={field}
+            reply={reply}
+            empty={empty}
+            note={`Goes to ${email}. Their answer comes to ${replyTo}.`}
+            calls={calls}
+            workspaceId={workspaceId}
+            onWrite={(body, offerCall) => {
+              setEmpty(false);
+              onWrite(body, offerCall);
+            }}
+            onChoose={(body, offerCall) => {
+              setEmpty(false);
+              onChoose(body, offerCall);
+            }}
+            onSend={() => send(false)}
+          />
+        ) : (
+          <div className="today-note">
+            They didn’t leave an email address, so there’s no reply to write
+            here.
+            {/* The only way to reach them. */}
+            {briefed && key.length > 0 && <Answers rows={key} />}
+          </div>
+        )}
+        <div className="today-actions">
+          {canAnswer && (
+            <>
+              {!clears ? (
+                <button
+                  type="button"
+                  className="button primary"
+                  onClick={once(send)}
+                >
+                  {/* The tick itself can be scrolled out of sight. */}
+                  {calls === 'ready' && reply.offerCall
+                    ? 'Send with call times'
+                    : reply.send}
+                  <svg viewBox="0 0 16 16" aria-hidden="true">
+                    <path d="M8 13V3.5M3.5 8 8 3.5 12.5 8" />
+                  </svg>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="button primary"
+                  onClick={once(onDone)}
+                >
+                  Done
+                </button>
+              )}
+              <button type="button" onClick={once(onLater)}>
+                Later
+              </button>
+            </>
           )}
-        </>
-      )}
-      {count > 0 && (
-        <details className="today-rest">
-          <summary>
-            {!briefed
-              ? `${count} more ${count === 1 ? 'answer' : 'answers'}`
-              : count === 1
-                ? 'Their answer'
-                : `All ${count} answers`}
-          </summary>
-          <Answers rows={folded} />
-          <Link
-            to="/workspaces/$workspaceId/responses/$formId"
-            params={{ workspaceId, formId: person.formId }}
-            search={{ response: person.id }}
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-controls={`${id}-all`}
+            onClick={() => setOpen(!open)}
           >
-            Open the full response
-          </Link>
-        </details>
-      )}
-      {!canAnswer ? (
-        <p className="today-note">
-          You can read enquiries here. An owner or editor can reply to them.
-        </p>
-      ) : (
-        <>
-          {email ? (
-            <ReplyBox
-              id={id}
-              field={field}
-              reply={reply}
-              empty={empty}
-              note={`Goes to ${email}. Their answer comes to ${replyTo}.`}
-              calls={calls}
-              workspaceId={workspaceId}
-              onWrite={(body, offerCall) => {
-                setEmpty(false);
-                onWrite(body, offerCall);
-              }}
-              onChoose={(body, offerCall) => {
-                setEmpty(false);
-                onChoose(body, offerCall);
-              }}
-              onSend={() => send(false)}
-            />
-          ) : (
-            <p className="today-note">
-              They didn’t leave an email address, so there’s no reply to write
-              here.
+            {briefed ? 'Answers' : 'More'}
+          </button>
+        </div>
+        <div
+          id={`${id}-all`}
+          className="today-fold"
+          data-open={open || undefined}
+        >
+          <div>
+            {folded.length > 0 && <Answers rows={folded} />}
+            <p>
+              {person.more > 0 &&
+                `${person.more} more ${person.more === 1 ? 'answer is' : 'answers are'} in the full response. `}
+              <Link
+                to="/workspaces/$workspaceId/responses/$formId"
+                params={{ workspaceId, formId: person.formId }}
+                search={{ response: person.id }}
+              >
+                Open the full response
+              </Link>
             </p>
-          )}
-          <div className="today-actions">
-            {email && (
+            {canAnswer && !clears && (
               <button
                 type="button"
-                className="button primary"
-                onClick={once(send)}
+                className="text-button"
+                onClick={once(onDone)}
               >
-                {/* The tick itself can be scrolled out of sight. */}
-                {calls === 'ready' && reply.offerCall
-                  ? 'Send with call times'
-                  : 'Send reply'}
+                Already handled
               </button>
             )}
-            <button
-              type="button"
-              className="button secondary"
-              onClick={once(onLater)}
-            >
-              Later
-            </button>
-            <button
-              type="button"
-              className="button secondary"
-              onClick={once(onDone)}
-            >
-              Done
-            </button>
           </div>
-        </>
-      )}
-    </section>
+        </div>
+      </section>
+    </>
   );
 }

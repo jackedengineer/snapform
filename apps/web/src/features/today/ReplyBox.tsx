@@ -25,28 +25,18 @@ export function ReplyBox({
   onChoose: (body: string, offerCall: boolean) => void;
   onSend: () => void;
 }) {
+  // The reply in the box has the main button. These are the other ways to go.
+  const others = options.filter((option) => option.body !== body);
   return (
     <div className="today-reply">
-      <div className="today-choices">
-        <label htmlFor={`${id}-reply`}>Your reply</label>
-        {options.map((option) => (
-          <button
-            key={option.label}
-            type="button"
-            aria-pressed={option.body === body}
-            onClick={() => onChoose(option.body, option.offerCall)}
-          >
-            {option.label}
-          </button>
-        ))}
-      </div>
       <textarea
-        id={`${id}-reply`}
         ref={field}
         dir="auto"
         rows={4}
         maxLength={REPLY_LENGTH}
         value={body}
+        placeholder="Write a reply"
+        aria-label="Your reply"
         aria-invalid={empty}
         aria-describedby={`${id}-to`}
         // Someone about to write keeps an empty box, even if a reply arrives.
@@ -61,6 +51,20 @@ export function ReplyBox({
           if (!event.repeat) onSend();
         }}
       />
+      {others.length > 0 && (
+        <p className="today-choices">
+          Or
+          {others.map((option) => (
+            <button
+              key={option.label}
+              type="button"
+              onClick={() => onChoose(option.body, option.offerCall)}
+            >
+              {option.label}
+            </button>
+          ))}
+        </p>
+      )}
       <p id={`${id}-to`} className="today-to">
         {empty ? <strong role="alert">Write a reply first.</strong> : note}
       </p>
