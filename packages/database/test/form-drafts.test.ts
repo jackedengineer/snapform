@@ -136,6 +136,40 @@ it(
   30000,
 );
 it(
+  'lists each form with its brand colour and its first question',
+  async () =>
+    fixture(async (tx, actor, workspaceId) => {
+      const branded = formFixture().definition,
+        empty = formFixture().definition;
+      branded.accent = '#8a3318';
+      branded.pages[0]!.blocks.unshift({
+        id: crypto.randomUUID(),
+        type: 'heading',
+        text: 'About you',
+      });
+      empty.pages = empty.pages.map((page) => ({ ...page, blocks: [] }));
+      empty.rules = [];
+      const ids = [crypto.randomUUID(), crypto.randomUUID()];
+      await createForm(tx, actor, workspaceId, {
+        id: ids[0]!,
+        definition: branded,
+      });
+      await createForm(tx, actor, workspaceId, {
+        id: ids[1]!,
+        definition: empty,
+      });
+      const { forms } = await listForms(tx, actor, workspaceId);
+      const listed = (id: string) => forms.find((item) => item.id === id);
+      expect(listed(ids[0]!)).toMatchObject({
+        accent: '#8a3318',
+        cover: { label: 'Business', options: ['Agency', 'Startup'] },
+      });
+      expect(listed(ids[1]!)?.accent).toBeUndefined();
+      expect(listed(ids[1]!)?.cover).toBeUndefined();
+    }),
+  30000,
+);
+it(
   'pages tied database timestamps without losing or repeating form identities',
   async () =>
     fixture(async (tx, actor, workspaceId) => {

@@ -4,6 +4,7 @@ import {
   saveDraftSchema,
   formCursorSchema,
   formListResponseLimit,
+  formCover,
   formStatus,
 } from '@snapform/contracts/draft';
 import type {
@@ -224,6 +225,11 @@ export async function listForms(
         .select({
           id: form.id,
           title: sql<string>`${formDraft.definition}->>'title'`,
+          accent: sql<string | null>`${formDraft.definition}->>'accent'`,
+          // Only the first question leaves the database, not the definition.
+          first: sql<
+            Parameters<typeof formCover>[0]
+          >`jsonb_path_query_first(${formDraft.definition}, '$.pages[*].blocks[*] ? (exists(@.label))')`,
           revision: formDraft.revision,
           updatedAt: formDraft.updatedAt,
           active: formPublication.active,
@@ -266,14 +272,19 @@ export async function listForms(
         last = page.at(-1);
       return {
         workspace: { ...home, role },
-        forms: page.map((row) => ({
-          id: row.id,
-          title: row.title,
-          revision: row.revision,
-          updatedAt: row.updatedAt,
-          status: formStatus(row.active),
-          responseCount: row.responseCount,
-        })),
+        forms: page.map((row) => {
+          const cover = formCover(row.first);
+          return {
+            id: row.id,
+            title: row.title,
+            revision: row.revision,
+            updatedAt: row.updatedAt,
+            status: formStatus(row.active),
+            responseCount: row.responseCount,
+            ...(row.accent && { accent: row.accent }),
+            ...(cover && { cover }),
+          };
+        }),
         nextCursor:
           rows.length > 20 && last
             ? { createdAt: last.cursorTime, id: last.id }
