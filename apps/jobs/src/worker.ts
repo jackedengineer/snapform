@@ -11,7 +11,10 @@ import {
   recordReplyProviderStatus,
 } from '@snapform/database/enquiry-delivery';
 import { responseEventMessageSchema } from '@snapform/contracts/response-event';
-import { replyMessageSchema } from '@snapform/contracts/enquiries';
+import {
+  callMessageSchema,
+  replyMessageSchema,
+} from '@snapform/contracts/enquiries';
 import type { ResponseEventMessage } from '@snapform/contracts/response-event';
 import { relayResponseEvents, consumeResponseEvents } from './transport';
 import {
@@ -72,6 +75,12 @@ type JobEnvironment = OperationsEnvironment & {
   CALL_TIMES?: string;
   EVENTS: Pick<Queue<ResponseEventMessage>, 'sendBatch'>;
 };
+// A batch with none of these is refused before the database is woken.
+const knownMessages = [
+  responseEventMessageSchema,
+  replyMessageSchema,
+  callMessageSchema,
+];
 function connect(environment: JobEnvironment) {
   const url = environment.DATABASE_URL || '';
   let valid: boolean;
@@ -292,10 +301,8 @@ export default {
   },
   async queue(batch: MessageBatch<unknown>, environment: JobEnvironment) {
     if (
-      !batch.messages.some(
-        ({ body }) =>
-          responseEventMessageSchema.safeParse(body).success ||
-          replyMessageSchema.safeParse(body).success,
+      !batch.messages.some(({ body }) =>
+        knownMessages.some((schema) => schema.safeParse(body).success),
       )
     ) {
       const result = await consumeResponseEvents(batch, async () => {
