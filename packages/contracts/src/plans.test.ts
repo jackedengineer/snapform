@@ -24,7 +24,7 @@ describe('plan limits', () => {
     });
     expect(plans.pro).toMatchObject({
       liveForms: null,
-      monthlyResponses: 2000,
+      monthlyResponses: 10000,
       monthlyBriefs: null,
       seats: 3,
     });
@@ -150,8 +150,8 @@ describe('responses', () => {
     expect(canAcceptResponse('free', 1000, 0)).toBe(false);
     expect(canAcceptResponse('free', 990, 10)).toBe(false);
     expect(canAcceptResponse('free', 990, 9)).toBe(true);
-    expect(canAcceptResponse('pro', 1999, 0)).toBe(true);
-    expect(canAcceptResponse('pro', 1000, 1000)).toBe(false);
+    expect(canAcceptResponse('pro', 9999, 0)).toBe(true);
+    expect(canAcceptResponse('pro', 9000, 1000)).toBe(false);
   });
   it('accepts up to the Free allowance after a downgrade', () => {
     expect(canAcceptResponse('free', 1500, 0)).toBe(false);
