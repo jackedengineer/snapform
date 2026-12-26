@@ -95,6 +95,7 @@ function Person({
   id,
   row,
   owner,
+  answers,
   versioned,
   picked,
 }: {
@@ -103,6 +104,8 @@ function Person({
   id: string;
   row?: Row;
   owner: boolean;
+  /** They may reply to enquiries, so a waiting person links to Today. */
+  answers: boolean;
   versioned: boolean;
   /** They pressed this name, so reading starts at the heading. */
   picked: boolean;
@@ -181,14 +184,27 @@ function Person({
                 )}
               </dl>
             )}
-            <button
-              type="button"
-              className="people-more"
-              aria-expanded={open}
-              onClick={() => setOpen(!open)}
-            >
-              {read.rest.length ? 'More answers' : 'Details'}
-            </button>
+            <div className="people-acts">
+              {answers && row?.waiting && (
+                <Link
+                  className="button primary compact-button"
+                  to="/workspaces/$workspaceId/today"
+                  params={{ workspaceId }}
+                  search={{ person: id }}
+                >
+                  {/* A long name stays in the heading. */}
+                  {read.name && name.length < 21 ? `Reply to ${name}` : 'Reply'}
+                </Link>
+              )}
+              <button
+                type="button"
+                className="people-more"
+                aria-expanded={open}
+                onClick={() => setOpen(!open)}
+              >
+                {read.rest.length ? 'More answers' : 'Details'}
+              </button>
+            </div>
             {open && (
               <div className="people-card">
                 <dl>
@@ -339,6 +355,7 @@ export function ResponseInbox({
             id={shown}
             row={list.find((row) => row.id === shown)}
             owner={role === 'owner'}
+            answers={can(role, 'enquiries.answer')}
             versioned={versions.length > 1}
             picked={Boolean(selected)}
           />

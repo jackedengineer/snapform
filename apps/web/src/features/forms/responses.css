@@ -103,9 +103,15 @@
   margin: 2px 0 0;
   white-space: pre-line;
 }
+.people-acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 34px;
+}
 .people-more {
   height: 44px;
-  margin-top: 34px;
   padding: 0 18px;
   border: 0;
   border-radius: 99px;
@@ -160,8 +166,9 @@
 .people-none {
   grid-column: 1 / -1;
 }
-.people-none .button {
+.people .button {
   width: fit-content;
+  border-radius: 99px;
   text-decoration: none;
 }
 .people-none p {
