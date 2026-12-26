@@ -3,7 +3,7 @@ export function Privacy() {
   return (
     <PublicInfo
       title="Your information, explained."
-      intro="How Snapform handles information. Updated 25 December 2026."
+      intro="How Snapform handles information. Updated 26 December 2026."
     >
       <section>
         <h2>Who manages your information</h2>
@@ -50,16 +50,17 @@ export function Privacy() {
           Snapform’s AI assistant is called Vicky. Vicky runs on Claude, an AI
           model from Anthropic, our only AI provider. When a business asks
           Snapform to build a form from a description, that description is sent
-          to Anthropic and Snapform doesn’t store it. When a business owner
-          turns on prepared replies, the answers in its enquiries, and what the
-          business wrote about itself, are sent to Anthropic to write a summary
-          and a suggested reply for that business. Uploaded files and answers to
-          email questions are not sent. The summary and suggested reply are
-          stored with the response and deleted with it. A person at the business
-          decides whether to send anything. Anthropic’s commercial terms don’t
-          allow training models on this data, and it normally deletes it within
-          30 days, or keeps it longer when the law or a safety review requires
-          it.
+          to Anthropic and Snapform doesn’t store it. When a business asks for a
+          change to a form, the request and that form’s questions are sent the
+          same way. When a business owner turns on prepared replies, the answers
+          in its enquiries, and what the business wrote about itself, are sent
+          to Anthropic to write a summary and a suggested reply for that
+          business. Uploaded files and answers to email questions are not sent.
+          The summary and suggested reply are stored with the response and
+          deleted with it. A person at the business decides whether to send
+          anything. Anthropic’s commercial terms don’t allow training models on
+          this data, and it normally deletes it within 30 days, or keeps it
+          longer when the law or a safety review requires it.
         </p>
       </section>
       <section>

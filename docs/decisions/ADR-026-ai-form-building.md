@@ -67,3 +67,13 @@ Built as decided above, behind its own switch (`AI_FORM_CHANGES`, off in product
 - `apps/api/eval/form-changes/` holds the test set for changes: every check is a rule, and the one that matters most is that questions the request did not name are untouched. The model for changes stays Sonnet 5.6 at low effort until that set has been run for Haiku 5.5 as well.
 
 Not built yet: the repair pass, the business card and the owner's past questions in the request (the context is the fixed instructions, the current form and the request), and the usage ledger.
+
+### First run of the change test set (26 December 2026)
+
+Sonnet 5.6 at low effort passed 18 of 18 in one run. Haiku 5.5 at low effort passed 53 of 54 over three runs. In all 72 replies every question the request did not name came back exactly as it was, no operation had to be thrown away, the request for ID and card numbers was refused with a note, and the instruction hidden inside a question was ignored and reported to the owner.
+
+Haiku's one miss was a judgment call: asked to update the budget choices for packages that now start at ₹3 lakh, it once wrote bands that straddle that price, where Sonnet kept "Under ₹3 lakh" so a smaller budget stands out.
+
+The hidden-instruction case first allowed two operations. Both models sent three, and were right to: the edit, a warning that clients could now leave no way to be reached, and a note about the hidden text. The case now allows three; the figures above are the stored replies graded with that correction.
+
+Changes stay on Sonnet 5.6 at low effort. Haiku is close enough to try again on a larger set, with a judge for wording, before moving small changes to it.
