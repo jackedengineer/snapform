@@ -9,6 +9,7 @@ import { publishForm } from '../src/publication.ts';
 import { startIntake } from '../src/intake.ts';
 import { workspaceResponseUsage } from '../src/billing-schema.ts';
 import { formFixture } from '../../contracts/test/form-fixture.ts';
+import { plans } from '../../contracts/src/plans.ts';
 async function fixture(
   expired: boolean,
   run: (
@@ -61,14 +62,15 @@ async function fixture(
 const hashes = (workspaceId: string) =>
   sql`replace(${workspaceId}::text,'-','') || lpad(to_hex(n),32,'0')`;
 const capability = () => crypto.randomUUID().replaceAll('-', '').repeat(2);
+const allowance = plans.free.monthlyResponses;
 it(
   'reserves the Free monthly allowance and then reports the form as not accepting',
   async () =>
     fixture(false, async (tx, _actor, workspaceId, publicId) => {
       const reserved = await tx.execute<{ id: string | null }>(
-        sql`select public.start_response_session(${publicId}::uuid,gen_random_uuid(),${hashes(workspaceId)}) as id from generate_series(1,100) n`,
+        sql`select public.start_response_session(${publicId}::uuid,gen_random_uuid(),${hashes(workspaceId)}) as id from generate_series(1,${allowance}) n`,
       );
-      expect(reserved.rows.filter((row) => row.id)).toHaveLength(100);
+      expect(reserved.rows.filter((row) => row.id)).toHaveLength(allowance);
       await expect(
         tx.transaction((attempt) =>
           startIntake(attempt, publicId, crypto.randomUUID(), capability()),
@@ -93,7 +95,7 @@ it(
   async () =>
     fixture(false, async (tx, actor, workspaceId, publicId) => {
       await tx.execute(
-        sql`select public.start_response_session(${publicId}::uuid,gen_random_uuid(),${hashes(workspaceId)}) from generate_series(1,100) n`,
+        sql`select public.start_response_session(${publicId}::uuid,gen_random_uuid(),${hashes(workspaceId)}) from generate_series(1,${allowance}) n`,
       );
       const other = await createWorkspace(tx, actor, {
           id: crypto.randomUUID(),
