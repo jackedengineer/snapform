@@ -54,25 +54,6 @@
 .app-shell .workspace-create {
   border-radius: 16px;
 }
-.editor-navigation {
-  display: flex;
-  gap: 24px;
-  margin-bottom: 24px;
-  border-bottom: 1px solid var(--border-default);
-}
-.editor-navigation button {
-  border: 0;
-  border-bottom: 2px solid transparent;
-  padding: 12px 4px;
-  background: transparent;
-  color: var(--text-secondary);
-  min-height: 48px;
-}
-.editor-navigation button[aria-current] {
-  color: var(--text-primary);
-  border-bottom-color: var(--action-primary);
-  font-weight: 650;
-}
 .app-shell .field input,
 .app-shell .field select,
 .app-shell .field textarea {
@@ -81,15 +62,6 @@
 .app-shell .page-controls {
   background: white;
   border-radius: 10px;
-}
-.app-shell .response-layout {
-  gap: 24px;
-}
-.app-shell .response-detail {
-  border-radius: 16px;
-}
-.app-shell .response-detail h2 {
-  font-size: 24px;
 }
 .app-shell button,
 .app-shell a {
@@ -121,12 +93,6 @@
   .app-shell .workspace-home {
     width: calc(100% - 32px);
   }
-  .editor-navigation {
-    gap: 18px;
-  }
-  .editor-navigation button {
-    font-size: 14px;
-  }
   .app-shell .workspace-list {
     padding-inline: 16px;
   }
@@ -150,31 +116,6 @@
   font-size: 14px;
 }
 
-.app-shell .response-layout[data-empty='true'] {
-  grid-template-columns: minmax(0, 1fr);
-}
-.app-shell .response-list {
-  background: white;
-  border: 1px solid var(--border-default);
-  border-radius: 12px;
-  overflow: hidden;
-}
-.app-shell .response-list a[aria-current] {
-  background: var(--surface-action-tint);
-}
-.app-shell .email-notifications {
-  border-radius: 12px;
-  border-color: var(--border-default);
-  background: white;
-}
-.app-shell .response-placeholder {
-  padding-block: 40px;
-}
-@media (max-width: 640px) {
-  .app-shell .editor-navigation button {
-    font-size: 13px;
-  }
-}
 /* The frame every signed-in page shares: where you are, and your account. */
 .app-shell .topbar {
   position: relative;

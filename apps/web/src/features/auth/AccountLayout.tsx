@@ -63,11 +63,12 @@ export function AccountLayout() {
   const location = useLocation();
   const signedOut = !profile.data && !profile.isPending && !profile.isError;
   const returnTo = signInSearch(location.pathname, location.searchStr);
-  // Today and Forms share the sky. Other pages keep their plain background.
+  // Today, Forms and Answers share the sky. Other pages keep their plain
+  // background.
   const [, area, , place] = location.pathname.split('/'),
     sky =
       area === 'workspaces' &&
-      (!place || place === 'today') &&
+      (!place || place === 'today' || place === 'responses') &&
       choice &&
       hour !== null
         ? choice === 'auto'
