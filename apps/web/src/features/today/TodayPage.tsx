@@ -11,9 +11,16 @@ import type { Act } from './today';
 import { useReplyDrafts } from './use-reply-drafts';
 import { useToday } from './use-today';
 import './today.css';
-export function TodayPage({ workspaceId }: { workspaceId: string }) {
+export function TodayPage({
+  workspaceId,
+  person: wanted,
+}: {
+  workspaceId: string;
+  /** Someone to start with, from a link on the answers page. */
+  person?: string;
+}) {
   const user = useAccountUser(),
-    page = useToday(user.id, workspaceId),
+    page = useToday(user.id, workspaceId, wanted),
     drafts = useReplyDrafts(user.id, workspaceId);
   const { query, today, person, notice, heading } = page;
   const refresh = () => void query.refetch();

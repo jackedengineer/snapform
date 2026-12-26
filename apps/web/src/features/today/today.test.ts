@@ -98,6 +98,16 @@ it('moves on to whoever takes the place of the person who left', () => {
     index: 0,
   });
 });
+it('starts with the person a link asked for, when they are still waiting', () => {
+  const list = [asha, ben, cy],
+    first = { id: null, index: 0 };
+  expect(pick(list, first, 'cy')).toEqual({ person: cy, index: 2 });
+  expect(pick(list, { id: 'cy', index: 2 }, 'asha').person).toBe(asha);
+  // Answered since, or never in this list: carry on as usual, with no gap.
+  expect(pick([asha, ben], first, 'cy')).toEqual({ person: asha, index: 0 });
+  expect(pick(list, { id: 'ben', index: 1 }, 'nobody').person).toBe(ben);
+  expect(pick([], first, 'cy')).toEqual({ person: undefined, index: 0 });
+});
 it('uses the reader’s own morning and midnight', () => {
   const evening = new Date(2026, 11, 31, 23, 30);
   expect(tomorrowMorning(evening)).toBe(

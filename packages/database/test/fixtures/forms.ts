@@ -36,14 +36,20 @@ export async function seedForm(tx: Transaction, name = 'Form QA') {
   return { actor, workspaceId, formId, definition, fieldIds };
 }
 
-export async function seedResponses(tx: Transaction, name = 'Response QA') {
+export async function seedResponses(
+  tx: Transaction,
+  name = 'Response QA',
+  count = 2,
+) {
   const fixture = await seedForm(tx, name);
   const { actor, workspaceId, formId, definition, fieldIds } = fixture;
   const compiled = compileDefinition(definition);
   if (!compiled.ok) throw Error('Valid response fixture required');
   const version = crypto.randomUUID(),
     publicId = crypto.randomUUID(),
-    ids = [crypto.randomUUID(), crypto.randomUUID()].sort().reverse(),
+    ids = Array.from({ length: count }, () => crypto.randomUUID())
+      .sort()
+      .reverse(),
     partial = crypto.randomUUID();
   const answers = {
     [fieldIds.budget]: { state: 'value', value: 0 },

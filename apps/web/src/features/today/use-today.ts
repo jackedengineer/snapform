@@ -43,10 +43,10 @@ function show(
   }
 }
 const recent = 2 * 60 * 1000;
-export function useToday(userId: string, workspaceId: string) {
+export function useToday(userId: string, workspaceId: string, wanted?: string) {
   const query = useQuery({
     queryKey: ['today', userId, workspaceId],
-    queryFn: ({ signal }) => fetchToday(workspaceId, signal),
+    queryFn: ({ signal }) => fetchToday(workspaceId, signal, wanted),
     // Only while a reply is on its way. Otherwise the page refreshes when the
     // person returns to it, so an open tab never keeps the database awake.
     refetchInterval: ({ state }) =>
@@ -64,13 +64,15 @@ export function useToday(userId: string, workspaceId: string) {
     index: 0,
   });
   const [notice, setNotice] = useState<Notice | null>(null);
+  // The person a link asked for, until the page has looked for them once.
+  const [asked, setAsked] = useState(wanted);
   const jobs = useRef(new Map<string, Promise<boolean>>());
   // The page's one heading: the person in front, or the words for nobody.
   const heading = useRef<HTMLHeadingElement>(null);
   const loaded = query.data && apply(query.data, acts.values());
   // Hold on to the person being read. A refresh may bring in someone more
   // urgent, and must not swap the card while a reply is being written.
-  const { person: shown, index } = pick(loaded?.waiting ?? [], current);
+  const { person: shown, index } = pick(loaded?.waiting ?? [], current, asked);
   const found = useBriefs(
     userId,
     workspaceId,
@@ -98,6 +100,14 @@ export function useToday(userId: string, workspaceId: string) {
         (now) => now ?? { text: 'Someone else dealt with that one.', key: 1 },
       );
     setCurrent({ id: person?.id ?? null, index });
+  }
+  if (today && asked) {
+    if (person?.id !== asked)
+      setNotice(
+        (now) =>
+          now ?? { text: 'That enquiry isn’t waiting any more.', key: 1 },
+      );
+    setAsked(undefined);
   }
   // Acts whose request has finished. Any answer that arrives after that was
   // asked for after it too, so it already contains them.

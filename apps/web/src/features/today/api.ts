@@ -2,6 +2,7 @@ import {
   enquiryStateReceiptSchema,
   replyReceiptSchema,
   replyUndoSchema,
+  todayQuerySchema,
   todaySchema,
 } from '@snapform/contracts/enquiries';
 import { briefReceiptSchema } from '@snapform/contracts/enquiry-assistant';
@@ -31,9 +32,14 @@ const send = (method: string, body: unknown) => ({
   headers: { 'Content-Type': 'application/json' },
   body: JSON.stringify(body),
 });
-export const fetchToday = (workspaceId: string, signal?: AbortSignal) =>
+export const fetchToday = (
+  workspaceId: string,
+  signal?: AbortSignal,
+  person?: string,
+) =>
   request(
-    `${base(workspaceId)}/today?since=${encodeURIComponent(dayStart(new Date()))}`,
+    // Anything in the address that isn't a person is left out, not sent.
+    `${base(workspaceId)}/today?since=${encodeURIComponent(dayStart(new Date()))}${person && todayQuerySchema.shape.person.safeParse(person).success ? `&person=${person}` : ''}`,
     { signal },
     (value) => todaySchema.parse(value),
   );

@@ -26,7 +26,10 @@ type EnquiryRoute =
   | { kind: 'reply'; workspaceId: string; id: string; replyId: string }
   | { kind: 'call'; workspaceId: string; id: string; callId: string };
 export type EnquiryCommands = {
-  today: (workspaceId: string, query: { since: string }) => Promise<Today>;
+  today: (
+    workspaceId: string,
+    query: { since: string; person?: string },
+  ) => Promise<Today>;
   setState: (
     workspaceId: string,
     id: string,

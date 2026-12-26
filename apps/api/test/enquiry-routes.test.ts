@@ -120,6 +120,15 @@ it('reads the page for the reader’s day and rejects anything else', async () =
   expect(commands.today).toHaveBeenCalledWith(workspace, { since });
   for (const query of ['', '?since=today', `?since=${since}&role=owner`])
     expect((await call(paths.today + query)).status).toBe(422);
+  // A link from the answers page names the person to keep in the list.
+  const person = crypto.randomUUID();
+  const asked = await call(`${paths.today}?since=${since}&person=${person}`);
+  expect(asked.status).toBe(200);
+  expect(commands.today).toHaveBeenLastCalledWith(workspace, { since, person });
+  for (const bad of ['priya', '', `${person}&person=${person}`])
+    expect(
+      (await call(`${paths.today}?since=${since}&person=${bad}`)).status,
+    ).toBe(422);
   const posted = await call(paths.today, 'POST', {});
   expect(posted.status).toBe(405);
   expect(posted.headers.get('Allow')).toBe('GET');

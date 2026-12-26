@@ -34,3 +34,17 @@ code is bundled eagerly or left out of the count to fit.
 The responses screen is rebuilt next. It replaces code written for the old
 layout, so it should leave the total no higher than it finds it. If it cannot,
 that is a new decision, not room this one grants.
+
+## Reply from the answers page: 251.39 KiB
+
+Status: the user was shown these figures on 26 December 2026 and chose to open
+the change.
+
+The rebuilt responses screen left the total at 251.17 KiB, as this record
+asked. A later change on that screen adds a button that opens a waiting person
+on Today. It is new behaviour, not a replacement for old code, and adds about
+0.22 KiB: Today reads a person from its address and looks for them once, the
+answers page gains the button, and the route table gains one search field.
+
+The 252 KiB ceiling does not change, and 0.61 KiB of it remains. Going over it
+is a new decision.
