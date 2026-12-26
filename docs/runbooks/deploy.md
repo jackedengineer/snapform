@@ -163,6 +163,7 @@ Owners build forms from a description through `POST /api/v1/workspaces/:id/forms
   never the description or the form.
 - Changing a form by asking, in the editor, is a second route,
   `POST /api/v1/workspaces/:id/forms/change`, with its own switch:
-  `AI_FORM_CHANGES`. It is not set in `apps/api/wrangler.jsonc`, so it is off
-  in production. It uses the same key, limit and write rate limit, reads at
-  most 20,000 characters of form, and logs the same event with `change: true`.
+  `AI_FORM_CHANGES`, `"on"` in `apps/api/wrangler.jsonc`. Set it to `"off"`
+  and deploy the API to hide the box in the editor; building is not affected.
+  It uses the same key, limit and write rate limit, reads at most 20,000
+  characters of form, and logs the same event with `change: true`.
