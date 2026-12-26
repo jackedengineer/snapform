@@ -5,6 +5,7 @@ import {
   formListResponseLimit,
   type CreateForm,
 } from '@snapform/contracts/draft';
+import { formatRelativeTime } from '@snapform/contracts/response-display';
 import { can } from '@snapform/contracts/workspace';
 import { useAccountUser } from '../auth/AccountLayout';
 import { fetchForms, createFormRequest, FormRequestError } from './api';
@@ -21,23 +22,7 @@ import {
 import { WorkspaceDeleted } from '../deletion/WorkspaceDeleted';
 import { LimitNotice } from '../billing/UsageMeter';
 import './shelf.css';
-const relative = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
 const counts = new Intl.NumberFormat('en');
-const units = [
-  ['year', 31536000],
-  ['month', 2592000],
-  ['week', 604800],
-  ['day', 86400],
-  ['hour', 3600],
-  ['minute', 60],
-] as const;
-export function updatedAgo(value: string, now = Date.now()) {
-  const seconds = (Date.parse(value) - now) / 1000;
-  for (const [unit, size] of units)
-    if (Math.abs(seconds) >= size)
-      return relative.format(Math.round(seconds / size), unit);
-  return 'just now';
-}
 function answers(count: number) {
   if (!count) return 'No answers yet';
   if (count >= formListResponseLimit)
@@ -243,7 +228,7 @@ export function WorkspaceForms({ workspaceId }: { workspaceId: string }) {
                       viewTransition
                       onClick={() => setOpened(form.id)}
                       aria-label={`Open ${name}`}
-                      title={`Updated ${updatedAgo(form.updatedAt)}`}
+                      title={`Updated ${formatRelativeTime(form.updatedAt, Date.now())}`}
                     >
                       <span aria-hidden="true">
                         <span>

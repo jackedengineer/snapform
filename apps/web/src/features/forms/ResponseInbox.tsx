@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useId } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { Link } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
 import { can } from '@snapform/contracts/workspace';
@@ -6,36 +6,23 @@ import {
   formatRelativeTime,
   formatResponseAnswer,
 } from '@snapform/contracts/response-display';
-import { summarizeResponse } from '@snapform/contracts/responses';
-import type {
-  ResponseDetail,
-  ResponsePage,
-} from '@snapform/contracts/responses';
+import type { ResponsePage } from '@snapform/contracts/responses';
+import { hasFileQuestion } from '@snapform/contracts/uploads';
 import { useAccountUser } from '../auth/AccountLayout';
-import { fetchResponses, fetchResponse, responseExportPath } from './api';
-import './responses.css';
-import { WebhookSettings } from './WebhookSettings';
-import { EmailNotifications } from './EmailNotifications';
 import { DeletionControl } from '../deletion/DeletionControl';
 import { responseReference } from '../intake/reference';
-import { hasFileQuestion } from '@snapform/contracts/uploads';
+import { fetchResponses, fetchResponse, responseExportPath } from './api';
+import { readAnswers, wholeWords } from './answers';
+import { EmailNotifications } from './EmailNotifications';
 import { ResponseFiles, useResponseFiles } from './ResponseFiles';
-import { briefOf } from '@snapform/contracts/enquiry-brief';
+import { WebhookSettings } from './WebhookSettings';
+import './responses.css';
 const dates = new Intl.DateTimeFormat('en', {
   dateStyle: 'medium',
   timeStyle: 'short',
 });
-const anonymous = 'Anonymous response';
-function respondentOf(detail: ResponseDetail) {
-  const text = Object.fromEntries(
-    Object.entries(detail.answers).flatMap(([id, answer]) =>
-      answer.state === 'value' && typeof answer.value === 'string'
-        ? [[id, answer.value]]
-        : [],
-    ),
-  );
-  return summarizeResponse(detail.definition, text).respondent ?? anonymous;
-}
+const nameless = 'No name given';
+type Row = ResponsePage['responses'][number];
 // Per-browser read state: response IDs only, never answers. null means
 // storage is unavailable, so no row is marked new rather than every row.
 function useOpenedResponses(key: string, openedId?: string) {
@@ -69,15 +56,13 @@ function ExportCsv({
   versions: ResponsePage['versions'];
 }) {
   const [chosen, setChosen] = useState<string>();
-  const selectId = useId();
   const version = versions.find((item) => item.id === chosen) ?? versions[0];
   return (
-    <div className="response-export">
+    <>
       {versions.length > 1 && (
-        <div className="response-export-version">
-          <label htmlFor={selectId}>Version to export</label>
+        <label>
+          <span className="visually-hidden">Version to export</span>
           <select
-            id={selectId}
             value={version.id}
             onChange={(event) => setChosen(event.target.value)}
           >
@@ -88,22 +73,163 @@ function ExportCsv({
               </option>
             ))}
           </select>
-        </div>
+        </label>
       )}
       <a
-        className="button secondary compact-button"
+        className="text-button"
         href={responseExportPath(workspaceId, formId, version.id)}
         target="_blank"
         rel="noopener noreferrer"
-        aria-label={
-          versions.length > 1
-            ? `Export CSV for version ${version.number} (opens in a new tab)`
-            : 'Export CSV (opens in a new tab)'
-        }
+        aria-label="Export CSV (opens in a new tab)"
       >
         Export CSV
       </a>
-    </div>
+    </>
+  );
+}
+// One person: what they said, the few answers that decide the reply, and the
+// rest behind a button. Their words show at once, from the list.
+function Person({
+  workspaceId,
+  formId,
+  id,
+  row,
+  owner,
+  versioned,
+  picked,
+}: {
+  workspaceId: string;
+  formId: string;
+  id: string;
+  row?: Row;
+  owner: boolean;
+  versioned: boolean;
+  /** They pressed this name, so reading starts at the heading. */
+  picked: boolean;
+}) {
+  const user = useAccountUser();
+  const [open, setOpen] = useState(false);
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (picked) heading.current?.focus({ preventScroll: true });
+  }, [picked]);
+  const detail = useQuery({
+    queryKey: ['response', user.id, workspaceId, formId, id],
+    queryFn: ({ signal }) => fetchResponse(workspaceId, formId, id, signal),
+  });
+  const data = detail.data;
+  const files = useResponseFiles(
+    user.id,
+    workspaceId,
+    formId,
+    id,
+    open && Boolean(data && hasFileQuestion(data.definition)),
+  );
+  const read = data && readAnswers(data.definition, data.answers),
+    name = (read ? read.name : row?.respondent) ?? nameless,
+    quote = read ? read.quote : wholeWords(row?.preview ?? null),
+    at = data?.submittedAt ?? row?.submittedAt;
+  if (!at)
+    return detail.isError ? (
+      <p role="alert">{detail.error.message}</p>
+    ) : (
+      <p role="status">Opening their answers…</p>
+    );
+  const answer = (field: (typeof read & object)['top'][number]) =>
+    data && formatResponseAnswer(field, data.answers[field.id]);
+  return (
+    <article className="people-one">
+      <p className="people-over">
+        {quote && `${name} · `}
+        <time dateTime={at} title={dates.format(new Date(at))}>
+          {formatRelativeTime(at, Date.now())}
+        </time>
+        {row?.deletionPending && ' · Scheduled for deletion'}
+      </p>
+      <h1
+        ref={heading}
+        tabIndex={-1}
+        dir="auto"
+        data-long={quote && quote.length > 56 ? '' : undefined}
+      >
+        {quote ? `“${quote}”` : name}
+      </h1>
+      {detail.isError ? (
+        <p role="alert">
+          {detail.error.message}{' '}
+          <button className="text-button" onClick={() => void detail.refetch()}>
+            Try again
+          </button>
+        </p>
+      ) : (
+        read &&
+        data && (
+          <>
+            {(read.top.length > 0 || read.outcome) && (
+              <dl className="people-top">
+                {read.top.map((field) => (
+                  <div key={field.id}>
+                    <dt>{field.label}</dt>
+                    <dd dir="auto">{answer(field)}</dd>
+                  </div>
+                ))}
+                {read.outcome && (
+                  <div>
+                    <dt>Ending shown</dt>
+                    <dd>{read.outcome}</dd>
+                  </div>
+                )}
+              </dl>
+            )}
+            <button
+              type="button"
+              className="people-more"
+              aria-expanded={open}
+              onClick={() => setOpen(!open)}
+            >
+              {read.rest.length ? 'More answers' : 'Details'}
+            </button>
+            {open && (
+              <div className="people-card">
+                <dl>
+                  {read.rest.map((field) => (
+                    <div key={field.id}>
+                      <dt>{field.label}</dt>
+                      <dd dir="auto">
+                        {field.type === 'file' ? (
+                          <ResponseFiles
+                            answer={data.answers[field.id]}
+                            files={files.data}
+                            failed={files.isError}
+                            path={{ workspaceId, formId, responseId: id }}
+                          />
+                        ) : (
+                          answer(field)
+                        )}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+                <p>
+                  Received {dates.format(new Date(at))}
+                  {versioned && `, from version ${data.version}`}. Reference{' '}
+                  {responseReference(id)}.
+                </p>
+                {owner && (
+                  <DeletionControl
+                    userId={user.id}
+                    workspaceId={workspaceId}
+                    target={{ kind: 'response', targetId: id }}
+                    confirmation="DELETE"
+                    role="owner"
+                  />
+                )}
+              </div>
+            )}
+          </>
+        )
+      )}
+    </article>
   );
 }
 export function ResponseInbox({
@@ -116,346 +242,174 @@ export function ResponseInbox({
   selected?: string;
 }) {
   const user = useAccountUser();
-  const [view, setView] = useState<'responses' | 'delivery'>('responses');
-  useEffect(() => {
-    setView('responses');
-  }, [selected]);
   const [cursors, setCursors] = useState<(string | undefined)[]>([undefined]);
   const cursor = cursors.at(-1);
+  // The names stay while an older or newer page of them is fetched.
   const page = useQuery({
     queryKey: ['responses', user.id, workspaceId, formId, cursor],
     queryFn: ({ signal }) =>
       fetchResponses(workspaceId, formId, cursor, signal),
+    placeholderData: (previous) => previous,
   });
-  const detail = useQuery({
-    queryKey: ['response', user.id, workspaceId, formId, selected],
-    enabled: Boolean(selected),
-    queryFn: ({ signal }) =>
-      fetchResponse(workspaceId, formId, selected || '', signal),
-  });
-  const files = useResponseFiles(
-    user.id,
-    workspaceId,
-    formId,
-    detail.data?.id,
-    Boolean(detail.data && hasFileQuestion(detail.data.definition)),
-  );
-  const heading = useRef<HTMLHeadingElement>(null);
-  useEffect(() => {
-    if (detail.data) heading.current?.focus();
-  }, [detail.data]);
+  const list = page.data?.responses ?? [];
+  // The newest person is in front until a name is pressed. On an older page it
+  // is someone from that page, so the names and the answers stay together.
+  const shown =
+    selected &&
+    (cursors.length === 1 || list.some((row) => row.id === selected))
+      ? selected
+      : list[0]?.id;
   const opened = useOpenedResponses(
     `snapform:opened-responses:${user.id}:${workspaceId}:${formId}`,
-    detail.data?.id,
+    shown,
   );
-  // Keep the heading stable while another page of responses loads.
-  const [title, setTitle] = useState<string>();
-  useEffect(() => {
-    if (page.data) setTitle(page.data.title || 'Untitled form');
-  }, [page.data]);
-  const versioned = (page.data?.versions.length ?? 0) > 1;
-  const brief = detail.data
-    ? briefOf(detail.data.definition, detail.data.answers)
-    : null;
-  const hasResponses =
-    cursors.length > 1 || Boolean(page.data?.responses.length);
-  const now = Date.now();
-  return (
-    <div className="workspace-home response-home">
-      <Link
-        className="back-link"
-        to="/workspaces/$workspaceId/forms/$formId"
-        params={{ workspaceId, formId }}
-      >
-        ← Back to form
-      </Link>
-      <div className="workspace-heading response-heading">
-        <div>
-          <h1>{title ?? 'Responses'}</h1>
-          <p className="intro-copy">
-            Completed responses, newest first, with the questions each person
-            saw.
-          </p>
-        </div>
-        <div className="response-actions">
-          {page.data &&
-            hasResponses &&
-            page.data.versions.length > 0 &&
-            can(page.data.role, 'responses.export') && (
-              <ExportCsv
-                key={page.data.versions[0].id}
-                workspaceId={workspaceId}
-                formId={formId}
-                versions={page.data.versions}
-              />
-            )}
-          <button
-            className="text-button"
-            disabled={page.isFetching || detail.isFetching}
-            onClick={() => {
-              void page.refetch();
-              if (selected) void detail.refetch();
-            }}
-          >
-            Refresh
-          </button>
-        </div>
-      </div>
-      <nav className="editor-navigation" aria-label="Response views">
-        <button
-          type="button"
-          aria-current={view === 'responses' ? 'page' : undefined}
-          onClick={() => setView('responses')}
-        >
-          Responses
-        </button>
-        <button
-          type="button"
-          disabled={!page.data}
-          aria-current={view === 'delivery' ? 'page' : undefined}
-          onClick={() => setView('delivery')}
-        >
-          Notifications & webhooks
-        </button>
-      </nav>
-      <div hidden={view !== 'delivery'}>
-        {page.data && (
-          <EmailNotifications
-            key={`${workspaceId}:${formId}`}
-            workspaceId={workspaceId}
-            formId={formId}
-            userId={user.id}
-            canManage={can(page.data.role, 'integrations.manage')}
-          />
-        )}
-        {page.data && can(page.data.role, 'integrations.manage') && (
-          <WebhookSettings
-            key={`webhook:${workspaceId}:${formId}`}
-            workspaceId={workspaceId}
-            formId={formId}
-            userId={user.id}
-          />
-        )}
-      </div>
-      <div hidden={view !== 'responses'}>
-        {page.isPending ? (
-          <p role="status">Loading responses…</p>
-        ) : page.isError ? (
-          <div className="workspace-empty">
-            <h2>Let’s reconnect.</h2>
+  const sheet = useRef<HTMLDialogElement>(null);
+  const [tools, setTools] = useState(false);
+  const to = { workspaceId, formId };
+  if (!page.data)
+    return (
+      <div className="workspace-home people">
+        {page.isError ? (
+          <div className="people-none">
+            <h1>Let’s reconnect.</h1>
             <p role="alert">{page.error.message}</p>
+            <button className="text-button" onClick={() => void page.refetch()}>
+              Try again
+            </button>
           </div>
         ) : (
-          <div
-            className="response-layout"
-            data-empty={!selected && page.data.responses.length === 0}
-          >
-            <section aria-label="Submitted responses">
-              {page.data.responses.length === 0 ? (
-                <div className="workspace-empty">
-                  <h2>No responses yet.</h2>
-                  <p>Share your form link to start collecting.</p>
-                  <Link
-                    className="button primary compact-button response-share"
-                    to="/workspaces/$workspaceId/forms/$formId"
-                    params={{ workspaceId, formId }}
-                  >
-                    Open form to share
-                  </Link>
-                </div>
-              ) : (
-                <ul className="response-list">
-                  {page.data.responses.map((response) => (
-                    <li key={response.id}>
-                      <Link
-                        to="/workspaces/$workspaceId/responses/$formId"
-                        params={{ workspaceId, formId }}
-                        search={{ response: response.id }}
-                        aria-current={
-                          selected === response.id ? 'page' : undefined
-                        }
-                      >
-                        <span className="response-title">
-                          <span className="response-respondent">
-                            {response.respondent ?? anonymous}
-                          </span>
-                          {response.deletionPending ? (
-                            <span className="response-new response-deleting">
-                              Scheduled for deletion
-                            </span>
-                          ) : (
-                            opened &&
-                            !opened.has(response.id) && (
-                              <span className="response-new">New</span>
-                            )
-                          )}
-                        </span>
-                        {response.preview && (
-                          <span className="response-preview">
-                            {response.preview}
-                          </span>
-                        )}
-                        <span className="response-meta">
-                          <time
-                            dateTime={response.submittedAt}
-                            title={dates.format(new Date(response.submittedAt))}
-                          >
-                            {formatRelativeTime(response.submittedAt, now)}
-                          </time>
-                          {versioned && <span>Version {response.version}</span>}
-                        </span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              )}
-              {(cursors.length > 1 || page.data.nextCursor) && (
-                <nav className="pagination" aria-label="Response pages">
-                  <button
-                    className="text-button"
-                    disabled={cursors.length === 1 || page.isFetching}
-                    onClick={() => setCursors((values) => values.slice(0, -1))}
-                  >
-                    Previous
-                  </button>
-                  <span>Page {cursors.length}</span>
-                  <button
-                    className="text-button"
-                    disabled={!page.data.nextCursor || page.isFetching}
-                    onClick={() =>
-                      setCursors((values) => [
-                        ...values,
-                        page.data.nextCursor ?? undefined,
-                      ])
-                    }
-                  >
-                    Next
-                  </button>
-                </nav>
-              )}
-            </section>
-            <section
-              hidden={!selected && page.data.responses.length === 0}
-              className="response-detail"
-              aria-label="Response details"
-              aria-busy={detail.isFetching}
-            >
-              {!selected ? (
-                <div className="response-placeholder">
-                  <h2>Select a response.</h2>
-                  <p>Read the answers alongside their original questions.</p>
-                </div>
-              ) : detail.isPending ? (
-                <p role="status">Opening response…</p>
-              ) : detail.isError ? (
-                <>
-                  <h2>Response unavailable</h2>
-                  <p role="alert">{detail.error.message}</p>
-                  <button
-                    className="text-button"
-                    onClick={() => void detail.refetch()}
-                  >
-                    Try again
-                  </button>
-                </>
-              ) : (
-                detail.data && (
-                  <>
-                    <h2 ref={heading} tabIndex={-1}>
-                      {respondentOf(detail.data)}
-                    </h2>
-                    <p className="response-received">
-                      Received{' '}
-                      <time dateTime={detail.data.submittedAt}>
-                        {dates.format(new Date(detail.data.submittedAt))}
-                      </time>
-                      {versioned && `, from version ${detail.data.version}`}
-                    </p>
-                    <p
-                      className="response-full-reference"
-                      title={detail.data.id}
-                    >
-                      Reference {responseReference(detail.data.id)}
-                    </p>
-                    {brief && (brief.fields.length > 0 || brief.outcome) && (
-                      <section
-                        className="response-brief"
-                        aria-labelledby="response-brief-title"
-                      >
-                        <h3 id="response-brief-title">Brief</h3>
-                        {brief.outcome && (
-                          <p className="response-outcome">
-                            Ending shown: <strong>{brief.outcome}</strong>
-                          </p>
-                        )}
-                        <dl>
-                          {brief.fields.map((field) => (
-                            <div key={field.id}>
-                              <dt>{field.label}</dt>
-                              <dd>
-                                {formatResponseAnswer(
-                                  field,
-                                  detail.data.answers[field.id],
-                                )}
-                              </dd>
-                            </div>
-                          ))}
-                        </dl>
-                      </section>
-                    )}
-                    <h3 className="response-answers-title">All answers</h3>
-                    <dl className="response-answers">
-                      {detail.data.definition.pages
-                        .flatMap((page) => page.blocks)
-                        .flatMap((block) =>
-                          'label' in block ? (
-                            <div key={block.id}>
-                              <dt>{block.label}</dt>
-                              <dd>
-                                {block.type === 'file' ? (
-                                  <ResponseFiles
-                                    answer={detail.data.answers[block.id]}
-                                    files={files.data}
-                                    failed={files.isError}
-                                    path={{
-                                      workspaceId,
-                                      formId,
-                                      responseId: detail.data.id,
-                                    }}
-                                  />
-                                ) : (
-                                  formatResponseAnswer(
-                                    block,
-                                    detail.data.answers[block.id],
-                                  )
-                                )}
-                              </dd>
-                            </div>
-                          ) : (
-                            []
-                          ),
-                        )}
-                    </dl>
-                  </>
-                )
-              )}
-              {selected &&
-                detail.data &&
-                !detail.isError &&
-                page.data.role === 'owner' && (
-                  <DeletionControl
-                    key={`deletion:${selected}`}
-                    userId={user.id}
-                    workspaceId={workspaceId}
-                    target={{ kind: 'response', targetId: selected }}
-                    confirmation="DELETE"
-                    role={page.data.role}
-                  />
-                )}
-            </section>
-          </div>
+          <p role="status">Loading answers…</p>
         )}
       </div>
+    );
+  const { role, versions, nextCursor } = page.data,
+    manage = can(role, 'integrations.manage');
+  const turn = (next: (string | undefined)[]) =>
+    page.isPlaceholderData || setCursors(next);
+  return (
+    <div className="workspace-home people">
+      {shown ? (
+        <>
+          <div className="people-names">
+            <Link to="/workspaces/$workspaceId/forms/$formId" params={to}>
+              {page.data.title || 'Untitled form'}
+            </Link>
+            <nav aria-label="Who answered">
+              {list.map((row) => (
+                <Link
+                  key={row.id}
+                  to="/workspaces/$workspaceId/responses/$formId"
+                  params={to}
+                  search={{ response: row.id }}
+                  aria-current={shown === row.id ? 'page' : undefined}
+                >
+                  <span>
+                    {row.respondent ??
+                      formatRelativeTime(row.submittedAt, Date.now())}
+                  </span>
+                  {opened && !opened.has(row.id) && shown !== row.id && (
+                    <i>New</i>
+                  )}
+                </Link>
+              ))}
+            </nav>
+            {(cursors.length > 1 || nextCursor) && (
+              <nav className="pagination" aria-label="Answer pages">
+                <button
+                  className="text-button"
+                  disabled={cursors.length === 1}
+                  onClick={() => turn(cursors.slice(0, -1))}
+                >
+                  ← Newer
+                </button>
+                <button
+                  className="text-button"
+                  disabled={!nextCursor}
+                  onClick={() => turn([...cursors, nextCursor ?? undefined])}
+                >
+                  Older →
+                </button>
+              </nav>
+            )}
+          </div>
+          <Person
+            key={shown}
+            workspaceId={workspaceId}
+            formId={formId}
+            id={shown}
+            row={list.find((row) => row.id === shown)}
+            owner={role === 'owner'}
+            versioned={versions.length > 1}
+            picked={Boolean(selected)}
+          />
+        </>
+      ) : (
+        <div className="people-none">
+          <h1>No answers yet.</h1>
+          <p>Share your form and each person’s answers will land here.</p>
+          <Link
+            className="button primary compact-button"
+            to="/workspaces/$workspaceId/forms/$formId"
+            params={to}
+          >
+            Open form to share
+          </Link>
+        </div>
+      )}
+      <div className="people-tools">
+        {shown && versions.length > 0 && can(role, 'responses.export') && (
+          <ExportCsv
+            key={versions[0].id}
+            workspaceId={workspaceId}
+            formId={formId}
+            versions={versions}
+          />
+        )}
+        <button
+          type="button"
+          className="text-button"
+          onClick={() => {
+            setTools(true);
+            sheet.current?.showModal();
+          }}
+        >
+          Notifications
+        </button>
+      </div>
+      <dialog
+        ref={sheet}
+        className="sheet"
+        aria-label="Notifications and webhooks"
+        {...{ closedby: 'any' }}
+      >
+        <div className="settings-actions">
+          <h2>Notifications</h2>
+          <button
+            type="button"
+            className="button primary compact-button"
+            onClick={() => sheet.current?.close()}
+          >
+            Done
+          </button>
+        </div>
+        {tools && (
+          <>
+            <EmailNotifications
+              workspaceId={workspaceId}
+              formId={formId}
+              userId={user.id}
+              canManage={manage}
+            />
+            {manage && (
+              <WebhookSettings
+                workspaceId={workspaceId}
+                formId={formId}
+                userId={user.id}
+              />
+            )}
+          </>
+        )}
+      </dialog>
     </div>
   );
 }

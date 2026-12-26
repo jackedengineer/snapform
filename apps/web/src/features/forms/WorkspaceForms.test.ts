@@ -2,7 +2,7 @@ import { createElement, type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { expect, it, vi } from 'vitest';
-import { WorkspaceForms, updatedAgo } from './WorkspaceForms';
+import { WorkspaceForms } from './WorkspaceForms';
 import { deletionKey } from '../deletion/deletion-cache';
 
 vi.mock('../auth/AccountLayout', () => ({
@@ -22,14 +22,6 @@ vi.mock('@tanstack/react-router', () => ({
     createElement('a', { 'data-to': to, ...rest, params: undefined }, children),
 }));
 
-it('describes when a form was last updated in plain relative words', () => {
-  const now = Date.parse('2026-11-13T12:00:00.000Z');
-  expect(updatedAgo('2026-11-13T11:59:30.000Z', now)).toBe('just now');
-  expect(updatedAgo('2026-11-13T11:15:00.000Z', now)).toBe('45 minutes ago');
-  expect(updatedAgo('2026-11-12T10:00:00.000Z', now)).toBe('yesterday');
-  expect(updatedAgo('2026-10-30T12:00:00.000Z', now)).toBe('2 weeks ago');
-  expect(updatedAgo('2025-11-13T12:00:00.000Z', now)).toBe('last year');
-});
 vi.mock('../workspaces/use-features', () => ({
   useFeatures: () => features.current,
 }));

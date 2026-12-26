@@ -6,7 +6,7 @@ export const Route = createFileRoute(
   head: () => ({
     meta: [
       { name: 'robots', content: 'noindex, nofollow' },
-      { title: 'Responses · Snapform' },
+      { title: 'Answers · Snapform' },
     ],
   }),
   validateSearch: (search: Record<string, unknown>): { response?: string } => ({
