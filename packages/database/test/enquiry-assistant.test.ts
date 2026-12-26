@@ -10,6 +10,7 @@ import {
   getBusiness,
   saveBusiness,
 } from '../src/enquiry-assistant.ts';
+import { applyBillingEvent } from '../src/billing.ts';
 import { getToday } from '../src/enquiries.ts';
 import { user } from '../src/schema.ts';
 import { membership } from '../src/workspace-schema.ts';
@@ -153,3 +154,55 @@ it('lets only the owner turn reading on, and nobody else see or write a brief', 
     await close();
   }
 }, 30000);
+it('reads 20 enquiries a month on Free, and every one on Pro', async () => {
+  if (!process.env.DATABASE_URL) throw Error('Runtime database required');
+  const { db, close } = await openDatabase(process.env.DATABASE_URL);
+  const rollback = Error('Rollback allowance fixtures');
+  try {
+    await expect(
+      db.transaction(async (tx) => {
+        const { actor, workspaceId, ids } = await seedResponses(
+          tx,
+          'Allowance QA',
+          22,
+        );
+        await saveBusiness(tx, actor, workspaceId, {
+          readsEnquiries: true,
+          profile: {
+            version: 1,
+            fields: { offer: { text: 'Websites', source: 'owner' } },
+          },
+        });
+        const state = async (id: string) =>
+          (await claimBrief(tx, actor, workspaceId, id)).state;
+        for (const id of ids.slice(0, 20))
+          expect(await state(id)).toBe('claimed');
+        expect(await state(ids[20])).toBe('limit');
+        // One Vicky has already begun is never counted, or refused, again.
+        expect(await state(ids[0])).toBe('reading');
+        expect(await state(ids[20])).toBe('limit');
+        const day = 86400000;
+        expect(
+          await applyBillingEvent(tx, {
+            id: 'evt_' + crypto.randomUUID().replaceAll('-', ''),
+            type: 'subscription.activated',
+            createdAt: new Date(Date.now() - 60000),
+            workspaceId,
+            subscriptionId:
+              'sub_QA' + crypto.randomUUID().replaceAll('-', '').slice(0, 12),
+            customerId: 'cust_QA0000000001',
+            interval: 'monthly',
+            currency: 'INR',
+            periodStart: new Date(Date.now() - day),
+            periodEnd: new Date(Date.now() + 29 * day),
+          }),
+        ).toBe('applied');
+        expect(await state(ids[20])).toBe('claimed');
+        expect(await state(ids[21])).toBe('claimed');
+        throw rollback;
+      }),
+    ).rejects.toBe(rollback);
+  } finally {
+    await close();
+  }
+}, 120000);

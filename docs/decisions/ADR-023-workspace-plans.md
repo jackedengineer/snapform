@@ -11,3 +11,11 @@ Accepted 13 November 2026 from the user's launch pricing decision. Supersedes th
 **Provider.** Razorpay Subscriptions in test mode only. Webhooks are verified with HMAC-SHA256 over the raw body, deduplicated by event ID and applied by a SECURITY DEFINER function; out-of-order events can only extend a paid period, and status follows the newest event. Checkout success is never treated as payment proof. Billing tables have no runtime grants.
 
 **Consequences.** Creators past the old 14 days or 50 responses collect again. Free can be multiplied by creating workspaces; that abuse risk is accepted for launch and should be watched. The old `trial_response_usage` table is no longer written and can be dropped in a later contract migration.
+
+## Free allowances raised (26 December 2026)
+
+Free now allows 5 live forms and 1,000 submitted responses a month, decided by the owner. Pro, seats, the badge and the monthly reset are unchanged. Migration 0052 replaces `workspace_plan_limits` with the new numbers; `packages/contracts/src/plans.ts` carries the same ones. The figures in the first paragraph above are the original decision.
+
+## Vicky's readings on Free (26 December 2026)
+
+Vicky was the same on both plans. Free now has 20 enquiries read a UTC calendar month and Pro has every one, decided by the owner. The count sits beside the month's responses (`workspace_response_usage.briefs_used`), goes up once when Vicky first begins an enquiry and is never given back, so a retry, a re-read after the business page changes, or a deletion doesn't change it. `reserve_enquiry_brief` (migration 0053) refuses a new enquiry at the limit; the signed-in claim answers `limit` and Today says so, with the enquiry still shown in full. The daily safety caps on AI calls are unchanged and apply to both plans. A meter of readings used is not on Plan and billing yet.

@@ -59,7 +59,7 @@ assert.equal(
   true,
   '404 must preserve the global skip-link target',
 );
-const appPage = await fetch(base + '/pricing');
+const appPage = await fetch(base + '/login');
 const appHtml = await appPage.text();
 const nonce = appPage.headers
   .get('content-security-policy')

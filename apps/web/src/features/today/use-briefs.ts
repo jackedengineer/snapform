@@ -12,7 +12,10 @@ export function useBriefs(
   workspaceId: string,
   waiting: readonly WaitingEnquiry[],
   index: number,
-): ReadonlyMap<string, { brief: AssistantBrief | null; reading: boolean }> {
+): ReadonlyMap<
+  string,
+  { brief: AssistantBrief | null; reading: boolean; limit: boolean }
+> {
   const cache = useQueryClient(),
     keyOf = (id: string) => ['brief', userId, workspaceId, id];
   const ids = waiting.flatMap(({ id, brief }, place) =>
@@ -32,7 +35,11 @@ export function useBriefs(
       new Map(
         results.map(({ data, isPending }, index) => [
           ids[index],
-          { brief: data ?? null, reading: isPending },
+          {
+            brief: (data !== 'limit' && data) || null,
+            reading: isPending,
+            limit: data === 'limit',
+          },
         ]),
       ),
   });

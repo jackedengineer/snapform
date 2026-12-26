@@ -200,6 +200,12 @@ it('prepares a brief on request, and says when the assistant is off', async () =
   expect(await asked.json()).toEqual({ state: 'none' });
   expect(commands.brief).toHaveBeenCalledWith(workspace, response);
   expect((await call(paths.brief)).headers.get('Allow')).toBe('POST');
+  const full = serve({
+    brief: vi.fn(async () => ({ state: 'limit' as const })),
+  });
+  expect(await (await full.call(paths.brief, 'POST')).json()).toEqual({
+    state: 'limit',
+  });
   const off = await serve({ brief: null }).call(paths.brief, 'POST');
   expect(off.status).toBe(503);
   expect(await off.json()).toEqual({ error: { code: 'AI_UNAVAILABLE' } });

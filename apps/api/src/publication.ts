@@ -34,7 +34,7 @@ export const publicationFailures = new Map([
   ['PUBLICATION_CONFLICT', 409],
   ['PUBLICATION_LIMIT', 409],
   ['INVALID_PUBLICATION', 422],
-  // Free workspaces may have three live forms; see migration 0041.
+  // Free workspaces may have five live forms; see migration 0052.
   ['LIVE_FORM_LIMIT', 409],
   // File questions need Pro (uploads); see canPublishQuestions.
   ['UPLOADS_REQUIRE_PRO', 409],

@@ -1,5 +1,6 @@
 import { Link, Navigate } from '@tanstack/react-router';
 import type { WaitingEnquiry } from '@snapform/contracts/enquiries';
+import { plans } from '@snapform/contracts/plans';
 import { can } from '@snapform/contracts/workspace';
 import { useAccountUser } from '../auth/AccountLayout';
 import { replyChoices } from './brief';
@@ -134,6 +135,23 @@ export function TodayPage({
           <button type="button" className="text-button" onClick={refresh}>
             Refresh
           </button>
+        </p>
+      )}
+      {page.limit && (
+        <p className="today-aside">
+          Vicky has read {plans.free.monthlyBriefs} enquiries this month. On
+          Pro, Vicky reads every one.
+          {today.role === 'owner' && (
+            <>
+              {' '}
+              <Link
+                to="/workspaces/$workspaceId/billing"
+                params={{ workspaceId }}
+              >
+                See Pro
+              </Link>
+            </>
+          )}
         </p>
       )}
       {today.assistant === 'available' && today.role === 'owner' && (

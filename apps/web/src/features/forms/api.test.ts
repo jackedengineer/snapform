@@ -277,7 +277,7 @@ it('explains the Free live-form limit instead of a generic conflict', async () =
   ).rejects.toMatchObject({
     code: 'conflict',
     message:
-      'Free workspaces can have 3 live forms. Stop collecting on one, or upgrade to Pro in Plan and billing.',
+      'Free workspaces can have 5 live forms. Stop collecting on one, or upgrade to Pro in Plan and billing.',
   });
 });
 it('explains that file questions need Pro', async () => {

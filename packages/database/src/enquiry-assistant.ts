@@ -80,9 +80,9 @@ export type BriefClaim =
       profile: BusinessProfile;
     }
   | { state: 'ready'; brief: AssistantBrief }
-  | { state: 'reading' | 'none' };
+  | { state: 'reading' | 'none' | 'limit' };
 type ClaimRow = {
-  outcome: 'claimed' | 'ready' | 'reading';
+  outcome: 'claimed' | 'ready' | 'reading' | 'limit';
   token: string;
   definition: FormDefinition;
   answers: Record<string, Answer>;
@@ -95,7 +95,7 @@ async function claim(db: Connection, query: SQL): Promise<BriefClaim> {
   const { outcome, token, definition, answers, profile } = row;
   if (outcome === 'claimed')
     return { state: 'claimed', token, definition, answers, profile };
-  if (outcome === 'reading') return { state: 'reading' };
+  if (outcome === 'reading' || outcome === 'limit') return { state: outcome };
   const brief = enquiryAssistantBriefSchema.safeParse(row.content);
   return brief.success
     ? { state: 'ready', brief: brief.data }

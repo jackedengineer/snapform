@@ -1,6 +1,7 @@
 import { hasFileQuestion } from './uploads.ts';
 // Plan rules shared by the API and browser. The database repeats these limits
-// in migration 0041 (public.plan_limits); change both together.
+// in public.workspace_plan_limits (migration 0052) and, for Vicky's readings,
+// public.reserve_enquiry_brief (0053); change them together.
 export type PlanId = 'free' | 'pro';
 export type BillingInterval = 'monthly' | 'annual';
 export type BillingCurrency = 'INR' | 'USD';
@@ -15,12 +16,15 @@ type Plan = Features & {
   liveForms: number | null;
   /** Submitted responses per UTC calendar month, per workspace. */
   monthlyResponses: number;
+  /** Enquiries Vicky reads in the same month. null means every one. */
+  monthlyBriefs: number | null;
   seats: number;
 };
 export const plans: Readonly<Record<PlanId, Readonly<Plan>>> = {
   free: {
-    liveForms: 3,
-    monthlyResponses: 100,
+    liveForms: 5,
+    monthlyResponses: 1000,
+    monthlyBriefs: 20,
     seats: 1,
     branding: false,
     uploads: false,
@@ -30,6 +34,7 @@ export const plans: Readonly<Record<PlanId, Readonly<Plan>>> = {
   pro: {
     liveForms: null,
     monthlyResponses: 2000,
+    monthlyBriefs: null,
     seats: 3,
     branding: true,
     uploads: true,

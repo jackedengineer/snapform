@@ -365,6 +365,20 @@
       "when": 1798136306092,
       "tag": "0051_call-times",
       "breakpoints": true
+    },
+    {
+      "idx": 52,
+      "version": "7",
+      "when": 1798284407073,
+      "tag": "0052_free-plan-limits",
+      "breakpoints": true
+    },
+    {
+      "idx": 53,
+      "version": "7",
+      "when": 1798284935217,
+      "tag": "0053_vicky-allowance",
+      "breakpoints": true
     }
   ]
 }

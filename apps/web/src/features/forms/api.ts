@@ -115,7 +115,7 @@ export async function request<T>(
           (code === 'WORKSPACE_DELETION_PENDING'
             ? 'This workspace is scheduled for deletion. Cancel it from workspace data controls before making changes.'
             : code === 'LIVE_FORM_LIMIT'
-              ? 'Free workspaces can have 3 live forms. Stop collecting on one, or upgrade to Pro in Plan and billing.'
+              ? 'Free workspaces can have 5 live forms. Stop collecting on one, or upgrade to Pro in Plan and billing.'
               : code === 'UPLOADS_REQUIRE_PRO'
                 ? 'File upload questions need Pro. Remove the question, or upgrade to Pro in Plan and billing.'
                 : 'This operation conflicts with saved changes. Review the saved version before trying again.'),

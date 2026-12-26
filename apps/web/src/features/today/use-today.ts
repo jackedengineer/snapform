@@ -195,6 +195,8 @@ export function useToday(userId: string, workspaceId: string, wanted?: string) {
     today,
     person,
     reading: !!person && !person.brief && !!found.get(person.id)?.reading,
+    /** The plan's readings for the month ran out before this person. */
+    limit: !!person && !person.brief && !!found.get(person.id)?.limit,
     notice,
     heading,
     dismiss: (key: number) =>
