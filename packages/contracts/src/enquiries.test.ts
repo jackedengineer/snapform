@@ -5,6 +5,7 @@ import {
   isLaterTime,
   replyInputSchema,
   REPLY_LENGTH,
+  todayQuerySchema,
 } from './enquiries.ts';
 import { can } from './workspace.ts';
 const reply = (body: string, extra = {}) =>
@@ -55,6 +56,17 @@ it('bounds later and the start of the day around the server’s clock', () => {
   expect(isDayStart(at(-12), now)).toBe(true);
   expect(isDayStart(at(-49), now)).toBe(false);
   expect(isDayStart(at(1), now)).toBe(false);
+});
+it('asks for the day, and optionally for one person to keep in the list', () => {
+  const since = '2026-12-24T00:00:00.000Z',
+    person = crypto.randomUUID(),
+    ok = (query: unknown) => todayQuerySchema.safeParse(query).success;
+  expect(todayQuerySchema.parse({ since })).toEqual({ since });
+  expect(todayQuerySchema.parse({ since, person })).toEqual({ since, person });
+  expect(ok({ since, person: 'priya' })).toBe(false);
+  expect(ok({ since, person: [person, person] })).toBe(false);
+  expect(ok({ person })).toBe(false);
+  expect(ok({ since, person, role: 'owner' })).toBe(false);
 });
 it('lets owners and editors answer, and viewers only read', () => {
   expect(can('owner', 'enquiries.answer')).toBe(true);

@@ -148,8 +148,12 @@ it('accepts bounded summaries and published versions in response pages', () => {
     responses: [{ ...row, deletionPending: true }],
   };
   expect(responsePageSchema.parse(marked)).toEqual(marked);
+  // Newer servers also say who is still waiting for an answer.
+  const waiting = { ...page, responses: [{ ...row, waiting: true }] };
+  expect(responsePageSchema.parse(waiting)).toEqual(waiting);
   for (const forged of [
     { ...page, responses: [{ ...row, deletionPending: 'yes' }] },
+    { ...page, responses: [{ ...row, waiting: 'yes' }] },
     { ...page, responses: [{ ...row, preview: 'x'.repeat(121) }] },
     { ...page, responses: [{ ...row, respondent: '' }] },
     { ...page, responses: [{ ...row, answers: {} }] },

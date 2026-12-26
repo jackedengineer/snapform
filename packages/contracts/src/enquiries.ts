@@ -47,7 +47,12 @@ export function isLaterTime(until: string, now: number): boolean {
 }
 // "Done today" needs the start of the reader's day, which only the browser
 // knows. Two days covers every time zone and a tab left open overnight.
-export const todayQuerySchema = z.strictObject({ since: time });
+// `person` is someone a link asked for: if they are waiting, they are in the
+// list even when it is longer than the page shows.
+export const todayQuerySchema = z.strictObject({
+  since: time,
+  person: z.optional(z.uuid()),
+});
 export function isDayStart(since: string, now: number): boolean {
   const ago = now - Date.parse(since);
   return ago >= -60000 && ago <= 2 * DAY;
@@ -102,7 +107,8 @@ export const todaySchema = z.strictObject({
         ),
       }),
     )
-    .check(z.maxLength(20)),
+    // The first twenty, and the person the link asked for.
+    .check(z.maxLength(21)),
   later: z.array(z.strictObject({ ...enquiry, until: time })),
   done: z.array(
     z.strictObject({

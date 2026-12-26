@@ -9,6 +9,8 @@ import {
   setEnquiryState,
   undoEnquiryReply,
 } from '../src/enquiries.ts';
+import { scheduleDeletion } from '../src/deletion.ts';
+import { listResponses } from '../src/responses.ts';
 import { user } from '../src/schema.ts';
 import { membership } from '../src/workspace-schema.ts';
 import { seedForm, seedResponses } from './fixtures/forms.ts';
@@ -108,3 +110,103 @@ it('keeps enquiries and replies inside their workspace and the recipient fixed',
     await close();
   }
 }, 30000);
+async function withQueue(
+  count: number,
+  run: (
+    tx: Transaction,
+    fixture: Awaited<ReturnType<typeof seedResponses>>,
+    since: string,
+  ) => Promise<void>,
+) {
+  if (!process.env.DATABASE_URL) throw Error('Runtime database required');
+  const { db, close } = await openDatabase(process.env.DATABASE_URL);
+  const rollback = Error('Rollback waiting fixtures');
+  try {
+    await expect(
+      db.transaction(async (tx) => {
+        await run(
+          tx,
+          await seedResponses(tx, 'Waiting QA', count),
+          new Date(Date.now() - 3600000).toISOString(),
+        );
+        throw rollback;
+      }),
+    ).rejects.toBe(rollback);
+  } finally {
+    await close();
+  }
+}
+// The answers page links a waiting person to Today, so the two must agree.
+it(
+  'marks who is still waiting in the answers list exactly as Today does',
+  () =>
+    withQueue(4, async (tx, { actor, workspaceId, formId, ids }, since) => {
+      const [replied, done, later, gone] = ids;
+      const agree = async () => {
+        const today = await getToday(tx, actor, workspaceId, { since }),
+          list = await listResponses(tx, actor, workspaceId, formId);
+        const waiting = list.responses
+          .filter((row) => row.waiting)
+          .map((row) => row.id)
+          .sort();
+        expect(waiting).toEqual(today.waiting.map((item) => item.id).sort());
+        return waiting;
+      };
+      expect(await agree()).toEqual([...ids].sort());
+      const reply = {
+        id: crypto.randomUUID(),
+        to: 'qa@example.invalid',
+        body: 'Hello',
+      };
+      await queueEnquiryReply(tx, actor, workspaceId, replied, reply);
+      await setEnquiryState(tx, actor, workspaceId, done, { state: 'done' });
+      await setEnquiryState(tx, actor, workspaceId, later, {
+        state: 'later',
+        until: new Date(Date.now() + 3600000).toISOString(),
+      });
+      await scheduleDeletion(
+        tx,
+        actor,
+        workspaceId,
+        { kind: 'response', targetId: gone },
+        {
+          requestId: crypto.randomUUID(),
+          confirmation: 'DELETE',
+          acknowledgeDeletion: true,
+        },
+      );
+      expect(await agree()).toEqual([]);
+      // An undone reply and a person put back are waiting again.
+      await undoEnquiryReply(tx, actor, workspaceId, replied, reply.id);
+      await setEnquiryState(tx, actor, workspaceId, done, { state: 'waiting' });
+      expect(await agree()).toEqual([replied, done].sort());
+    }),
+  30000,
+);
+it(
+  'keeps the person a link asked for on Today, however long the queue',
+  () =>
+    withQueue(22, async (tx, { actor, workspaceId, ids }, since) => {
+      const page = await getToday(tx, actor, workspaceId, { since }),
+        shown = page.waiting.map((item) => item.id),
+        person = ids.find((id) => !shown.includes(id));
+      expect(shown).toHaveLength(20);
+      expect(page.waitingCount).toBe(22);
+      if (!person) throw Error('Someone past the first twenty required');
+      const asked = await getToday(tx, actor, workspaceId, { since, person });
+      expect(asked.waiting.map((item) => item.id)).toEqual([...shown, person]);
+      expect(asked.waitingCount).toBe(22);
+      // Already in the list, a stranger, or no longer waiting: nobody is added.
+      for (const other of [shown[3], crypto.randomUUID()])
+        expect(
+          (
+            await getToday(tx, actor, workspaceId, { since, person: other })
+          ).waiting.map((item) => item.id),
+        ).toEqual(shown);
+      await setEnquiryState(tx, actor, workspaceId, person, { state: 'done' });
+      const after = await getToday(tx, actor, workspaceId, { since, person });
+      expect(after.waiting.map((item) => item.id)).not.toContain(person);
+      expect(after.waiting).toHaveLength(20);
+    }),
+  60000,
+);

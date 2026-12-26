@@ -6,6 +6,7 @@ import {
 } from '@snapform/contracts/responses';
 import type { FormCursor } from '@snapform/contracts/draft';
 import type { Database, Transaction } from './client.ts';
+import { waitingAmong } from './enquiries.ts';
 import { inWorkspace } from './workspaces.ts';
 import { responseSession } from './intake-schema.ts';
 import { formVersion } from './publication-schema.ts';
@@ -110,10 +111,20 @@ export async function listResponses(
             ).map((version) => [version.id, version.value])
           : [],
       );
+      const waiting = await waitingAmong(
+        tx,
+        workspaceId,
+        page.map((row) => row.id),
+      );
       const responses = page.map(({ texts, ...row }) => {
         const definition = definitions.get(row.versionId);
         if (!definition) throw Error('VERSION_NOT_FOUND');
-        return { ...row, ...summarizeResponse(definition, texts ?? {}) };
+        return {
+          ...row,
+          ...summarizeResponse(definition, texts ?? {}),
+          // As on Today, nobody about to be deleted is waiting.
+          waiting: waiting.has(row.id) && !row.deletionPending,
+        };
       });
       return {
         title: published[0].title,

@@ -94,6 +94,7 @@ it(
           'submittedAt',
           'version',
           'versionId',
+          'waiting',
         ]);
         expect(page.responses[0]).toMatchObject({
           deletionPending: false,

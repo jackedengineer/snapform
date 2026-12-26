@@ -82,6 +82,8 @@ export const responsePageSchema = z.strictObject({
         preview: summaryText,
         // Absent from servers that predate migration 0045.
         deletionPending: z.optional(z.boolean()),
+        // Today still shows them as waiting. Absent from older servers.
+        waiting: z.optional(z.boolean()),
       }),
     )
     .check(z.maxLength(20)),

@@ -94,6 +94,43 @@ const working = sql`('pending','sending','accepted','delivered','complained')`;
 const answers = sql`(select coalesce(jsonb_object_agg(a.key,case when jsonb_typeof(a.value->'value')='string'
   then jsonb_set(a.value,'{value}',to_jsonb(left(a.value->>'value',2001))) else a.value end),'{}'::jsonb)
   from jsonb_each(r.answers) a)`;
+// Where one enquiry stands: `r` is the response, `s` its state and `l` its
+// latest reply that was not cancelled.
+const latest = (workspaceId: string, only = sql``) =>
+  sql`select distinct on (e.session_id) e.* from public.enquiry_reply e
+    where e.workspace_id=${workspaceId}::uuid and e.status<>'cancelled' ${only}
+    order by e.session_id,e.created_at desc,e.id`;
+const bucket = sql`case when l.status in ${working} then 'done'
+  when s.state='done' then 'done'
+  when s.state='later' and s.until>now() then 'later'
+  when s.state='later' then 'due'
+  when l.id is not null then 'failed'
+  when r.submitted_at>now()-make_interval(days=>${WAITING_DAYS}) then 'new'
+  else 'old' end`;
+const unanswered = sql`('failed','due','new')`;
+/**
+ * Which of these responses Today counts as waiting, deletion aside. The
+ * answers page uses it to link a person to Today, so it reads the same rule.
+ */
+export async function waitingAmong(
+  tx: Transaction,
+  workspaceId: string,
+  ids: readonly string[],
+) {
+  if (!ids.length) return new Set<string>();
+  const among = sql.join(
+    ids.map((id) => sql`${id}::uuid`),
+    sql`,`,
+  );
+  const { rows } = await tx.execute<{ id: string }>(sql`
+    with latest as (${latest(workspaceId, sql`and e.session_id in (${among})`)})
+    select r.id from public.response_session r
+    left join public.enquiry_state s on s.session_id=r.id
+    left join latest l on l.session_id=r.id
+    where r.workspace_id=${workspaceId}::uuid and r.status='submitted'
+      and r.id in (${among}) and ${bucket} in ${unanswered}`);
+  return new Set(rows.map((row) => row.id));
+}
 const enquiry = sql`'id',i.id,'formId',i.form_id,'versionId',i.version_id,'submittedAt',${iso(sql`i.submitted_at`)},'answers',i.answers`;
 // One statement, so opening the page is one trip to the database. Each enquiry
 // falls into one bucket; the order of waiting is the rule in ADR-027, with
@@ -106,7 +143,7 @@ export async function getToday(
   { assistant = false, calls = false } = {},
 ): Promise<Today> {
   const workspaceId = identity.parse(rawWorkspace),
-    { since } = todayQuerySchema.parse(rawQuery);
+    { since, person = null } = todayQuerySchema.parse(rawQuery);
   if (!isDayStart(since, Date.now())) throw Error('INVALID_DAY');
   const reads = assistant
       ? sql`(select c.reads_enquiries from public.business_card c where c.workspace_id=${workspaceId}::uuid)`
@@ -134,22 +171,12 @@ export async function getToday(
     'responses.read',
     async (tx, role) => {
       const { rows } = await tx.execute<TodayRows>(sql`
-        with latest as (
-          select distinct on (e.session_id) e.* from public.enquiry_reply e
-          where e.workspace_id=${workspaceId}::uuid and e.status<>'cancelled'
-          order by e.session_id,e.created_at desc,e.id
-        ), sorted as (
+        with latest as (${latest(workspaceId)}), sorted as (
           select r.id,r.form_id,r.version_id,r.submitted_at,s.until,
             l.id as reply_id,l.status as reply_status,l.reason as reply_reason,l.body as reply_body,l.created_at as replied_at,
             coalesce(l.created_at,s.updated_at) as at,
             case when l.status in ${working} then l.created_by else s.updated_by end as actor,
-            case when l.status in ${working} then 'done'
-              when s.state='done' then 'done'
-              when s.state='later' and s.until>now() then 'later'
-              when s.state='later' then 'due'
-              when l.id is not null then 'failed'
-              when r.submitted_at>now()-make_interval(days=>${WAITING_DAYS}) then 'new'
-              else 'old' end as bucket
+            ${bucket} as bucket
           from public.response_session r
           left join public.enquiry_state s on s.session_id=r.id
           left join latest l on l.session_id=r.id
@@ -161,9 +188,9 @@ export async function getToday(
         ), briefs as (${briefs}), waiting as (
           select open.*,briefs.content as brief,row_number() over (order by coalesce((briefs.content->>'spam')::boolean,false),case bucket when 'failed' then 0 when 'due' then 1 else 2 end,
             case when bucket='due' then until end,submitted_at,id) as place
-          from open left join briefs on briefs.session_id=open.id where bucket in ('failed','due','new')
+          from open left join briefs on briefs.session_id=open.id where bucket in ${unanswered}
         ), shown as (
-          select * from (select id,bucket,place from waiting where place<=20) w
+          select * from (select id,bucket,place from waiting where place<=20 or id=${person}::uuid) w
           union all select * from (select id,bucket,row_number() over (order by until,id) from open where bucket='later' limit 50) l
           union all select * from (select id,bucket,row_number() over (order by acted_at desc,id) from open where bucket='done' limit 50) d
         ), items as (
@@ -178,7 +205,7 @@ export async function getToday(
           (select case when count(*)>=5 then round(percentile_cont(0.5) within group (order by extract(epoch from replied_at-submitted_at)/60))::integer end
             from sorted where reply_status in ${working} and replied_at>now()-interval '30 days') as typical,
           (select jsonb_agg(jsonb_build_object(${enquiry},'why',i.bucket,'brief',i.brief,'reply',jsonb_build_object('body',i.reply_body,'reason',i.reply_reason)) order by i.place)
-            from items i where i.bucket in ('failed','due','new')) as waiting,
+            from items i where i.bucket in ${unanswered}) as waiting,
           (select jsonb_agg(jsonb_build_object(${enquiry},'until',${iso(sql`i.until`)}) order by i.place) from items i where i.bucket='later') as later,
           (select jsonb_agg(jsonb_build_object(${enquiry},'at',${iso(sql`i.acted_at`)},'by',case when i.actor<>${actor} then u.name end,
               'reply',case when i.reply_status in ${working} then jsonb_build_object('id',i.reply_id,'status',i.reply_status,'body',i.reply_body) end) order by i.place)
