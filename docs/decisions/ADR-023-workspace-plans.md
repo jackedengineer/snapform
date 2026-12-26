@@ -15,3 +15,7 @@ Accepted 13 November 2026 from the user's launch pricing decision. Supersedes th
 ## Free allowances raised (26 December 2026)
 
 Free now allows 5 live forms and 1,000 submitted responses a month, decided by the owner. Pro, seats, the badge and the monthly reset are unchanged. Migration 0052 replaces `workspace_plan_limits` with the new numbers; `packages/contracts/src/plans.ts` carries the same ones. The figures in the first paragraph above are the original decision.
+
+## Vicky's readings on Free (26 December 2026)
+
+Vicky was the same on both plans. Free now has 20 enquiries read a UTC calendar month and Pro has every one, decided by the owner. The count sits beside the month's responses (`workspace_response_usage.briefs_used`), goes up once when Vicky first begins an enquiry and is never given back, so a retry, a re-read after the business page changes, or a deletion doesn't change it. `reserve_enquiry_brief` (migration 0053) refuses a new enquiry at the limit; the signed-in claim answers `limit` and Today says so, with the enquiry still shown in full. The daily safety caps on AI calls are unchanged and apply to both plans. A meter of readings used is not on Plan and billing yet.
