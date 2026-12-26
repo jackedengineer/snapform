@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import type { BillingSummary } from '@snapform/contracts/billing';
 import { cancelPlan, startCardUpdate, startCheckout } from './api';
-import { loadCheckout } from './checkout';
+import { loadCheckout, paymentFailure } from './checkout';
 import { PlanChoices, proPrice } from './PlanChoices';
 import { longDate, planStatus, resetDay } from './usage';
 import { Usage, useBilling } from './UsageMeter';
@@ -42,53 +42,89 @@ function PlanActions({
       'Razorpay hasn’t confirmed the payment yet. Refresh this page in a few minutes.',
     );
   }
-  async function run(action: () => Promise<void>) {
+  async function run(action: () => Promise<void>, starting = '') {
     setBusy(true);
-    setMessage('');
+    setMessage(starting);
     try {
       await action();
     } catch (error) {
       setMessage(
         error instanceof Error && error.message
           ? error.message
-          : 'Razorpay Checkout couldn’t open. Try again.',
+          : 'Razorpay didn’t load. Check your connection or ad blocker, then try again.',
       );
       setBusy(false);
     }
   }
-  const upgrade = () =>
-    run(async () => {
-      const checkout = await startCheckout(workspaceId, { interval, currency });
-      const Razorpay = await loadCheckout();
-      new Razorpay({
-        key: checkout.key,
-        subscription_id: checkout.subscriptionId,
-        name: 'Snapform',
-        description: 'Pro, ' + proPrice(interval, currency),
-        handler: () => void confirmPaid().finally(() => setBusy(false)),
-        modal: { ondismiss: () => setBusy(false) },
-      }).open();
+  // The page says what it is doing until Razorpay's window is up. After that
+  // Razorpay shows its own progress, keeps its window open after a failed
+  // attempt, and can close on an error of its own without calling back, so
+  // the button never waits on a callback.
+  async function openRazorpay(
+    checkout: { key: string; subscriptionId: string },
+    description: string,
+    closed: string,
+    done: () => void,
+    cardChange = false,
+  ) {
+    const Razorpay = await loadCheckout();
+    let finished = false,
+      failure = '';
+    const razorpay = new Razorpay({
+      key: checkout.key,
+      subscription_id: checkout.subscriptionId,
+      ...(cardChange && { subscription_card_change: 1 }),
+      name: 'Snapform',
+      description,
+      handler: () => {
+        finished = true;
+        done();
+      },
+      modal: {
+        ondismiss: () => {
+          if (!finished) setMessage(failure || closed);
+        },
+      },
     });
+    razorpay.on('payment.failed', (response) => {
+      failure = paymentFailure(response);
+      setMessage(failure);
+    });
+    razorpay.open();
+    setBusy(false);
+    setMessage('');
+  }
+  const upgrade = () =>
+    run(
+      async () =>
+        openRazorpay(
+          await startCheckout(workspaceId, { interval, currency }),
+          'Pro, ' + proPrice(interval, currency),
+          'Razorpay was closed before a payment went through.',
+          () => {
+            setBusy(true);
+            void confirmPaid().finally(() => setBusy(false));
+          },
+        ),
+      'Opening Razorpay…',
+    );
   // Razorpay's card change for the subscription it is retrying; the next
   // retry uses the new card, and the webhook confirms the payment.
   const updateCard = () =>
-    run(async () => {
-      const checkout = await startCardUpdate(workspaceId);
-      const Razorpay = await loadCheckout();
-      new Razorpay({
-        key: checkout.key,
-        subscription_id: checkout.subscriptionId,
-        subscription_card_change: 1,
-        name: 'Snapform',
-        description: 'Update the card for Pro',
-        handler: () => {
-          setBusy(false);
-          setMessage('Card updated. Razorpay uses it for the next retry.');
-          void refresh();
-        },
-        modal: { ondismiss: () => setBusy(false) },
-      }).open();
-    });
+    run(
+      async () =>
+        openRazorpay(
+          await startCardUpdate(workspaceId),
+          'Update the card for Pro',
+          'Razorpay was closed before the card was changed.',
+          () => {
+            setMessage('Card updated. Razorpay uses it for the next retry.');
+            void refresh();
+          },
+          true,
+        ),
+      'Opening Razorpay…',
+    );
   const cancel = () =>
     run(async () => {
       await cancelPlan(workspaceId);

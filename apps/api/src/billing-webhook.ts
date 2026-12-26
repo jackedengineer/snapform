@@ -13,16 +13,19 @@ export const razorpayWebhookPath = '/api/v1/billing/razorpay/webhook';
 type Apply = (
   event: BillingEvent,
 ) => Promise<'applied' | 'ignored' | 'duplicate'>;
-function reply(status: number, body: unknown, headers: HeadersInit = {}) {
-  return Response.json(body, {
-    status,
-    headers: {
-      'Cache-Control': 'no-store',
-      'X-Content-Type-Options': 'nosniff',
-      ...headers,
-    },
-  });
-}
+type Delivery = {
+  status: number;
+  body: unknown;
+  headers?: HeadersInit;
+  /** Known only once the signature has verified. */
+  type?: string;
+  outcome?: Awaited<ReturnType<Apply>>;
+};
+const refused = (status: number, code: string, type?: string): Delivery => ({
+  status,
+  body: { error: { code } },
+  type,
+});
 /** Reads at most limit bytes; null when the body is larger. */
 async function readBounded(request: Request) {
   if (Number(request.headers.get('content-length') ?? 0) > limit) return null;
@@ -63,26 +66,22 @@ function persist(environment: AuthEnvironment): Apply {
  * database, and only then change a plan. The event ID header is not signed, so
  * apply_billing_event also keeps state monotonic: a replayed or late event
  * cannot move a plan backwards. Unknown or foreign events are recorded as
- * ignored and acknowledged; storage failures ask for a retry. Logs carry only
- * the event type, never IDs, customer or payment data.
+ * ignored and acknowledged; storage failures ask for a retry.
  */
-export async function handleRazorpayWebhook(
+async function receive(
   request: Request,
   environment: AuthEnvironment,
-  apply: Apply = persist(environment),
-) {
+  apply: Apply,
+): Promise<Delivery> {
   if (request.method !== 'POST')
-    return reply(
-      405,
-      { error: { code: 'METHOD_NOT_ALLOWED' } },
-      {
-        Allow: 'POST',
-      },
-    );
+    return {
+      ...refused(405, 'METHOD_NOT_ALLOWED'),
+      headers: { Allow: 'POST' },
+    };
   const config = razorpayConfig(environment);
-  if (!config) return reply(503, { error: { code: 'BILLING_NOT_CONFIGURED' } });
+  if (!config) return refused(503, 'BILLING_NOT_CONFIGURED');
   const body = await readBounded(request);
-  if (!body) return reply(413, { error: { code: 'INVALID_EVENT' } });
+  if (!body) return refused(413, 'INVALID_EVENT');
   if (
     !(await verifyRazorpaySignature(
       body,
@@ -90,7 +89,7 @@ export async function handleRazorpayWebhook(
       config.webhookSecret,
     ))
   )
-    return reply(401, { error: { code: 'SIGNATURE_INVALID' } });
+    return refused(401, 'SIGNATURE_INVALID');
   let event: BillingEvent | null = null;
   try {
     event = toBillingEvent(
@@ -101,17 +100,45 @@ export async function handleRazorpayWebhook(
   } catch {
     // A signed but unreadable body is answered below as an invalid event.
   }
-  if (!event) {
-    // Signed by Razorpay but not in its documented shape; nothing from it is logged.
-    console.warn(JSON.stringify({ event: 'billing_event_invalid' }));
-    return reply(400, { error: { code: 'INVALID_EVENT' } });
-  }
+  // Signed by Razorpay but not in its documented shape.
+  if (!event) return refused(400, 'INVALID_EVENT');
   try {
-    return reply(200, { outcome: await apply(event) });
+    const outcome = await apply(event);
+    return { status: 200, body: { outcome }, type: event.type, outcome };
   } catch {
-    console.error(
-      JSON.stringify({ event: 'billing_event_unconfirmed', type: event.type }),
-    );
-    return reply(503, { error: { code: 'BILLING_EVENT_UNCONFIRMED' } });
+    return refused(503, 'BILLING_EVENT_UNCONFIRMED', event.type);
   }
+}
+/**
+ * Answers one delivery and leaves one log line for it, so a payment that never
+ * reached a plan can be traced to a rejected, ignored or unrecorded event. The
+ * line carries the verified event type and never IDs, customer or payment
+ * data; nothing from an unverified body is logged.
+ */
+export async function handleRazorpayWebhook(
+  request: Request,
+  environment: AuthEnvironment,
+  apply: Apply = persist(environment),
+) {
+  const { status, body, headers, type, outcome } = await receive(
+    request,
+    environment,
+    apply,
+  );
+  console[status === 200 ? 'log' : status < 500 ? 'warn' : 'error'](
+    JSON.stringify({
+      event: 'billing_webhook_completed',
+      status,
+      type,
+      outcome,
+    }),
+  );
+  return Response.json(body, {
+    status,
+    headers: {
+      'Cache-Control': 'no-store',
+      'X-Content-Type-Options': 'nosniff',
+      ...headers,
+    },
+  });
 }

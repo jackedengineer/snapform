@@ -58,10 +58,14 @@ export function planStatus(billing: BillingSummary) {
       ? `Pro renews on ${end}.`
       : `Pro until ${end}, then Free. ${kept}`;
   }
-  if (billing.status === 'created')
-    return 'This workspace is on Free. Checkout wasn’t finished.';
   if (billing.status === 'halted')
     return `Razorpay couldn’t take the last Pro payment, so this workspace is on Free. ${kept}`;
+  // A subscription that was never paid has no period, however Razorpay ended it.
+  if (
+    billing.status === 'created' ||
+    (billing.status !== 'none' && billing.currentPeriodEnd === null)
+  )
+    return 'This workspace is on Free. Checkout wasn’t finished.';
   if (billing.status !== 'none')
     return `Pro has ended, so this workspace is on Free. ${kept}`;
   return 'This workspace is on Free.';

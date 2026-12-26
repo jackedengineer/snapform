@@ -94,7 +94,21 @@ it('describes the plan honestly through cancellation and failed payment', () => 
   expect(planStatus({ ...free, status: 'halted' })).toBe(
     'Razorpay couldn’t take the last Pro payment, so this workspace is on Free. Live forms stay live.',
   );
-  expect(planStatus({ ...free, status: 'cancelled' })).toBe(
-    'Pro has ended, so this workspace is on Free. Live forms stay live.',
-  );
+  const lapsed: BillingSummary = {
+    ...free,
+    interval: 'monthly',
+    currency: 'INR',
+    currentPeriodEnd: '2026-11-13T09:30:00.000Z',
+  };
+  for (const status of ['cancelled', 'completed'] as const)
+    expect(planStatus({ ...lapsed, status })).toBe(
+      'Pro has ended, so this workspace is on Free. Live forms stay live.',
+    );
+});
+it('never says Pro ended for a checkout that was cancelled unpaid', () => {
+  // Razorpay cancels or expires an unpaid subscription; no period was ever paid.
+  for (const status of ['cancelled', 'completed'] as const)
+    expect(planStatus({ ...free, status })).toBe(
+      'This workspace is on Free. Checkout wasn’t finished.',
+    );
 });
