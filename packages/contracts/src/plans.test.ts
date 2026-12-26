@@ -17,8 +17,8 @@ import {
 describe('plan limits', () => {
   it('keeps the decided Free and Pro allowances', () => {
     expect(plans.free).toMatchObject({
-      liveForms: 3,
-      monthlyResponses: 100,
+      liveForms: 5,
+      monthlyResponses: 1000,
       seats: 1,
     });
     expect(plans.pro).toMatchObject({
@@ -123,10 +123,10 @@ describe('effective plan', () => {
 });
 
 describe('publishing', () => {
-  it('lets Free publish up to three live forms', () => {
+  it('lets Free publish up to five live forms', () => {
     expect(canPublish('free', 0, false)).toBe(true);
-    expect(canPublish('free', 2, false)).toBe(true);
-    expect(canPublish('free', 3, false)).toBe(false);
+    expect(canPublish('free', 4, false)).toBe(true);
+    expect(canPublish('free', 5, false)).toBe(false);
   });
   it('keeps already live forms updatable after a downgrade', () => {
     expect(canPublish('free', 7, true)).toBe(true);
@@ -144,15 +144,15 @@ describe('publishing', () => {
 describe('responses', () => {
   it('counts unexpired reservations against the monthly allowance', () => {
     expect(canAcceptResponse('free', 0, 0)).toBe(true);
-    expect(canAcceptResponse('free', 99, 0)).toBe(true);
-    expect(canAcceptResponse('free', 100, 0)).toBe(false);
-    expect(canAcceptResponse('free', 90, 10)).toBe(false);
-    expect(canAcceptResponse('free', 90, 9)).toBe(true);
+    expect(canAcceptResponse('free', 999, 0)).toBe(true);
+    expect(canAcceptResponse('free', 1000, 0)).toBe(false);
+    expect(canAcceptResponse('free', 990, 10)).toBe(false);
+    expect(canAcceptResponse('free', 990, 9)).toBe(true);
     expect(canAcceptResponse('pro', 1999, 0)).toBe(true);
     expect(canAcceptResponse('pro', 1000, 1000)).toBe(false);
   });
   it('accepts up to the Free allowance after a downgrade', () => {
-    expect(canAcceptResponse('free', 150, 0)).toBe(false);
+    expect(canAcceptResponse('free', 1500, 0)).toBe(false);
   });
   it('rejects impossible counts', () => {
     expect(() => canAcceptResponse('free', -1, 0)).toThrow(RangeError);

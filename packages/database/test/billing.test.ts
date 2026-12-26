@@ -76,9 +76,9 @@ it(
         status: 'none',
         responsesUsed: 0,
         responsesReserved: 0,
-        responseLimit: 100,
+        responseLimit: 1000,
         liveForms: 0,
-        liveFormLimit: 3,
+        liveFormLimit: 5,
         seatsUsed: 1,
         seatLimit: 1,
         subscriptionId: null,
@@ -94,12 +94,12 @@ it(
 );
 
 it(
-  'refuses a fourth live Free form but keeps republishing and frees a slot on unpublish',
+  'refuses a sixth live Free form but keeps republishing and frees a slot on unpublish',
   async () =>
     fixture(async (tx, seed) => {
       const first = await publishNew(tx, seed, seed.formId);
       const second = await publishNew(tx, seed);
-      await publishNew(tx, seed);
+      for (let index = 0; index < 3; index++) await publishNew(tx, seed);
       await expect(
         tx.transaction((attempt) => publishNew(attempt, seed)),
       ).rejects.toThrow('LIVE_FORM_LIMIT');
@@ -119,7 +119,7 @@ it(
       expect(first.publication?.active).toBe(true);
       expect(
         (await getBilling(tx, seed.actor, seed.workspaceId)).liveForms,
-      ).toBe(3);
+      ).toBe(5);
     }),
   60000,
 );
@@ -266,7 +266,7 @@ it(
         liveFormLimit: null,
         seatLimit: 3,
       });
-      for (let index = 0; index < 4; index++) await publishNew(tx, seed);
+      for (let index = 0; index < 6; index++) await publishNew(tx, seed);
       // A retry that succeeds renews Pro.
       expect(
         await applyBillingEvent(
@@ -303,8 +303,8 @@ it(
       expect(halted).toMatchObject({
         plan: 'free',
         status: 'halted',
-        liveFormLimit: 3,
-        liveForms: 4,
+        liveFormLimit: 5,
+        liveForms: 6,
       });
     }),
   60000,

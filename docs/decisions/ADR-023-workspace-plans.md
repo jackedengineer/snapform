@@ -11,3 +11,7 @@ Accepted 13 November 2026 from the user's launch pricing decision. Supersedes th
 **Provider.** Razorpay Subscriptions in test mode only. Webhooks are verified with HMAC-SHA256 over the raw body, deduplicated by event ID and applied by a SECURITY DEFINER function; out-of-order events can only extend a paid period, and status follows the newest event. Checkout success is never treated as payment proof. Billing tables have no runtime grants.
 
 **Consequences.** Creators past the old 14 days or 50 responses collect again. Free can be multiplied by creating workspaces; that abuse risk is accepted for launch and should be watched. The old `trial_response_usage` table is no longer written and can be dropped in a later contract migration.
+
+## Free allowances raised (26 December 2026)
+
+Free now allows 5 live forms and 1,000 submitted responses a month, decided by the owner. Pro, seats, the badge and the monthly reset are unchanged. Migration 0052 replaces `workspace_plan_limits` with the new numbers; `packages/contracts/src/plans.ts` carries the same ones. The figures in the first paragraph above are the original decision.
