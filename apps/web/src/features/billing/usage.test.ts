@@ -35,7 +35,7 @@ const pro: BillingSummary = {
   currency: 'INR',
   currentPeriodEnd: '2026-12-13T09:30:00.000Z',
   responsesUsed: 1234,
-  responseLimit: 2000,
+  responseLimit: 10000,
   liveForms: 1,
   liveFormLimit: null,
 };
@@ -45,24 +45,24 @@ it('summarizes monthly responses and live forms in one line', () => {
     '37 of 100 responses this month · 2 of 3 live forms',
   );
   expect(usageLine(pro)).toBe(
-    '1,234 of 2,000 responses this month · 1 live form',
+    '1,234 of 10,000 responses this month · 1 live form',
   );
   expect(usageLine({ ...pro, liveForms: 12 })).toBe(
-    '1,234 of 2,000 responses this month · 12 live forms',
+    '1,234 of 10,000 responses this month · 12 live forms',
   );
 });
 
 it('explains a reached limit and when collection resumes', () => {
   expect(limitNotice(free)).toBeNull();
   expect(limitNotice({ ...free, responsesUsed: 100 })).toBe(
-    'Your forms aren’t accepting responses until 1 December. Upgrade to Pro for 2,000 responses a month.',
+    'Your forms aren’t accepting responses until 1 December. Upgrade to Pro for 10,000 responses a month.',
   );
   expect(
     limitNotice({ ...free, responsesUsed: 95, responsesReserved: 5 }),
   ).toBe(
     'Your forms aren’t accepting new responses until people finish the ones in progress or the limit resets on 1 December.',
   );
-  expect(limitNotice({ ...pro, responsesUsed: 2000 })).toBe(
+  expect(limitNotice({ ...pro, responsesUsed: 10000 })).toBe(
     'Your forms aren’t accepting responses until 1 December.',
   );
   expect(limitNotice({ ...free, liveForms: 3 })).toBe(

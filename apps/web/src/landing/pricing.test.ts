@@ -27,10 +27,10 @@ it('states the plans as the plan rules have them', () => {
     `Vicky on ${plans.free.monthlyBriefs} enquiries a month`,
     'Up to 1,000 enquiries a month',
     `${plans.free.liveForms} live forms`,
-    'Up to 2,000 enquiries a month',
+    'Up to 10,000 enquiries a month',
     `${plans.pro.seats} people in the workspace`,
     'Vicky reads the enquiry and writes the next step Every enquiry 20 a month',
-    'Enquiries a month 2,000 1,000',
+    'Enquiries a month 10,000 1,000',
     'Live forms Unlimited 5',
     'Price ₹1,499 a month ₹0',
   ])

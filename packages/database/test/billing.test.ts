@@ -136,7 +136,7 @@ it(
         status: 'active',
         interval: 'monthly',
         currency: 'INR',
-        responseLimit: 2000,
+        responseLimit: 10000,
         liveFormLimit: null,
         seatLimit: 3,
       });
@@ -262,7 +262,7 @@ it(
       expect(await getBilling(tx, seed.actor, seed.workspaceId)).toMatchObject({
         plan: 'pro',
         status: 'pending',
-        responseLimit: 2000,
+        responseLimit: 10000,
         liveFormLimit: null,
         seatLimit: 3,
       });

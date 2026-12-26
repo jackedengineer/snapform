@@ -153,7 +153,8 @@ it('lets only the owner turn reading on, and nobody else see or write a brief', 
   } finally {
     await close();
   }
-}, 30000);
+  // CI is several times further from the database than a laptop is.
+}, 120000);
 it('reads 20 enquiries a month on Free, and every one on Pro', async () => {
   if (!process.env.DATABASE_URL) throw Error('Runtime database required');
   const { db, close } = await openDatabase(process.env.DATABASE_URL);
