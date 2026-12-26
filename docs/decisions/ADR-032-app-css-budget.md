@@ -54,3 +54,12 @@ entrance of each written question and that focus ring.
 The editor and the responses screen follow. The same rule holds from this
 figure: each should leave the total no higher than it found it, and going over
 is a new decision.
+
+## Reply from the answers page: 20.84 KiB
+
+Status: the user was shown this figure on 26 December 2026 and chose to open
+the change.
+
+The rebuilt responses screen left the total at 20.83 KiB. The reply button
+added afterwards needs a row that holds it beside "More answers" and wraps on a
+phone, which adds 0.01 KiB. The 21 KiB ceiling does not change.
