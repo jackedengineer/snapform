@@ -56,13 +56,18 @@ export function apply(today: Today, acts: Iterable<Act>): Today {
 }
 /**
  * Who to show. When the person being read leaves the list, whoever takes their
- * place is next, or the last person when nobody does.
+ * place is next, or the last person when nobody does. Someone a link asked for
+ * comes first while they are in the list.
  */
 export function pick<T extends { id: string }>(
   list: readonly T[],
   { id, index }: { id: string | null; index: number },
+  asked?: string,
 ): { person: T | undefined; index: number } {
-  const at = list.findIndex((item) => item.id === id);
+  const find = (who?: string | null) =>
+    list.findIndex((item) => item.id === who);
+  const wanted = find(asked),
+    at = wanted < 0 ? find(id) : wanted;
   const next = at < 0 ? Math.max(0, Math.min(index, list.length - 1)) : at;
   return { person: list[next], index: next };
 }

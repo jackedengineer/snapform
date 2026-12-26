@@ -8,10 +8,16 @@ export const Route = createFileRoute('/_account/workspaces/$workspaceId/today')(
         { title: 'Today · Snapform' },
       ],
     }),
+    validateSearch: (search: Record<string, unknown>): { person?: string } => ({
+      person: typeof search.person === 'string' ? search.person : undefined,
+    }),
     component: Page,
   },
 );
 function Page() {
   const { workspaceId } = Route.useParams();
-  return <TodayPage key={workspaceId} workspaceId={workspaceId} />;
+  const { person } = Route.useSearch();
+  return (
+    <TodayPage key={workspaceId} workspaceId={workspaceId} person={person} />
+  );
 }
