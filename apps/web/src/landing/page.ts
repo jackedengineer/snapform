@@ -8,12 +8,14 @@ import setup from './setup.html?raw';
 import questions from './questions.html?raw';
 import closing from './closing.html?raw';
 
-const site = 'https://snapform.jacked.dev';
+export { font };
+
+export const site = 'https://snapform.jacked.dev';
 const title = 'Snapform: the next step for each enquiry, ready to send';
 const description =
   'An enquiry form for freelancers, agencies and coaches. It asks clients what you need to know, suggests what to do next and writes the message for you to check and send.';
 // The build puts both in place under fixed names (see vite.config.ts).
-const [styles, script] = import.meta.env.DEV
+export const [styles, script] = import.meta.env.DEV
   ? ['/src/landing/landing.css', '/src/landing/landing.ts']
   : ['/assets/landing.css', '/assets/landing.js'];
 

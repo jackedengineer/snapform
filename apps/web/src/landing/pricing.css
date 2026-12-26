@@ -1,0 +1,234 @@
+/* Pricing: one plain page, no script. Pro comes first and is the dark card, so
+   the eye lands on its price before the free one. */
+.pricing h2 {
+  font-size: clamp(28px, 3.6vw, 40px);
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+}
+.pricing > * {
+  max-width: 920px;
+}
+.price {
+  padding: 48px 0;
+  text-align: center;
+}
+.price h1 {
+  font-size: clamp(36px, 5.4vw, 64px);
+  line-height: 1.02;
+  letter-spacing: -0.055em;
+}
+.price p {
+  max-width: 34em;
+  margin: 20px auto 0;
+  color: var(--text-secondary);
+  font-size: 19px;
+}
+.plans,
+.assure,
+.one {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.plan {
+  display: flex;
+  flex-direction: column;
+  padding: 32px;
+  border: 1px solid var(--border-default);
+  border-radius: 20px;
+  background: #fff;
+}
+.plan.pro {
+  border-color: #0e1330;
+  background: #0e1330;
+  color: #fff;
+}
+.plan h2 {
+  font-size: 22px;
+  letter-spacing: -0.03em;
+}
+.plan :is(header p, .fine),
+.assure,
+.one > div > p,
+.sample span {
+  color: var(--text-secondary);
+}
+.plan.pro :is(header p, .fine) {
+  color: #c3c9e6;
+}
+.plan header p {
+  font-size: 15px;
+}
+.plan .fine {
+  margin-top: 8px;
+}
+.amount {
+  margin-top: 24px;
+  line-height: 1;
+}
+.amount b {
+  font-size: 52px;
+  font-weight: 550;
+  letter-spacing: -0.05em;
+}
+.plan .btn {
+  margin-top: 24px;
+}
+.plan.pro .btn {
+  background: #fff;
+  color: #17255f;
+}
+.plan.pro :focus-visible {
+  outline-color: #fff;
+}
+.plan ul {
+  display: grid;
+  gap: 12px;
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border-default);
+  font-size: 16px;
+}
+.plan.pro ul {
+  border-color: #2c3360;
+}
+.plan li {
+  position: relative;
+  padding-left: 28px;
+}
+.plan li::before {
+  content: '✓';
+  position: absolute;
+  left: 0;
+  color: var(--action-primary);
+  font-weight: 650;
+}
+.plan.pro li::before {
+  color: #9fb0ff;
+}
+.plan li b,
+.assure b,
+.one li b,
+.compare thead th,
+.compare tbody td:first-of-type {
+  font-weight: 550;
+}
+.assure {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px 32px;
+  margin-top: 32px;
+  font-size: 15px;
+}
+.assure b {
+  display: block;
+  color: var(--text-primary);
+}
+.one,
+.compare,
+.pricing .facts {
+  padding: 112px 0 0;
+}
+.one {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 380px);
+  gap: 56px;
+  align-items: center;
+}
+.one ol {
+  display: grid;
+  gap: 12px;
+  margin-top: 24px;
+}
+.one > div > p {
+  margin-top: 24px;
+}
+.sample {
+  padding: 20px;
+  border: 1px solid var(--border-default);
+  border-radius: 16px;
+  background: #fff;
+  font-size: 15px;
+}
+.sample > p:first-child {
+  display: flex;
+  justify-content: space-between;
+}
+.sample div {
+  margin-top: 16px;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--brand-highlight);
+}
+.sample small {
+  display: block;
+  color: #33418f;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.sample div p {
+  margin-top: 8px;
+}
+.sample > i {
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  margin-top: 16px;
+  padding: 0 18px;
+  border-radius: 10px;
+  background: var(--action-primary);
+  color: #fff;
+  font-style: normal;
+  font-weight: 550;
+}
+.compare table {
+  width: 100%;
+  margin-top: 32px;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: clamp(14px, 3.6vw, 16px);
+}
+.compare :is(th, td) {
+  width: 27%;
+  padding: 14px 12px 14px 0;
+  border-bottom: 1px solid var(--border-default);
+  font-weight: 400;
+  text-align: left;
+  vertical-align: top;
+}
+.compare thead td {
+  width: 46%;
+}
+.pricing .facts h2 {
+  text-align: left;
+}
+.pricing .facts > div {
+  max-width: none;
+  margin-top: 32px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .plan.pro .btn:hover {
+    background: #e8ecff;
+  }
+}
+@media (max-width: 760px) {
+  .price {
+    padding: 24px 0 32px;
+  }
+  .plans,
+  .assure,
+  .one {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .plan {
+    padding: 24px;
+  }
+  .one,
+  .compare,
+  .pricing .facts {
+    padding-top: 80px;
+  }
+  .one {
+    gap: 32px;
+  }
+}

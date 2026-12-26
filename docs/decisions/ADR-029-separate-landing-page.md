@@ -24,6 +24,10 @@ The new landing page shows the product moving: a night on a slider, a short film
 
 They leave the app's JavaScript count because no browser downloads any for them. Nothing was moved into a file that the count skips, their styles still count towards the app's CSS, and every limit is unchanged. A page that needs a script belongs in the app.
 
+## Extended 26 December 2026: the pricing page
+
+`/pricing` is answered the same way by `landing/pricing.ts`: finished HTML built once from `packages/contracts/src/plans.ts`, with the landing stylesheet and no script at all. It was an app route that loaded the app to show two lists. The monthly and yearly prices are stated together, so nothing on the page needs a toggle; rupees only, which is what checkout offers. The app route and its component are removed, and links to it are plain links. The page states only what the product does today and the refund policy as written.
+
 ## Consequences
 
 - A first visit downloads about 20 KiB of script and styles, instead of about 136 KiB.

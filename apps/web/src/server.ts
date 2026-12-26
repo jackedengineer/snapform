@@ -5,6 +5,7 @@ import { formatExportDownload } from './export-download';
 import { contentSecurityPolicy } from './content-security';
 import { readFormPage } from './features/intake/served-form';
 import { landingResponse } from './landing/page';
+import { pricingResponse } from './landing/pricing';
 import { infoResponse } from './info/pages';
 import styles from './styles.css?url';
 
@@ -21,6 +22,7 @@ export default createServerEntry({
     const nonce = crypto.randomUUID();
     const response =
       landingResponse(request) ??
+      pricingResponse(request) ??
       infoResponse(request, styles) ??
       (await handler.fetch(request, {
         ...options,

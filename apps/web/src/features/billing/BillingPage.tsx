@@ -231,7 +231,7 @@ export function BillingPage({ workspaceId }: { workspaceId: string }) {
               : billing.role !== 'owner'
                 ? 'Only the workspace owner can change the plan. '
                 : ''}
-            <Link to="/pricing">Compare Free and Pro</Link>
+            <a href="/pricing">Compare Free and Pro</a>
           </p>
         </>
       )}
