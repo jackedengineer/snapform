@@ -110,20 +110,22 @@ export const sourcesOf = (
 const patience = 8000;
 const pause = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
 /**
- * The brief, or null to carry on without it. It never waits longer than a
- * person would: the server finishes anyway, so the next visit has it.
+ * The brief, or null to carry on without it, or 'limit' when the plan's
+ * readings for the month are used up. It never waits longer than a person
+ * would: the server finishes anyway, so the next visit has it.
  */
 export async function readBrief(
   ask: () => Promise<BriefReceipt>,
   wait = pause,
-): Promise<AssistantBrief | null> {
+): Promise<AssistantBrief | 'limit' | null> {
   let waiting = true;
   async function answer() {
     try {
       while (waiting) {
         const receipt = await ask();
         if (receipt.state === 'ready') return receipt.brief;
-        if (receipt.state === 'none') return null;
+        if (receipt.state !== 'reading')
+          return receipt.state === 'limit' ? receipt.state : null;
         await wait(1500);
       }
     } catch {

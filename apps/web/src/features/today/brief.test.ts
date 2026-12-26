@@ -129,6 +129,11 @@ it('carries on without a brief when there is none, or the request fails', async 
     await readBrief(() => Promise.reject(new Error('offline')), wait),
   ).toBeNull();
 });
+it('says when the month’s readings are used up', async () => {
+  const wait = (ms: number) =>
+    ms > 5000 ? new Promise<void>(() => {}) : soon();
+  expect(await readBrief(async () => ({ state: 'limit' }), wait)).toBe('limit');
+});
 it('stops waiting, and stops asking, when it takes too long', async () => {
   let release = () => {};
   const asked = vi.fn(async (): Promise<BriefReceipt> => ({

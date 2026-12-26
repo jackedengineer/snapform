@@ -87,6 +87,8 @@ export const workspaceResponseUsage = pgTable(
       .references(() => workspace.id, { onDelete: 'cascade' }),
     periodStart: date('period_start').notNull(),
     responsesUsed: integer('responses_used').notNull().default(0),
+    // Enquiries Vicky began reading in the month; never given back.
+    briefsUsed: integer('briefs_used').notNull().default(0),
     updatedAt: timestamp('updated_at', { withTimezone: true })
       .notNull()
       .defaultNow(),
@@ -94,6 +96,7 @@ export const workspaceResponseUsage = pgTable(
   (table) => [
     primaryKey({ columns: [table.workspaceId, table.periodStart] }),
     check('workspace_response_usage_bounds', sql`${table.responsesUsed} >= 0`),
+    check('workspace_response_usage_briefs', sql`${table.briefsUsed} >= 0`),
     check(
       'workspace_response_usage_month',
       sql`extract(day from ${table.periodStart}) = 1`,

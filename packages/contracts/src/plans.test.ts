@@ -19,11 +19,13 @@ describe('plan limits', () => {
     expect(plans.free).toMatchObject({
       liveForms: 5,
       monthlyResponses: 1000,
+      monthlyBriefs: 20,
       seats: 1,
     });
     expect(plans.pro).toMatchObject({
       liveForms: null,
       monthlyResponses: 2000,
+      monthlyBriefs: null,
       seats: 3,
     });
     expect(seatLimit('free')).toBe(1);
