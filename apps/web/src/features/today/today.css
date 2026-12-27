@@ -5,6 +5,9 @@
   margin: 24px auto 96px;
   color: var(--on, var(--text-primary));
   overflow-wrap: anywhere;
+  /* The sky waits empty, then fills once. A stand-in card would have to guess
+     where a headline of unknown length puts the real one. */
+  animation: today-arrive var(--motion-normal) both;
 }
 .today:focus,
 .today h1:focus {
@@ -125,6 +128,25 @@
 }
 .today-line b {
   flex: 0 0 60px;
+}
+summary.today-line {
+  align-items: center;
+  min-height: 44px;
+}
+summary.today-line::after {
+  content: '';
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin: 0 2px 4px auto;
+  border: solid;
+  border-width: 0 1.8px 1.8px 0;
+  rotate: 45deg;
+  transition: rotate var(--motion-normal) var(--ease-standard);
+}
+[open] > summary.today-line::after {
+  margin-bottom: -4px;
+  rotate: 225deg;
 }
 .today-why dl {
   grid-template-columns: 1fr;
@@ -341,6 +363,11 @@
   padding: 12px 16px;
   font-weight: 550;
 }
+/* On the sky the ring takes the colour of the words. */
+.today-more > summary:focus-visible {
+  outline-color: currentColor;
+  border-radius: 10px;
+}
 .today-more > div {
   margin-top: 8px;
   padding: 8px 24px 16px;
@@ -394,6 +421,13 @@
   pointer-events: none;
   view-transition-name: enquiry-notice;
 }
+/* On a wide window the message uses the empty corner, clear of the card. */
+@media (min-width: 1200px) {
+  .today-notice {
+    inset: auto auto 28px 32px;
+    max-width: calc(50vw - 372px);
+  }
+}
 .today-toast {
   position: relative;
   display: flex;
@@ -442,14 +476,6 @@
     scale: 0 1;
   }
 }
-.today-loading {
-  height: 300px;
-  margin-top: 212px;
-  border-radius: 26px;
-  background: var(--surface-panel);
-  /* Quick answers never flash a placeholder. */
-  animation: today-arrive var(--motion-normal) 200ms both;
-}
 @media (hover: hover) {
   .today-actions button:not(.primary):hover,
   .today-choices button:hover {
@@ -475,7 +501,7 @@
   .today {
     --pad: 20px;
   }
-  .today-say > :not(.today-over) {
+  .today-say:has(+ .today-card .today-perch) > :not(.today-over) {
     max-width: calc(100% - 104px);
   }
   .today-say h1 {
@@ -488,8 +514,17 @@
     right: 12px;
     width: 96px;
   }
+  /* The page exists to send one reply: its buttons stay in reach until the
+     end of the card scrolls up to meet them. */
   .today-actions {
+    position: sticky;
+    bottom: 0;
     padding: 10px;
+    border-radius: 0 0 26px 26px;
+    background: var(--surface-panel);
+  }
+  .today-notice {
+    bottom: 76px;
   }
   .today-actions button:not(.primary) {
     padding: 0 10px;
