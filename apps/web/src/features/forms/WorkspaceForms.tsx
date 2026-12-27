@@ -107,7 +107,7 @@ export function WorkspaceForms({ workspaceId }: { workspaceId: string }) {
       {deletion.data?.state === 'deleted' ? (
         <WorkspaceDeleted receipt={deletion.data} />
       ) : query.isPending ? (
-        <p role="status" className="shelf-wait">
+        <p role="status" className="shelf-wait late">
           Loading your forms…
         </p>
       ) : query.isError ? (

@@ -453,6 +453,10 @@ dd small {
   }
 }
 /* The one way things arrive, here and in the feature styles. */
+/* A wait shorter than this shows nothing, so a quick page never flashes a line. */
+.late {
+  animation: rise var(--motion-normal) 0.6s both;
+}
 @keyframes rise {
   from {
     opacity: 0;

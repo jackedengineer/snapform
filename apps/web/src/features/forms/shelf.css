@@ -94,8 +94,9 @@
   padding-block: 11px;
   text-decoration: none;
 }
+/* Where the page's first line will be, so nothing moves when it arrives. */
 .shelf-wait {
-  margin: clamp(40px, 7vw, 60px) 0 0;
+  margin: 0;
 }
 /* Notices sit above the question, with air before it. */
 .shelf-page > [role]:not(.shelf-wait) {
