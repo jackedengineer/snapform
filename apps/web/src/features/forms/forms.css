@@ -309,6 +309,11 @@
   gap: 8px 20px;
   margin-top: 12px;
 }
+/* On the form's own colour, in the ink already chosen to read on it. */
+.stage .inspector-foot .field-help {
+  color: inherit;
+  font-size: 13px;
+}
 @media (hover: none) {
   .card-option-remove {
     opacity: 1;

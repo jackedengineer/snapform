@@ -307,4 +307,15 @@
   .stage-bar > .stage-go {
     padding: 0 16px;
   }
+  /* The bar can't hold the name beside three buttons. Publishing opens the
+     share panel, so Share steps aside while Publish is there. */
+  .stage-bar > [popovertarget]:has(+ .stage-go) {
+    display: none;
+  }
+  .save-status {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
 }

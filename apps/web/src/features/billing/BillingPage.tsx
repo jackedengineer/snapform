@@ -123,35 +123,13 @@ function PlanActions({
             {longDate.format(new Date(billing.currentPeriodEnd ?? 0))}. After
             that the workspace moves to Free and nothing is deleted.
           </p>
-          <div className="billing-actions">
-            {confirming ? (
-              <>
-                <button
-                  type="button"
-                  className="button primary compact-button"
-                  disabled={busy}
-                  onClick={() => void cancel()}
-                >
-                  Cancel at period end
-                </button>
-                <button
-                  type="button"
-                  className="text-button"
-                  onClick={() => setConfirming(false)}
-                >
-                  Keep Pro
-                </button>
-              </>
-            ) : (
-              <button
-                type="button"
-                className="text-button"
-                onClick={() => setConfirming(true)}
-              >
-                Cancel Pro…
-              </button>
-            )}
-          </div>
+          <CancelChoices
+            confirming={confirming}
+            busy={busy}
+            onAsk={() => setConfirming(true)}
+            onKeep={() => setConfirming(false)}
+            onCancel={() => void cancel()}
+          />
         </>
       ) : (
         <>
@@ -234,6 +212,49 @@ export function BillingPage({ workspaceId }: { workspaceId: string }) {
             <a href="/pricing">Compare Free and Pro</a>
           </p>
         </>
+      )}
+    </div>
+  );
+}
+// Keep Pro takes the place of "Cancel Pro…" and takes over its focus, so the
+// second click of a double-click, or Enter pressed twice, keeps the plan.
+export function CancelChoices({
+  confirming,
+  busy,
+  onAsk,
+  onKeep,
+  onCancel,
+}: {
+  confirming: boolean;
+  busy: boolean;
+  onAsk: () => void;
+  onKeep: () => void;
+  onCancel: () => void;
+}) {
+  return (
+    <div className="billing-actions">
+      {confirming ? (
+        <>
+          <button
+            type="button"
+            className="button primary compact-button"
+            onClick={onKeep}
+          >
+            Keep Pro
+          </button>
+          <button
+            type="button"
+            className="text-button"
+            disabled={busy}
+            onClick={onCancel}
+          >
+            Cancel at period end
+          </button>
+        </>
+      ) : (
+        <button type="button" className="text-button" onClick={onAsk}>
+          Cancel Pro…
+        </button>
       )}
     </div>
   );

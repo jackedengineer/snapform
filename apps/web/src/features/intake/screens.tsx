@@ -314,19 +314,26 @@ export function Review({
   frozen,
   pendingSubmit,
   sending,
+  failure,
   onEdit,
   onBack,
   onSend,
+  onRetry,
 }: {
   sections: ReviewSection[];
   status: ProgressState['status'] | undefined;
   frozen: boolean;
   pendingSubmit: boolean;
   sending: boolean;
+  /** Why the last try at sending didn't get through. */
+  failure?: string;
   onEdit: (row: ReviewRow) => void;
   onBack: () => void;
   onSend: () => void;
+  onRetry?: () => void;
 }) {
+  // Send is at the end of a long page, so a failure is told and mended there.
+  const failed = pendingSubmit && status === 'offline';
   return (
     <div className="intake-answer-form">
       <h2 id={focusTarget} tabIndex={-1}>
@@ -365,17 +372,24 @@ export function Review({
           </dl>
         </section>
       ))}
+      {failed && failure && (
+        <p role="alert" className="intake-field-error">
+          {failure}
+        </p>
+      )}
       <div className="intake-actions intake-review-actions">
         <button
           type="button"
           className="button primary"
-          disabled={frozen || sending}
-          onClick={onSend}
+          disabled={!failed && (frozen || sending)}
+          onClick={failed ? onRetry : onSend}
         >
           {pendingSubmit
             ? status === 'saving'
               ? 'Sending…'
-              : 'Waiting to confirm'
+              : failed
+                ? 'Try sending again'
+                : 'Waiting to confirm'
             : sending
               ? 'Saving your answers…'
               : 'Send response'}
