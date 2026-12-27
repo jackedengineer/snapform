@@ -7,6 +7,7 @@ import {
   newBlock,
   changeKind,
   newBlankDefinition,
+  deletedNote,
   duplicateBlock,
   questionNumbers,
   insertOption,
@@ -92,6 +93,17 @@ it('duplicates choices with independent identities and preserves original meanin
   expect(copy.options[0].id).not.toBe(original.options[0].id);
   copy.options[0].label = 'Changed';
   expect(original.options[0].label).toBe('Option 1');
+});
+it('names a deleted question in its own words, so undo says what comes back', () => {
+  const block = (change: object) =>
+    ({ ...newBlock('short-text'), ...change }) as Block;
+  expect(deletedNote(block({ label: ' What’s your budget? ' }))).toBe(
+    'Deleted “What’s your budget?”.',
+  );
+  expect(deletedNote(block({ label: '  ' }))).toBe('Deleted.');
+  expect(
+    deletedNote({ ...newBlock('heading'), text: 'About you' } as Block),
+  ).toBe('Deleted “About you”.');
 });
 it('bounds outline captions without changing full text or splitting emoji graphemes', async () => {
   const { blockCaption } = await import('./new-form');

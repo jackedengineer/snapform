@@ -117,8 +117,8 @@ export function PageControls({
             </button>
           </div>
           <p className="field-help">
-            Move questions and remove any routing references before removing a
-            page. Reordering can change which rules are valid.
+            Move a page’s questions out before removing it. A page a rule points
+            to stays until the rule changes, and moving pages can break a rule.
           </p>
         </>
       )}

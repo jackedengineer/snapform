@@ -14,6 +14,8 @@ export type Told = {
   text: string;
   notes: BuildNote[];
   ids: string[];
+  /** The question to show again when this is undone. */
+  back?: string;
 };
 
 /**
