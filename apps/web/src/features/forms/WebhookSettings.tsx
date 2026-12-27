@@ -48,7 +48,7 @@ export function WebhookSettings(props: Props) {
       }}
     >
       <summary>
-        Signed webhooks{' '}
+        Send answers to another app (for developers){' '}
         {settings.data && (
           <span className="delivery-setting">
             {settings.data.attention
@@ -61,7 +61,7 @@ export function WebhookSettings(props: Props) {
       </summary>
       {open && (
         <div className="notification-content">
-          <p>Send new responses to your own HTTPS endpoint.</p>
+          <p>Each new answer is posted, signed, to an address you run.</p>
           <p className="notification-note">
             Delivery stays off until an endpoint test is acknowledged. Saving an
             endpoint replaces its signing key and turns delivery off.
@@ -178,8 +178,8 @@ export function WebhookEndpointForm({
           readOnly={busy}
         />
         <p id={noteId} className="notification-note">
-          Use a public HTTPS URL on port 443, without a username, password or
-          fragment.
+          A public https:// address on the standard port, with no username,
+          password or # part.
         </p>
         <button className="button primary compact-button" aria-disabled={busy}>
           {save.isPending

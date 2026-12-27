@@ -17,17 +17,6 @@
 .workspace-home {
   overflow-wrap: anywhere;
 }
-.back-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  color: var(--text-secondary);
-  text-decoration: none;
-  font-size: 13px;
-}
-.back-link:hover {
-  color: var(--action-primary);
-}
 .workspace-home h1 {
   line-height: 1.1;
   margin: 12px 0;
@@ -309,8 +298,16 @@
   gap: 8px 20px;
   margin-top: 12px;
 }
+/* On the form's own colour, in the ink already chosen to read on it. */
+.stage .inspector-foot .field-help {
+  color: inherit;
+  font-size: 13px;
+}
+/* A finger needs to see it and a full-size place to press. */
 @media (hover: none) {
   .card-option-remove {
+    width: 44px;
+    height: 44px;
     opacity: 1;
   }
 }
@@ -335,9 +332,6 @@
 }
 .block-actions button {
   font-size: 13px;
-}
-.danger-text {
-  color: var(--status-danger);
 }
 .definition-checks {
   background: var(--surface-panel);
@@ -534,8 +528,11 @@
     gap: 16px;
   }
   .page-control-fields input,
-  .page-control-fields select,
-  .move-page-field select {
+  .page-control-fields select {
+    font-size: 16px;
+  }
+  .app-shell .move-page-field select {
+    min-height: 44px;
     font-size: 16px;
   }
 }
@@ -566,7 +563,8 @@
   color: var(--text-muted);
   font-weight: 400;
 }
-.settings-group legend + .field-help {
+.settings-group legend + .field-help,
+.form-settings h2 + .field-help {
   clear: both;
   margin: 4px 0 14px;
 }

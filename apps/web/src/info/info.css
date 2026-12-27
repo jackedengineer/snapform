@@ -38,11 +38,12 @@
   border-top: 1px solid var(--border-default);
   padding-top: 1.5rem;
 }
-.info-contact a {
+.info-content > .button {
   display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  text-underline-offset: 4px;
+  text-decoration: none;
+}
+.info-contact:has(+ .info-content) {
+  margin-top: 2rem;
 }
 .info-footer {
   width: min(70rem, 90%);
@@ -63,7 +64,10 @@
   align-items: center;
   gap: 0.25rem 1.25rem;
 }
+.auth-form-links a,
+.info-contact a,
 .public-links a,
+.site-footer > a,
 .info-footer > a {
   display: inline-flex;
   align-items: center;

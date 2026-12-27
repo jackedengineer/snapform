@@ -142,8 +142,8 @@ export function useToday(userId: string, workspaceId: string, wanted?: string) {
   }, [ready, person?.id]);
   const say = (next: Omit<Notice, 'key'>) =>
     setNotice({ ...next, key: Date.now() });
-  // Show the act now, then make it true. Later acts on the same person wait for
-  // earlier ones, so an undo never overtakes the reply it undoes.
+  // Makes an act true. Later acts on the same person wait for earlier ones, so
+  // an undo never overtakes the reply it undoes.
   function start(act: Act, work: () => Promise<Notice['text'] | null>) {
     const { id } = act.item,
       before = jobs.current.get(id) ?? Promise.resolve(true);
@@ -168,6 +168,9 @@ export function useToday(userId: string, workspaceId: string, wanted?: string) {
     });
     jobs.current.set(id, job);
   }
+  // Show the act, then make it true. An animated change reaches the page a
+  // frame later, and a request that fails sooner than that (offline) must find
+  // the act there to take it back.
   function leave(
     act: Act,
     text: string,
@@ -180,14 +183,16 @@ export function useToday(userId: string, workspaceId: string, wanted?: string) {
         setCurrent({ id: null, index: act.index });
         say({ text, undo: act });
       },
-      focus,
+      () => {
+        focus();
+        start(act, async () => {
+          await work();
+          return null;
+        });
+      },
       animate,
       act.to === 'done' && act.reply ? 'send' : 'aside',
     );
-    start(act, async () => {
-      await work();
-      return null;
-    });
   }
   const name = (item: WaitingEnquiry) => item.respondent ?? 'this person';
   return {
@@ -262,20 +267,22 @@ export function useToday(userId: string, workspaceId: string, wanted?: string) {
           open(item.id);
           setNotice(null);
         },
-        focus,
+        () => {
+          focus();
+          start(back, async () => {
+            if (act.to !== 'done' || !act.reply) {
+              await setState(workspaceId, item.id, { state: 'waiting' });
+              return null;
+            }
+            const stopped = await undoReply(workspaceId, item.id, act.reply.id);
+            if (stopped) return null;
+            late();
+            return `Too late to undo. Your reply to ${name(item)} is already on its way.`;
+          });
+        },
         animate,
         'back',
       );
-      start(back, async () => {
-        if (act.to !== 'done' || !act.reply) {
-          await setState(workspaceId, item.id, { state: 'waiting' });
-          return null;
-        }
-        const stopped = await undoReply(workspaceId, item.id, act.reply.id);
-        if (stopped) return null;
-        late();
-        return `Too late to undo. Your reply to ${name(item)} is already on its way.`;
-      });
     },
     /** From the Later and Done lists, which don't hold the whole enquiry. */
     async putBack(entry: Today['later'][number] | Today['done'][number]) {

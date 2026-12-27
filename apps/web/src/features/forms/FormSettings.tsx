@@ -99,7 +99,7 @@ export function FormSettings({
   }
   return (
     <details className="page-controls form-settings" open>
-      <summary>Form settings & completion</summary>
+      <summary>Form settings and thank-you messages</summary>
       <div className="field">
         <label htmlFor="form-description">Form description</label>
         <textarea
@@ -114,7 +114,7 @@ export function FormSettings({
         />
       </div>
       <div className="field">
-        <label htmlFor="form-presentation">Presentation</label>
+        <label htmlFor="form-presentation">How questions appear</label>
         <select
           id="form-presentation"
           disabled={!editable}
@@ -200,13 +200,10 @@ export function FormSettings({
           )}
         </p>
       </fieldset>
-      <h2>Completion messages</h2>
-      <p className="field-help">
-        Shown after a response is saved. Use the default unless a routing rule
-        selects another message.
-      </p>
+      <h2>Thank-you messages</h2>
+      <p className="field-help">What people see after they send the form.</p>
       <div className="field">
-        <label htmlFor="current-ending">Completion message</label>
+        <label htmlFor="current-ending">Thank-you message</label>
         <select
           id="current-ending"
           value={ending.id}
@@ -327,7 +324,7 @@ export function FormSettings({
               );
             }}
           >
-            Add completion message +
+            Add a thank-you message +
           </button>
           <button
             className="text-button danger-text"
@@ -348,8 +345,8 @@ export function FormSettings({
         </div>
       )}
       <p className="field-help">
-        Up to ten messages. Choose another default and remove routing references
-        before removing a message.
+        Up to ten messages. One that is the default, or that a rule points to,
+        can’t be removed until that changes.
       </p>
     </details>
   );

@@ -139,12 +139,35 @@
 .invite-accept .team-actions {
   margin-bottom: 16px;
 }
+/* On a phone each member is a small block: the name on its own line, so
+   it never breaks mid-word, then the role and the action. */
 @media (max-width: 480px) {
-  .team-table th,
-  .team-table td {
-    padding-inline: 12px;
+  .team-table,
+  .team-table tbody {
+    display: block;
   }
-  .team-table select {
-    min-width: 96px;
+  .team-table thead {
+    display: none;
+  }
+  .team-table tr {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    padding: 12px;
+    border-bottom: 1px solid var(--border-default);
+  }
+  .team-table tr:last-child {
+    border-bottom: 0;
+  }
+  .team-table td {
+    padding: 0;
+    border: 0;
+  }
+  .team-table td:first-child {
+    grid-column: 1 / -1;
+    padding-bottom: 4px;
+  }
+  .team-table td:last-child:not(:first-child) {
+    width: auto;
   }
 }

@@ -67,6 +67,7 @@
 .stage {
   overflow: hidden;
   border-radius: 26px;
+  scroll-margin-top: 16px;
 }
 .stage article {
   display: grid;

@@ -104,7 +104,7 @@ function ManagedDeletion({ userId, workspaceId, target, confirmation }: Props) {
   return (
     <section className="deletion-control" aria-labelledby={id}>
       <h3 id={id}>
-        {target.kind === 'response' ? 'Response data' : 'Workspace data'}
+        {target.kind === 'response' ? 'This answer' : 'This workspace'}
       </h3>
       {query.isPending ? (
         <p role="status">Checking deletion status…</p>
@@ -127,9 +127,9 @@ function ManagedDeletion({ userId, workspaceId, target, confirmation }: Props) {
               className="deletion-status"
             >
               {receipt.state === 'cancelled' ? (
-                'Deletion cancelled. Your data is kept.'
+                'Deletion cancelled. Everything is kept.'
               ) : receipt.state === 'deleted' ? (
-                'Deletion completed. This data has been removed.'
+                'Deleted for good.'
               ) : (
                 <>
                   {receipt.state === 'purging' ? (
@@ -144,21 +144,23 @@ function ManagedDeletion({ userId, workspaceId, target, confirmation }: Props) {
                     </>
                   )}{' '}
                   {canCancelDeletion(receipt, now)
-                    ? 'You can cancel before that time.'
-                    : 'The cancellation window has ended.'}
+                    ? 'You can cancel until then.'
+                    : 'It’s too late to cancel.'}
                 </>
               )}
             </p>
           )}
           {pending && (
             <p>
-              Collection, edits and delivery for this {target.kind} are stopped.
-              Cancelling keeps the data; stopped notifications are not resent.
+              New answers, edits and emails for this{' '}
+              {target.kind === 'workspace' ? 'workspace' : 'answer'} are
+              stopped. Cancelling keeps everything; emails that were stopped
+              aren’t sent later.
             </p>
           )}
           {receipt && (
             <p className="deletion-reference">
-              Deletion reference <code>{receipt.id}</code>
+              Reference for support: <code>{receipt.id}</code>
             </p>
           )}
           {receipt && canCancelDeletion(receipt, now) && (
@@ -178,7 +180,8 @@ function ManagedDeletion({ userId, workspaceId, target, confirmation }: Props) {
           {!pending && receipt?.state !== 'deleted' && (
             <details>
               <summary className="deletion-trigger">
-                Delete {target.kind}…
+                Delete this{' '}
+                {target.kind === 'workspace' ? 'workspace' : 'answer'}…
               </summary>
               <DeletionForm
                 key={receipt?.id || 'new'}
@@ -190,18 +193,20 @@ function ManagedDeletion({ userId, workspaceId, target, confirmation }: Props) {
               />
             </details>
           )}
-          <button
-            className="text-button deletion-refresh"
-            aria-disabled={
-              query.isFetching || schedule.isPending || cancel.isPending
-            }
-            onClick={() => {
-              if (!query.isFetching && !schedule.isPending && !cancel.isPending)
-                void query.refetch();
-            }}
-          >
-            Refresh deletion status
-          </button>
+          {/* Only a deletion under way has a status that changes. */}
+          {pending && (
+            <button
+              className="text-button deletion-refresh"
+              // Stays focusable while it works, so the keyboard keeps its place.
+              aria-disabled={query.isFetching || cancel.isPending}
+              onClick={() => {
+                if (!query.isFetching && !cancel.isPending)
+                  void query.refetch();
+              }}
+            >
+              {query.isFetching ? 'Checking…' : 'Check again'}
+            </button>
+          )}
         </>
       )}
     </section>

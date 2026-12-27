@@ -74,6 +74,8 @@ export function TodayPage({
   }
   return (
     <div
+      // A new element, so the page fades in when the enquiries arrive.
+      key="ready"
       className="today"
       tabIndex={-1}
       onKeyDown={(event) => {

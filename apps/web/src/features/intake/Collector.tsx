@@ -155,12 +155,22 @@ export function Collector({
     entered.current = true;
     // A first screen never steals focus; an alert announces a first error.
     if (initial && (screen === 'error' || screen === 'welcome')) return;
+    const heading = document.getElementById(focusTarget),
+      // With a mouse, a written answer starts in its own box, which the
+      // question names. A phone keeps its keyboard down until the box is tapped.
+      box =
+        heading && matchMedia('(pointer: fine)').matches
+          ? document.querySelector<HTMLElement>(
+              '.intake-card-question :is(input:not([type=radio], [type=checkbox], [type=file], [type=hidden]), textarea)',
+            )
+          : null;
     const target =
       (pendingFocus.current && document.getElementById(pendingFocus.current)) ||
-      document.getElementById(focusTarget);
+      box ||
+      heading;
     pendingFocus.current = '';
-    target?.focus();
-    if (target?.id === focusTarget) window.scrollTo(0, 0);
+    target?.focus({ preventScroll: target === box });
+    if (target === heading || target === box) window.scrollTo(0, 0);
   }, [screen, session?.id]);
   // A pending move never outlives the screen it was scheduled on.
   useEffect(() => () => window.clearTimeout(advanceTimer.current), [screen]);
@@ -335,6 +345,8 @@ export function Collector({
   const messages = [
     ...new Set([intake.error, intake.progress?.message].filter(Boolean)),
   ];
+  // The review screen says this beside its own button.
+  const sendFailed = pendingSubmit && status === 'offline';
   const ending =
     definition && evaluation?.ok
       ? definition.endings.find((ending) => ending.id === evaluation.endingId)
@@ -344,7 +356,7 @@ export function Collector({
     <RespondentFrame
       business={business}
       title={session ? definition?.title : undefined}
-      card={card && !review}
+      card={card}
       embed={embed}
       badge={badge}
       accent={accent}
@@ -366,7 +378,7 @@ export function Collector({
         />
       ) : (
         <>
-          {messages.length > 0 && (
+          {messages.length > 0 && !sendFailed && (
             <div role="alert" className="intake-notice">
               {messages.map((message) => (
                 <p key={message}>{message}</p>
@@ -386,7 +398,7 @@ export function Collector({
                   className="intake-text-button"
                   onClick={() => void intake.controller?.flush()}
                 >
-                  {pendingSubmit ? 'Retry sending' : 'Retry saving'}
+                  Retry saving
                 </button>
               )}
               {status === 'conflict' && (
@@ -493,9 +505,11 @@ export function Collector({
                   frozen={frozen}
                   pendingSubmit={pendingSubmit}
                   sending={sending}
+                  failure={messages.join(' ')}
                   onEdit={edit}
                   onBack={() => onNavigate({ step: steps.length })}
                   onSend={() => void send()}
+                  onRetry={() => void intake.controller?.flush()}
                 />
               ) : (
                 <QuestionForm

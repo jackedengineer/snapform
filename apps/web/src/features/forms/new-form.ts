@@ -165,3 +165,8 @@ export function blockCaption(block: Block) {
   }
   return caption;
 }
+/** What the undo line says went, in the owner's own words where there are any. */
+export function deletedNote(block: Block) {
+  const words = ('label' in block ? block.label : block.text).trim();
+  return words ? `Deleted “${words}”.` : 'Deleted.';
+}

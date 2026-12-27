@@ -35,3 +35,25 @@ export function previewState(
     ),
   };
 }
+/**
+ * A question nobody has written yet is left out of the preview, so the rest
+ * can be seen while the form is still being built.
+ */
+export function withoutBlanks(definition: FormDefinition) {
+  let blanks = 0;
+  const pages = definition.pages.map((page) => ({
+    ...page,
+    blocks: page.blocks.filter((block) => {
+      const blank = 'label' in block && !block.label.trim();
+      if (blank) blanks += 1;
+      return !blank;
+    }),
+  }));
+  const filled = pages.filter((page) => page.blocks.length);
+  return {
+    blanks,
+    definition: blanks
+      ? { ...definition, pages: filled.length ? filled : pages }
+      : definition,
+  };
+}

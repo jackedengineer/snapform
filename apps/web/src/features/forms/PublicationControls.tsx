@@ -39,9 +39,13 @@ export function usePublication(options: Options) {
   const user = useAccountUser(),
     pending = useRef<Operation | null>(null),
     running = useRef(false);
-  const [message, setMessage] = useState('');
+  const [message, setMessage] = useState(''),
+    [failed, setFailed] = useState(false);
   // What the last publish said stops being true once the draft moves on.
-  useEffect(() => setMessage(''), [options.revision]);
+  useEffect(() => {
+    setMessage('');
+    setFailed(false);
+  }, [options.revision]);
   const [phase, setPhase] = useState<{
     kind: Operation['kind'];
     state: OperationPhase;
@@ -81,6 +85,7 @@ export function usePublication(options: Options) {
     )
       return false;
     running.current = true;
+    setFailed(false);
     options.onBusy(true);
     setPhase({ kind, state: 'running' });
     setMessage('');
@@ -126,6 +131,7 @@ export function usePublication(options: Options) {
           ? error.message
           : 'Publication could not be confirmed. Retry the same operation.',
       );
+      setFailed(kind === 'publish');
       setPhase({ kind, state: pending.current ? 'failed' : 'idle' });
       return false;
     } finally {
@@ -138,6 +144,8 @@ export function usePublication(options: Options) {
     publication,
     status,
     message,
+    /** The last publish didn't go through, so nothing new is live. */
+    failed,
     phase,
     editable: options.editable,
     userId: user.id,
@@ -259,7 +267,13 @@ export function PublicationControls({
   const stopping = phase.kind === 'stop' ? phase.state : 'idle';
   return (
     <section className="publication-panel" aria-labelledby="share-title">
-      <h2 id="share-title">{status ? summaries[status][0] : 'Share'}</h2>
+      <h2 id="share-title">
+        {!status
+          ? 'Share'
+          : publication.failed && status === 'changes'
+            ? 'Your changes aren’t live yet.'
+            : summaries[status][0]}
+      </h2>
       {query.isPending ? (
         <p role="status">Checking publication…</p>
       ) : query.isError ? (
@@ -275,9 +289,18 @@ export function PublicationControls({
         </>
       ) : (
         <>
-          {status && <p>{summaries[status][1]}</p>}
-          {(note || publication.message) && (
-            <p role="status">{note || publication.message}</p>
+          {publication.failed ? (
+            // A failure is the first thing said, never under "It's live."
+            <p role="alert" className="request-error">
+              Publishing didn’t work. {publication.message}
+            </p>
+          ) : (
+            <>
+              {status && <p>{summaries[status][1]}</p>}
+              {(note || publication.message) && (
+                <p role="status">{note || publication.message}</p>
+              )}
+            </>
           )}
           {issues.length > 0 && (
             <div className="definition-checks">

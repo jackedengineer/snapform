@@ -10,22 +10,23 @@ import {
 const labels: Record<EmailOverview['deliveries'][number]['status'], string> = {
   pending: 'Waiting to send',
   sending: 'Sending',
-  accepted: 'Accepted by email provider',
-  delivered: 'Delivered to mail server',
+  accepted: 'Sent',
+  delivered: 'Delivered',
   bounced: 'Bounced',
   complained: 'Marked as spam',
-  failed: 'Delivery failed',
-  suppressed: 'Sending suppressed',
-  cancelled: 'Further attempts stopped',
+  failed: 'Not delivered',
+  suppressed: 'Not sent',
+  cancelled: 'Stopped',
   needs_action: 'Needs attention',
 };
 const reasons: Record<string, string> = {
-  'recipient-unavailable': 'Verify the workspace owner first.',
-  configuration: 'Contact support to set up email.',
-  'provider-rejected': 'Rejected. Contact support.',
-  'idempotency-expired': 'Unconfirmed. Ask support before retrying.',
-  'attempts-exhausted': 'Retries stopped. Contact support.',
-  disabled: 'A request already in progress may still arrive.',
+  'recipient-unavailable': 'The owner’s email address isn’t confirmed yet.',
+  configuration: 'Email isn’t set up. Contact support.',
+  'provider-rejected': 'The email was refused. Contact support.',
+  'idempotency-expired': 'It may have been sent. Ask support before retrying.',
+  'attempts-exhausted':
+    'It was tried several times and didn’t go. Contact support.',
+  disabled: 'Emails were turned off. One already on its way may still arrive.',
 };
 const dates = new Intl.DateTimeFormat('en', {
   dateStyle: 'medium',
@@ -69,7 +70,7 @@ export function EmailNotifications({
       onToggle={(event) => setOpen(event.currentTarget.open)}
     >
       <summary>
-        Email notifications{' '}
+        Email each new answer to the owner{' '}
         {overview.data && (
           <span className="delivery-setting">
             {overview.data.settings.enabled ? 'On' : 'Off'}
@@ -78,17 +79,12 @@ export function EmailNotifications({
       </summary>
       {open && (
         <div className="notification-content" aria-busy={busy}>
-          <p>
-            Email the verified workspace owner each new response, with the
-            client’s answers. Uploaded files stay in Snapform.
-          </p>
           <p className="notification-note">
-            Future submissions only. Turning this off stops retries; an email in
-            progress may still arrive. Deleting a response here does not delete
-            its email.
+            The email carries what the client wrote. Files stay in Snapform, and
+            deleting an answer here doesn’t delete its email.
           </p>
           {overview.isPending ? (
-            <p role="status">Loading notification settings…</p>
+            <p role="status">Loading…</p>
           ) : overview.isError ? (
             <p role="alert">{overview.error.message}</p>
           ) : (
@@ -109,28 +105,24 @@ export function EmailNotifications({
                   {change.isPending
                     ? 'Saving…'
                     : overview.data.settings.enabled
-                      ? 'Turn off email notifications'
-                      : 'Turn on email notifications'}
+                      ? 'Turn off emails'
+                      : 'Turn on emails'}
                 </button>
-                {!canManage && (
-                  <p>
-                    Only workspace owners and editors can change this setting.
-                  </p>
-                )}
+                {!canManage && <p>Only owners and editors can change this.</p>}
               </div>
               {change.isError && (
-                <p role="alert">
-                  {change.error.message} The saved setting is shown above.
-                </p>
+                <p role="alert">{change.error.message} Nothing changed.</p>
               )}
-              <h2>Recent delivery activity</h2>
-              <p className="notification-note">
-                Latest 20 notifications. Neither acceptance nor delivery
-                confirms an email was read.
-              </p>
-              {overview.data.deliveries.length === 0 ? (
-                <p>No notification activity yet.</p>
-              ) : (
+              {overview.data.deliveries.length > 0 && (
+                <>
+                  <h2>Recent emails</h2>
+                  <p className="notification-note">
+                    The latest 20. “Delivered” means it reached the mail server,
+                    not that it was read.
+                  </p>
+                </>
+              )}
+              {overview.data.deliveries.length > 0 && (
                 <ul className="notification-list">
                   {overview.data.deliveries.map((delivery) => (
                     <li key={delivery.id}>
@@ -139,7 +131,7 @@ export function EmailNotifications({
                         params={{ workspaceId, formId }}
                         search={{ response: delivery.responseId }}
                       >
-                        Response {delivery.responseId.slice(0, 8)}
+                        Answer {delivery.responseId.slice(0, 8)}
                       </Link>
                       <span
                         className="delivery-status"
@@ -164,12 +156,12 @@ export function EmailNotifications({
                                 expectedAttempts: delivery.attempts,
                               });
                           }}
-                          aria-label={`Retry email for response ${delivery.responseId.slice(0, 8)}`}
+                          aria-label={`Send the email for answer ${delivery.responseId.slice(0, 8)} again`}
                         >
                           {retry.isPending &&
                           retry.variables.deliveryId === delivery.id
-                            ? 'Queuing…'
-                            : 'Retry email'}
+                            ? 'Sending…'
+                            : 'Send again'}
                         </button>
                       )}
                     </li>
@@ -177,7 +169,7 @@ export function EmailNotifications({
                 </ul>
               )}
               {retry.isError && <p role="alert">{retry.error.message}</p>}
-              {retry.isSuccess && <p role="status">Retry queued.</p>}
+              {retry.isSuccess && <p role="status">On its way again.</p>}
             </>
           )}
           <button
@@ -188,7 +180,7 @@ export function EmailNotifications({
               if (!busy) void overview.refetch();
             }}
           >
-            {overview.isFetching ? 'Refreshing…' : 'Refresh delivery status'}
+            {overview.isFetching ? 'Checking…' : 'Check again'}
           </button>
         </div>
       )}

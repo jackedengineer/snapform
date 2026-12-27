@@ -5,6 +5,9 @@
   margin: 24px auto 96px;
   color: var(--on, var(--text-primary));
   overflow-wrap: anywhere;
+  /* The sky waits empty, then fills once. A stand-in card would have to guess
+     where a headline of unknown length puts the real one. */
+  animation: today-arrive var(--motion-normal) both;
 }
 .today:focus,
 .today h1:focus {
@@ -126,6 +129,25 @@
 .today-line b {
   flex: 0 0 60px;
 }
+summary.today-line {
+  align-items: center;
+  min-height: 44px;
+}
+summary.today-line::after {
+  content: '';
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin: 0 2px 4px auto;
+  border: solid;
+  border-width: 0 1.8px 1.8px 0;
+  rotate: 45deg;
+  transition: rotate var(--motion-normal) var(--ease-standard);
+}
+[open] > summary.today-line::after {
+  margin-bottom: -4px;
+  rotate: 225deg;
+}
 .today-why dl {
   grid-template-columns: 1fr;
   margin: 0 0 8px 72px;
@@ -220,12 +242,18 @@
 .today-offer small {
   flex-basis: 100%;
 }
+/* The page exists to send one reply: on any screen its buttons stay in
+   reach until the end of the card scrolls up to meet them. */
 .today-actions {
+  position: sticky;
+  bottom: 0;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 4px;
   padding: 12px 16px 16px 20px;
+  border-radius: 0 0 26px 26px;
+  background: var(--surface-panel);
 }
 .today-actions button {
   width: auto;
@@ -245,6 +273,15 @@
   gap: 10px;
   margin-right: 4px;
   padding: 0 20px;
+}
+/* The arrow says the button sends, whatever its words are. */
+.today-actions svg {
+  width: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .today-actions > :last-child {
   margin-left: auto;
@@ -332,6 +369,11 @@
   padding: 12px 16px;
   font-weight: 550;
 }
+/* On the sky the ring takes the colour of the words. */
+.today-more > summary:focus-visible {
+  outline-color: currentColor;
+  border-radius: 10px;
+}
 .today-more > div {
   margin-top: 8px;
   padding: 8px 24px 16px;
@@ -379,11 +421,19 @@
 .today-notice {
   position: fixed;
   z-index: 5;
-  inset: auto 16px 28px;
+  /* Above the buttons, which stay at the foot of the screen. */
+  inset: auto 16px 84px;
   display: grid;
   justify-content: center;
   pointer-events: none;
   view-transition-name: enquiry-notice;
+}
+/* On a wide window the message uses the empty corner, clear of the card. */
+@media (min-width: 1200px) {
+  .today-notice {
+    inset: auto auto 28px 32px;
+    max-width: calc(50vw - 372px);
+  }
 }
 .today-toast {
   position: relative;
@@ -433,14 +483,6 @@
     scale: 0 1;
   }
 }
-.today-loading {
-  height: 300px;
-  margin-top: 212px;
-  border-radius: 26px;
-  background: var(--surface-panel);
-  /* Quick answers never flash a placeholder. */
-  animation: today-arrive var(--motion-normal) 200ms both;
-}
 @media (hover: hover) {
   .today-actions button:not(.primary):hover,
   .today-choices button:hover {
@@ -462,11 +504,17 @@
     display: none;
   }
 }
+/* A short laptop screen gives the reply the room. */
+@media (max-height: 840px) and (min-width: 601px) {
+  .today-say h1 {
+    --say: 44px;
+  }
+}
 @media (max-width: 600px) {
   .today {
     --pad: 20px;
   }
-  .today-say > :not(.today-over) {
+  .today-say:has(+ .today-card .today-perch) > :not(.today-over) {
     max-width: calc(100% - 104px);
   }
   .today-say h1 {
@@ -479,11 +527,13 @@
     right: 12px;
     width: 96px;
   }
+  /* The longest send label still shares one line with Later and Answers. */
   .today-actions {
+    gap: 0;
     padding: 10px;
   }
   .today-actions button:not(.primary) {
-    padding: 0 10px;
+    padding: 0 8px;
   }
   .today-actions svg {
     display: none;

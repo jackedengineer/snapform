@@ -124,6 +124,10 @@ it('shows Vicky resting only where Vicky reads the enquiries', () => {
   expect(render({ ...empty, assistant: 'on' })).toContain(
     '/vicky/perch.svg#resting',
   );
+  // Asleep, her head hangs left of the usual frame; a wider one keeps the beak.
+  expect(render({ ...empty, assistant: 'on' })).toMatch(
+    /viewBox="10 0 380 400"[^>]*><use href="\/vicky\/perch\.svg#resting"/,
+  );
   expect(render(empty)).not.toContain('/vicky/');
 });
 it('offers to prepare replies only to the owner who can turn it on', () => {

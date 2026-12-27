@@ -225,7 +225,9 @@ export function AccountLayout() {
           </AccountContext.Provider>
         ) : profile.isPending ? (
           <div className="account-home">
-            <p role="status">Loading your account…</p>
+            <p role="status" className="late">
+              Loading your account…
+            </p>
           </div>
         ) : profile.isError ? (
           <div className="account-home">

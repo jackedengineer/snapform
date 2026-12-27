@@ -4,6 +4,7 @@ export function Support() {
     <PublicInfo
       title="A little help, a clear next step."
       intro="Get help with your workspace, a form or a response."
+      talk="first"
     >
       <section>
         <h2>If you’re filling out a form</h2>
@@ -34,7 +35,7 @@ export function Support() {
       <section>
         <h2>What to expect</h2>
         <p>
-          We review support requests through the email below. We don’t offer
+          We review support requests through the email above. We don’t offer
           round-the-clock support.
         </p>
       </section>

@@ -2,7 +2,7 @@ import { $, $$, calm } from './dom';
 
 /* The dashboard stays in view while you scroll past it, and a camera moves to
    one part at a time. Only the window's transform changes. */
-const targets = [null, '.w-brief', '.w-reply', '.w-kept', null];
+const targets = [null, '.w-say', '.w-card', '.w-kept', null];
 
 export function startBoard() {
   const board = $('#board');
@@ -34,9 +34,9 @@ export function startBoard() {
     const part = target
       ? place($(target, win))
       : { x: 0, y: 0, w: win.offsetWidth, h: win.offsetHeight };
-    // A phone cannot show the whole page at a readable size, so it starts at
-    // the top instead.
-    const fromTop = !target && small;
+    // The whole page is taller than the view at a readable size, so it is
+    // shown from the top, as it opens.
+    const fromTop = !target;
     const most = small ? 1.1 : target ? 1.5 : 1;
     const wide = (W - edge * 2) / part.w;
     const tall = (H - (target ? 56 : 28)) / part.h;

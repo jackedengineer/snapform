@@ -162,7 +162,12 @@ export function DescribeForm({
             readOnly={phase.name !== 'idle'}
             value={description}
             placeholder="What do you need to know?"
-            onChange={(event) => setDescription(event.target.value)}
+            onChange={(event) => {
+              setDescription(event.target.value);
+              // What was said about the old words isn't true of the new ones.
+              if (phase.name === 'idle' && phase.message)
+                setPhase({ name: 'idle' });
+            }}
             onKeyDown={(event) => {
               // Enter builds, as in a chat box. Shift+Enter starts a new line.
               if (
@@ -261,6 +266,7 @@ export function DescribeForm({
                   setDescription('');
                   setPhase({ name: 'idle' });
                   setAnnouncement('');
+                  box.current?.focus();
                 }}
               >
                 Ask for another

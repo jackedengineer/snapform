@@ -32,9 +32,6 @@
   color: var(--text-secondary);
   font-size: 14px;
 }
-.billing-page {
-  max-width: 44rem;
-}
 .usage-meter h2 {
   margin: 0 0 8px;
   font-size: 20px;

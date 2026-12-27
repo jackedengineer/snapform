@@ -23,6 +23,7 @@ import {
   blockNames,
   changeKind,
   newBlock,
+  deletedNote,
   duplicateBlock,
   blockCaption,
 } from './new-form';
@@ -160,7 +161,8 @@ function Editor({ snapshot }: { snapshot: FormSnapshot }) {
   const [moveNote, setMoveNote] = useState('');
   const [emailOffer, setEmailOffer] = useState(false);
   const sheet = useRef<HTMLDialogElement>(null),
-    pop = useRef<HTMLDivElement>(null);
+    pop = useRef<HTMLDivElement>(null),
+    shareButton = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     setMoveNote('');
     // Keep the question being edited in view in the row of questions.
@@ -287,7 +289,8 @@ function Editor({ snapshot }: { snapshot: FormSnapshot }) {
   }
   function replace(next: Block | null) {
     if (!block || !selectedPage) return;
-    const at = selectedIndex;
+    const at = selectedIndex,
+      before = { ...latest.current, rules };
     edit({
       pages: latest.current.pages.map((page) => ({
         ...page,
@@ -296,6 +299,16 @@ function Editor({ snapshot }: { snapshot: FormSnapshot }) {
         ),
       })),
     });
+    // A delete says what went and offers it back, as Vicky's changes do.
+    if (!next)
+      setTold({
+        before,
+        after: { ...latest.current, rules },
+        text: deletedNote(block),
+        notes: [],
+        ids: [],
+        back: block.id,
+      });
     // After a delete, the question before takes its place on screen.
     setSelected(
       (next || selectedPage.blocks[at - 1] || selectedPage.blocks[at + 1])
@@ -391,7 +404,9 @@ function Editor({ snapshot }: { snapshot: FormSnapshot }) {
           ? 'saving'
           : 'saved',
   );
-  const share = opensShare(state, phase, reason);
+  const share = opensShare(state, phase, reason),
+    live = publication.publication?.active,
+    goLabel = publishLabel(state, phase);
   // A question becomes any kind that still fits the form's limits.
   const full =
     block && 'required' in block
@@ -439,7 +454,13 @@ function Editor({ snapshot }: { snapshot: FormSnapshot }) {
               value={values.title}
               onChange={(event) => edit({ title: event.target.value })}
             />
-            <p role="status" className="save-status" data-revision={revision}>
+            <p
+              role="status"
+              className="save-status"
+              data-revision={revision}
+              // Saving is no concern of someone who can only look.
+              hidden={!editable}
+            >
               {!ready && editable
                 ? 'Preparing local recovery…'
                 : saving
@@ -450,7 +471,7 @@ function Editor({ snapshot }: { snapshot: FormSnapshot }) {
                       ? 'Saving paused. Review the message below.'
                       : status === 'offline'
                         ? autosave.state?.buffered
-                          ? 'Saved on this device. Reconnect to sync.'
+                          ? 'Saved on this device. It’ll sync when you’re back online.'
                           : 'Not saved yet. Keep this tab open.'
                         : dirty
                           ? 'Saving shortly…'
@@ -468,15 +489,7 @@ function Editor({ snapshot }: { snapshot: FormSnapshot }) {
               Save now
             </button>
           )}
-          <button type="button" onClick={openSettings}>
-            Settings
-          </button>
-          {publication.publication?.active && !share && (
-            <button type="button" popoverTarget="share">
-              Share
-            </button>
-          )}
-          {(editable || share) && (
+          {(editable || share) && !(live && goLabel === 'Share') && (
             <button
               type="button"
               className="stage-go"
@@ -500,7 +513,7 @@ function Editor({ snapshot }: { snapshot: FormSnapshot }) {
                         // Once the button is live again the panel opens from
                         // it, so Escape hands focus back to it.
                         requestAnimationFrame(() => {
-                          pill.focus();
+                          (shareButton.current ?? pill).focus();
                           pop.current?.togglePopover(true);
                           pop.current?.querySelector('button')?.focus();
                         });
@@ -508,7 +521,22 @@ function Editor({ snapshot }: { snapshot: FormSnapshot }) {
                     }
               }
             >
-              {publishLabel(state, phase)}
+              {goLabel}
+            </button>
+          )}
+          <button type="button" onClick={openSettings}>
+            Settings
+          </button>
+          {/* Once a form is live, Share never moves: Publish comes and goes
+              to its left. */}
+          {live && (
+            <button
+              ref={shareButton}
+              type="button"
+              className="stage-share"
+              popoverTarget="share"
+            >
+              Share
             </button>
           )}
         </header>
@@ -519,7 +547,8 @@ function Editor({ snapshot }: { snapshot: FormSnapshot }) {
                 'Local recovery is unavailable. Keep this tab open until all changes are saved.'}
             </p>
           )}
-          {autosave.state?.message && (
+          {/* Offline, the line under the name and "Save now" already say it. */}
+          {autosave.state?.message && status !== 'offline' && (
             <p role="alert" className="request-error">
               {autosave.state.message}
             </p>
@@ -531,8 +560,8 @@ function Editor({ snapshot }: { snapshot: FormSnapshot }) {
             />
           )}
           {!editable && (
-            <p className="request-error">
-              Viewer access. Ask an owner or editor to make changes.
+            <p>
+              You can look but not edit. An owner or editor can make changes.
             </p>
           )}
           {autosave.recoveries.length > 0 && (
@@ -599,7 +628,7 @@ function Editor({ snapshot }: { snapshot: FormSnapshot }) {
                   className="text-button"
                   type="button"
                   onClick={() => {
-                    show(told.before);
+                    show(told.before, told.back);
                     setTold(null);
                   }}
                 >

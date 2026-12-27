@@ -1,7 +1,7 @@
 import { createElement } from 'react';
 import type { ReactElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import {
   EmbedUnavailable,
   LoadFailed,
@@ -319,4 +319,30 @@ it('summarizes answers with labelled edit actions and sends after saving', () =>
   );
   expect(frozen).not.toContain('>Edit<');
   expect(frozen).toContain('Sending…');
+  expect(frozen).not.toContain('role="alert"');
+});
+
+it('offers to send again, beside the reason, when sending failed', () => {
+  const again = vi.fn(),
+    send = vi.fn();
+  const failed = html(
+    createElement(Review, {
+      sections: [],
+      status: 'offline',
+      frozen: true,
+      pendingSubmit: true,
+      sending: false,
+      failure: 'You’re offline. Your answers are saved on this device.',
+      onEdit: none,
+      onBack: none,
+      onSend: send,
+      onRetry: again,
+    }),
+  );
+  // The reason sits directly above the button that tries again, at the end of
+  // a long page, and that button can be pressed.
+  expect(failed).toMatch(
+    /<p role="alert"[^>]*>You’re offline\. Your answers are saved on this device\.<\/p><div class="intake-actions intake-review-actions"><button type="button" class="button primary">Try sending again<\/button>/,
+  );
+  expect(failed).not.toContain('Waiting to confirm');
 });

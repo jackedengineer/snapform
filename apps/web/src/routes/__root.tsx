@@ -9,6 +9,7 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import type { QueryClient } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { samePolicy } from '../content-security';
+import { Stray } from '../info/Stray';
 import styles from '../styles.css?url';
 
 // The path this document was served for; read before any in-app navigation.
@@ -46,21 +47,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     }),
     component: Root,
     shellComponent: Document,
-    notFoundComponent: () => (
-      <main id="main" className="not-found">
-        <h1>We couldn’t find that page.</h1>
-        <a href="/">Back to Snapform</a>
-      </main>
-    ),
-    errorComponent: () => (
-      <main id="main" className="not-found">
-        <h1>Something interrupted this page.</h1>
-        <p>
-          Reload to try again, then check your saved work before continuing.
-        </p>
-        <a href="/">Start again</a>
-      </main>
-    ),
+    notFoundComponent: () => <Stray />,
+    errorComponent: () => <Stray broke />,
   },
 );
 function Root() {

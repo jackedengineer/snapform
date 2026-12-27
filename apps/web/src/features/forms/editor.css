@@ -6,7 +6,7 @@
 .stage {
   display: flow-root;
   min-height: 100svh;
-  padding: 0 20px 132px;
+  padding: 0 20px 124px;
   background: var(--stage, var(--brand-cobalt));
   color: var(--on, #fff);
   view-transition-name: stage;
@@ -87,9 +87,16 @@
 .stage-bar > .stage-go {
   padding: 0 20px;
   font-weight: 600;
+  animation: rise var(--motion-normal) both;
 }
-.stage :disabled {
+/* Only the button fades. A disabled group would fade everything inside it,
+   and groups inside groups would fade it again. */
+.stage button:disabled {
   opacity: 0.6;
+}
+/* Someone who can only look isn't asked to add anything. */
+.stage :disabled::placeholder {
+  color: #0000;
 }
 .stage :is(.stage-bar, .dock) :focus-visible {
   outline-color: var(--on, #fff);
@@ -167,8 +174,12 @@
   justify-content: space-between;
   align-items: center;
   margin: 0;
-  padding-bottom: 12px;
+  padding-block: 28px 12px;
   background: inherit;
+}
+/* The title bar carries the box's top space, so nothing shows above it. */
+.sheet:has(.settings-actions) {
+  padding-top: 0;
 }
 .dock {
   position: fixed;
@@ -220,7 +231,9 @@
   font-weight: 400;
   text-align: center;
 }
-.dock span {
+/* Two lines at most, for a question's name and for the saving line. */
+.dock span,
+.save-status {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -306,5 +319,10 @@
   }
   .stage-bar > .stage-go {
     padding: 0 16px;
+  }
+  /* The bar can't hold the name beside three buttons. Publishing opens the
+     share panel, so Share steps aside while Publish is there. */
+  .stage-bar:has(> .stage-go) > .stage-share {
+    display: none;
   }
 }

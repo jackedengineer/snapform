@@ -280,7 +280,12 @@ export function startDemo() {
     function next() {
       move();
       draw();
-      $('h3', stage).focus({ preventScroll: true });
+      // On a phone the reply is a screen below the name: go back up to the
+      // new person, or the next reply is to someone not yet read about.
+      const name = $('h3', stage);
+      if (name.getBoundingClientRect().top < 0)
+        stage.scrollIntoView({ block: 'start' });
+      name.focus({ preventScroll: true });
       busy = false;
     }
     const leaving = stage.firstElementChild;

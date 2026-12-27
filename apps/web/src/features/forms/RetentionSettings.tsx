@@ -13,7 +13,7 @@ export function RetentionSettings({
   blocked?: boolean;
 }) {
   const [open, setOpen] = useState(false);
-  const refresh = useRef<HTMLButtonElement>(null),
+  const said = useRef<HTMLParagraphElement>(null),
     busy = useRef(false),
     active = useRef(true);
   useEffect(() => {
@@ -38,18 +38,27 @@ export function RetentionSettings({
     retry: false,
     onSettled: () => {
       busy.current = false;
-      if (active.current) refresh.current?.focus();
+    },
+    // The saved setting may have changed elsewhere: show it before a retry.
+    onError: () => {
+      if (active.current) void query.refetch();
     },
   });
+  // Saving replaces the form, so the keyboard goes to what was said about it.
+  useEffect(() => {
+    if (change.isSuccess || change.isError) said.current?.focus();
+  }, [change.isSuccess, change.isError]);
   return (
     <details
       className="retention-settings"
       onToggle={(event) => setOpen(event.currentTarget.open)}
     >
       <summary>
-        Response retention{' '}
-        {query.data && (
+        Keep answers for{' '}
+        {query.data ? (
           <span className="delivery-setting">{query.data.days} days</span>
+        ) : (
+          '…'
         )}
       </summary>
       {open && (
@@ -58,18 +67,21 @@ export function RetentionSettings({
           aria-busy={query.isFetching || change.isPending}
         >
           <p>
-            Choose how long this workspace keeps submitted responses. Unfinished
-            conversations expire after seven days.
-          </p>
-          <p className="retention-warning">
-            Shortening this period also applies to existing responses. Expired
-            responses are queued for permanent deletion. Exports you download
-            remain your responsibility.
+            Answers are deleted for good after this long. Shortening it also
+            deletes older ones.
           </p>
           {query.isPending ? (
-            <p role="status">Loading retention settings…</p>
+            <p role="status">Loading…</p>
           ) : query.isError ? (
-            <p role="alert">{query.error.message}</p>
+            <p role="alert">
+              {query.error.message}{' '}
+              <button
+                className="text-button"
+                onClick={() => void query.refetch()}
+              >
+                Try again
+              </button>
+            </p>
           ) : (
             <RetentionForm
               key={query.data.revision}
@@ -84,30 +96,15 @@ export function RetentionSettings({
             />
           )}
           {change.isError && (
-            <p role="alert">
-              {change.error.message} Refresh the saved policy before trying
-              again.
+            <p ref={said} tabIndex={-1} role="alert">
+              {change.error.message} Nothing changed.
             </p>
           )}
           {change.isSuccess && (
-            <p role="status">
-              Retention policy saved. {change.data.days} days.
+            <p ref={said} tabIndex={-1} role="status">
+              Saved. Answers are kept for {change.data.days} days.
             </p>
           )}
-          <button
-            ref={refresh}
-            className="text-button"
-            aria-disabled={query.isFetching || change.isPending}
-            onClick={() => {
-              if (query.isFetching || change.isPending) return;
-              change.reset();
-              void query.refetch();
-            }}
-          >
-            {query.isFetching
-              ? 'Refreshing…'
-              : 'Refresh saved retention policy'}
-          </button>
         </div>
       )}
     </details>
@@ -145,8 +142,7 @@ function RetentionForm({
       }}
     >
       <fieldset disabled={settings.role !== 'owner' || pending || blocked}>
-        <legend>Workspace retention policy</legend>
-        <label htmlFor="retention-days">Keep submitted responses for</label>
+        <label htmlFor="retention-days">Keep answers for</label>
         <select
           id="retention-days"
           name="days"
@@ -159,30 +155,28 @@ function RetentionForm({
         </select>
         <label className="retention-acknowledgement">
           <input type="checkbox" name="acknowledge" value="yes" required />I
-          understand that responses older than this period will be queued for
-          permanent deletion.
+          understand that answers older than this will be deleted for good.
         </label>
         <button
           className="button primary compact-button"
           type="submit"
           disabled={days === settings.days}
         >
-          {pending ? 'Saving…' : 'Save retention policy'}
+          {pending ? 'Saving…' : 'Save'}
         </button>
       </fieldset>
       {settings.role !== 'owner' && (
-        <p>Only the workspace owner can change this policy.</p>
+        <p>Only the workspace owner can change this.</p>
       )}
       {blocked && (
         <p>
-          Policy changes are unavailable while workspace deletion is pending or
-          its status cannot be confirmed. Use the workspace data controls below.
+          This can’t be changed while the workspace is set to be deleted, or
+          while that can’t be checked. See “This workspace” below.
         </p>
       )}
       <p className="retention-note">
-        Saved policy: {settings.days} days. Deletions run in scheduled batches.
-        Encrypted backups expire within 30 days; deleted content must be removed
-        during recovery before access is restored.
+        Deleting runs in batches, so it isn’t instant. Encrypted backups expire
+        within 30 days. A form left half-filled is dropped after seven days.
       </p>
     </form>
   );

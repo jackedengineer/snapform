@@ -24,10 +24,6 @@
   justify-content: space-between;
   gap: 24px;
 }
-.intake-header > span {
-  color: var(--text-muted);
-  font-size: 13px;
-}
 .header-link {
   display: grid;
   align-items: center;
@@ -41,26 +37,34 @@
   width: min(100% - 48px, 720px);
   margin-inline: auto;
 }
+/* One line: the form's name joins the business after Start, and the card
+   below must not move when it does. */
 .intake-bar {
+  display: flex;
+  gap: 10px;
   margin-bottom: 16px;
+  font-size: 15px;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.intake-bar > * {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .intake-business {
-  margin: 0;
-  font-size: 15px;
   font-weight: 650;
-  line-height: 1.4;
   color: var(--text-primary);
-  overflow-wrap: anywhere;
 }
 .intake-bar h1 {
-  margin: 0;
-  font-size: 15px;
-  font-weight: 600;
+  flex-shrink: 99;
+  font-size: inherit;
+  font-weight: 500;
   /* Small text: reset the display-heading tracking it would otherwise inherit. */
   letter-spacing: 0;
-  line-height: 1.4;
+  line-height: inherit;
   color: var(--text-secondary);
-  overflow-wrap: anywhere;
 }
 .intake-main {
   width: min(100% - 48px, 720px);
@@ -88,7 +92,7 @@
   overflow-wrap: anywhere;
   outline-offset: 8px;
 }
-.intake-card-question h2 {
+.intake-card h2 {
   font-size: clamp(26px, 4.5vw, 36px);
 }
 .intake-description {
@@ -211,6 +215,9 @@
   transform-origin: left;
   transition: transform 420ms var(--ease-standard);
 }
+/* A legend's default 2px inset would put it off the line of its fields. */
+fieldset,
+legend,
 .intake-controls,
 .intake-field {
   border: 0;
@@ -367,13 +374,16 @@
     opacity var(--motion-fast) ease,
     transform var(--motion-step) var(--ease-spring);
 }
+/* A chosen answer is tinted and ringed. The button that moves on stays the
+   only solid block on the screen. */
 .intake-option:has(input:checked) {
   border-color: var(--form-accent);
-  background: var(--form-accent);
-  color: var(--form-on-accent);
+  background: color-mix(in srgb, var(--form-accent) 10%, var(--surface-panel));
+  box-shadow: inset 0 0 0 1px var(--form-accent);
 }
 .intake-option:has(input:checked) .intake-key {
-  border-color: color-mix(in srgb, var(--form-on-accent) 55%, transparent);
+  border-color: var(--form-accent);
+  background: var(--form-accent);
   color: var(--form-on-accent);
 }
 .intake-option:has(input:checked) .intake-tick {
@@ -700,9 +710,6 @@
     min-height: 80px;
     padding: 20px 24px;
   }
-  .intake-header > span {
-    display: none;
-  }
   .intake-shell {
     padding-top: 16px;
   }
@@ -751,18 +758,6 @@
   }
 }
 
-.intake-card-question .intake-field > label:not(.intake-option),
-.intake-card-question .intake-field > legend {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-  border: 0;
-}
 .intake-card-requirement {
   margin: -4px 0 0;
   font-size: 14px;
@@ -803,10 +798,10 @@
   justify-content: center;
   gap: 12px;
 }
-.intake-actions .intake-back {
+.intake-actions .button.intake-back {
   min-width: 0;
   margin-left: auto;
-  padding-inline: 12px;
+  padding-inline: 0;
   border: 0;
   color: var(--text-secondary);
 }
@@ -836,12 +831,11 @@
     flex: 1;
     width: auto;
   }
-  .intake-actions .intake-back {
+  .intake-actions .button.intake-back {
     order: -1;
     flex: none;
     width: auto;
-    margin-left: 0;
-    padding-inline: 12px;
+    margin: 0 12px 0 0;
   }
 }
 .intake-option input:focus-visible {

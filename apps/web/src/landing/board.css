@@ -84,10 +84,11 @@
   position: absolute;
   top: 0;
   left: 0;
-  width: 1120px;
-  padding: 0 36px 36px;
+  width: 960px;
+  padding-bottom: 40px;
   border-radius: 26px;
-  background: #f6f7f9;
+  /* The sky the real page opens on. */
+  background: linear-gradient(#dde4ff, #f6f7f9 520px);
   color: var(--text-primary);
   text-align: left;
   transform-origin: 0 0;
@@ -99,254 +100,218 @@
   transition: transform 1000ms var(--ease-in-out);
 }
 .w-head {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  gap: 28px;
   height: 68px;
-  margin: 0 -36px 26px;
-  padding: 0 36px;
-  border-bottom: 1px solid var(--border-default);
-  font-size: 15px;
-  color: var(--text-secondary);
+  padding: 0 28px;
 }
 .w-head .wordmark {
-  margin-right: 8px;
   font-size: 21px;
-  color: var(--text-primary);
 }
-.w-head b {
-  position: relative;
+.w-tabs {
+  display: flex;
+  padding: 4px;
+  border-radius: 99px;
+  background: #fff9;
+  font-size: 14px;
+  font-weight: 550;
+  color: var(--text-secondary);
+}
+.w-tabs > * {
+  padding: 8px 20px;
+  border-radius: 99px;
+}
+.w-tabs b {
+  background: #fff;
   color: var(--text-primary);
   font-weight: 600;
-}
-.w-head b::after {
-  content: '';
-  position: absolute;
-  inset: auto 0 -23px;
-  height: 2px;
-  background: var(--brand-cobalt);
 }
 .face {
   display: grid;
   place-items: center;
-  flex: none;
-  width: 36px;
-  height: 36px;
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
-  background: #c9d4ff;
-  color: #17255f;
-  font-size: 14px;
+  background: var(--text-primary);
+  color: #fff;
+  font-size: 13px;
   font-weight: 600;
   font-style: normal;
   letter-spacing: 0;
 }
 .w-head .face {
-  margin-left: auto;
+  justify-self: end;
 }
-.w-title {
+.w-col {
+  width: 680px;
+  margin: 12px auto 0;
+}
+.w-top {
   display: grid;
-  margin-bottom: 22px;
-  font-size: 34px;
-  font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: -0.04em;
 }
-.w-title > * {
+.w-top > * {
   grid-area: 1 / 1;
 }
-.w-body {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 300px;
-  gap: 36px;
-  align-items: start;
+/* One sentence about one person, and Vicky on the reply. */
+.w-say {
+  position: relative;
+  padding-right: 184px;
+}
+.w-over {
+  margin-bottom: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+.w-col h3 {
+  font-size: 54px;
+  font-weight: 560;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+.w-col h3 + p {
+  margin-top: 12px;
+  font-size: 19px;
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
+.w-bird {
+  width: 136px;
+  color: var(--text-primary);
+  fill: var(--brand-cobalt);
+}
+.w-say .w-bird {
+  position: absolute;
+  right: 26px;
+  bottom: -31px;
 }
 .w-card {
   position: relative;
-  border: 1px solid var(--border-default);
-  border-radius: 18px;
+  z-index: 1;
+  margin-top: 28px;
+  padding: 26px 28px 20px;
+  border-radius: 26px;
   background: #fff;
-}
-.w-brief {
-  padding: 24px 30px 16px;
-}
-.w-meta {
-  display: flex;
-  justify-content: space-between;
-  font-size: 14px;
-  color: var(--text-secondary);
-}
-.w-brief h3 {
-  margin: 4px 0 2px;
-  font-size: 28px;
-  font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: -0.04em;
-}
-.w-sum {
-  margin-bottom: 14px;
-  font-size: 19px;
-  line-height: 1.4;
-  letter-spacing: -0.015em;
-}
-.w-brief li {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 7px 0;
-  font-size: 17px;
-  line-height: 1.35;
-}
-.w-brief li b {
-  flex: 0 0 76px;
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--status-warning);
-}
-.w-brief li .good {
-  color: var(--status-success);
-}
-.w-brief li .they {
-  color: var(--brand-cobalt);
-}
-.w-reply {
-  padding: 12px 30px 28px;
-}
-.w-ways {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 12px;
-  font-size: 14px;
-}
-.w-ways b {
-  margin-right: auto;
-  font-weight: 600;
-}
-.w-ways span {
-  padding: 7px 14px;
-  border: 1px solid var(--border-control);
-  border-radius: 18px;
-}
-.w-ways .won {
-  border-color: var(--brand-cobalt);
-  background: var(--surface-action-tint);
+  box-shadow:
+    0 30px 70px rgb(10 18 70 / 17%),
+    0 2px 5px rgb(10 18 70 / 7%);
 }
 .w-text {
-  padding: 14px 18px;
-  border: 1px solid var(--border-control);
-  border-radius: 12px;
   font-size: 17px;
-  line-height: 1.55;
+  line-height: 1.5;
+}
+.w-ways {
+  margin: 18px 0 14px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.w-ways span {
+  margin-left: 6px;
+  padding: 7px 12px;
+  border: 1px solid var(--border-default);
+  border-radius: 99px;
 }
 .w-act {
   display: flex;
-  gap: 8px;
-  margin-top: 18px;
-  font-size: 16px;
+  align-items: center;
+  gap: 22px;
+  white-space: nowrap;
+  font-size: 15px;
   font-weight: 550;
 }
-.w-act span {
-  padding: 13px 22px;
-  border-radius: 11px;
-  background: var(--brand-highlight);
-  line-height: 20px;
-}
-.w-act .go {
+.w-act b {
+  padding: 13px 20px;
+  border-radius: 99px;
   background: var(--brand-cobalt);
   color: #fff;
+  font-weight: 600;
+  line-height: 20px;
 }
-.w-side {
+.w-act span:last-child {
+  margin-left: auto;
+}
+/* The next two people wait behind the card. */
+.w-next {
   display: grid;
+  justify-items: center;
+  isolation: isolate;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+.w-next li {
+  width: 95%;
+  margin-top: -28px;
+  padding: 44px 28px 15px;
+  border-radius: 0 0 24px 24px;
+  background: #edf1ff;
+  box-shadow: 0 14px 30px rgb(10 18 70 / 8%);
+}
+.w-next li + li {
+  position: relative;
+  z-index: -1;
+  width: 90%;
+  background: #dde4fb;
+}
+.w-col :is(.w-next, .w-pane) b {
+  margin-right: 4px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.w-clear {
+  padding-top: 20px;
+  text-align: center;
+}
+.w-clear .w-bird {
+  width: 132px;
+  margin: 20px auto 0;
+  -webkit-mask-image: linear-gradient(#000 70%, #0000);
+  mask-image: linear-gradient(#000 70%, #0000);
+}
+.w-pane {
+  padding: 8px 28px;
+  border-radius: 22px;
+  background: #fff;
   font-size: 15px;
   line-height: 1.4;
+  color: var(--text-secondary);
+  text-align: left;
 }
-.w-side > * {
-  grid-area: 1 / 1;
+.w-kept {
+  margin-top: 32px;
 }
-.w-side h4 {
-  margin: 0 0 6px;
+.w-clear .w-pane {
+  margin-top: 20px;
+}
+:is(.w-pane, .w-pane section):has(> h4) {
+  padding-block: 14px;
+}
+.w-pane section + section {
+  border-top: 1px solid var(--border-default);
+}
+.w-pane h4 {
+  margin: 0 0 4px;
   font-size: 15px;
   font-weight: 600;
   letter-spacing: -0.01em;
-}
-.w-side section {
-  margin-bottom: 26px;
-}
-.w-side section:last-child {
-  margin-bottom: 0;
-}
-.w-side li {
-  display: grid;
-  padding: 9px 12px;
-  margin: 0 -12px;
-  border-radius: 12px;
-}
-.w-side li b {
-  font-weight: 600;
-}
-.w-side li span,
-.w-side p {
-  color: var(--text-secondary);
-}
-.w-side .now {
-  background: #fff;
-  box-shadow: 0 0 0 1px var(--border-default);
-}
-.w-side .now b {
-  color: var(--brand-cobalt);
-}
-.w-empty {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 6px;
-  border-radius: inherit;
-  background: #fff;
-  text-align: center;
-  font-size: 18px;
-  color: var(--text-secondary);
-}
-.w-empty b {
-  text-wrap: balance;
-  font-size: 30px;
-  font-weight: 600;
-  letter-spacing: -0.04em;
   color: var(--text-primary);
 }
-.w-empty i {
-  display: grid;
-  place-items: center;
-  width: 84px;
-  height: 84px;
-  margin-bottom: 12px;
-  border-radius: 50%;
-  background: var(--bg-success);
-  color: var(--status-success);
-}
-.w-empty svg {
-  width: 44px;
-  height: 44px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+.w-pane p + p {
+  margin-top: 6px;
 }
 
 /* The part in focus stays bright. */
 .w-head,
-.w-title,
-.w-brief,
-.w-reply,
-.w-wait,
+.w-say,
+.w-card,
+.w-next,
 .w-kept {
   transition: opacity 420ms ease;
 }
-[data-at='1'] :is(.w-head, .w-title, .w-reply, .w-wait, .w-kept),
-[data-at='2'] :is(.w-head, .w-title, .w-brief, .w-wait, .w-kept),
-[data-at='3'] :is(.w-head, .w-title, .w-brief, .w-reply, .w-wait) {
+[data-at='1'] :is(.w-head, .w-card, .w-next, .w-kept),
+[data-at='2'] :is(.w-head, .w-say, .w-next, .w-kept),
+[data-at='3'] :is(.w-head, .w-say, .w-card, .w-next) {
   opacity: 0.3;
 }
 /* At the last stop everyone has moved to Done. */
@@ -375,23 +340,14 @@
     opacity 260ms ease var(--d),
     transform 620ms var(--ease-standard) var(--d);
 }
-.moved:nth-child(1) {
+.moved:nth-of-type(1) {
   --d: 1160ms;
 }
-.moved:nth-child(2) {
+.moved:nth-of-type(2) {
   --d: 990ms;
 }
-.moved:nth-child(3) {
+.moved:nth-of-type(3) {
   --d: 800ms;
-}
-[data-at='4'] .w-empty i {
-  animation: well 620ms var(--ease-spring) 760ms both;
-}
-@keyframes well {
-  from {
-    opacity: 0;
-    transform: scale(0.7);
-  }
 }
 @media (hover: hover) and (pointer: fine) {
   .stops button:not([aria-current]):hover i {
@@ -425,78 +381,66 @@
   }
   .win {
     width: 350px;
-    padding: 0 14px 20px;
+    padding-bottom: 24px;
     border-radius: 22px;
   }
   .w-head {
-    gap: 16px;
     height: 56px;
-    margin: 0 -14px 18px;
-    padding: 0 16px;
-    font-size: 14px;
+    padding: 0 14px;
   }
   .w-head .wordmark {
-    margin-right: 0;
     font-size: 19px;
   }
-  .w-head b::after {
-    bottom: -18px;
+  .w-tabs {
+    margin-left: 8px;
   }
-  .w-head .face,
-  .w-head .biz {
-    display: none;
+  .w-tabs > * {
+    padding: 6px 12px;
   }
-  .w-title {
-    margin-bottom: 14px;
-    font-size: 24px;
+  .face {
+    width: 32px;
+    height: 32px;
   }
-  .w-body {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 24px;
+  .w-col {
+    width: auto;
+    margin: 8px 14px 0;
   }
-  .w-brief {
-    padding: 18px 18px 10px;
+  .w-say {
+    padding-right: 104px;
   }
-  .w-brief h3 {
-    font-size: 25px;
+  .w-over {
+    margin-right: -104px;
+    font-size: 13px;
   }
-  .w-sum {
-    font-size: 17px;
+  .w-col h3 {
+    font-size: 28px;
   }
-  .w-brief li {
-    align-items: baseline;
+  .w-col h3 + p {
     font-size: 16px;
   }
-  .w-reply {
-    padding: 8px 18px 20px;
+  .w-say .w-bird {
+    right: 8px;
+    width: 92px;
   }
-  .w-ways {
-    flex-wrap: wrap;
-  }
-  .w-ways b {
-    flex: 1 0 100%;
+  .w-card {
+    padding: 20px 18px 16px;
+    border-radius: 22px;
   }
   .w-text {
-    padding: 12px 14px;
     font-size: 16px;
   }
   .w-act {
-    font-size: 15px;
+    gap: 12px;
+    font-size: 14px;
   }
-  .w-act span {
+  .w-act b {
     padding: 12px 16px;
   }
-  .w-act .go {
-    flex: 1;
-    text-align: center;
+  .w-next li {
+    padding: 42px 18px 13px;
   }
-  .w-empty {
-    align-content: start;
-    padding: 72px 16px 0;
-    font-size: 16px;
-  }
-  .w-empty b {
-    font-size: 24px;
+  .w-pane {
+    padding-inline: 18px;
   }
 }
 @media (max-height: 560px) {

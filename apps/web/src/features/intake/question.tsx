@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import type { FormEvent, ReactNode, RefObject } from 'react';
 import type { Block, Field } from '@snapform/contracts/form';
-import { optionIndexForKey } from './choice-keys';
+import { continueKeys, continues, optionIndexForKey } from './choice-keys';
 import { focusTarget } from './screens';
 import type { CollectionStep } from './steps';
 // The question screen of a client form. The live collector and the author's
@@ -122,7 +122,7 @@ export function QuestionForm({
         {cardField && (
           <>
             <span className="intake-enter-hint" aria-hidden="true">
-              or press <kbd>Enter ↵</kbd>
+              or press <kbd>{continueKeys(cardField.type, apple)}</kbd>
             </span>
             {back}
           </>
@@ -131,6 +131,9 @@ export function QuestionForm({
     </form>
   );
 }
+const apple =
+  typeof navigator !== 'undefined' &&
+  /Mac|iP(hone|ad)/.test(navigator.userAgent);
 // Enter continues, and a card's letters pick its options.
 export function useQuestionKeys(
   active: boolean,
@@ -141,20 +144,22 @@ export function useQuestionKeys(
     if (!active) return;
     function onKey(event: KeyboardEvent) {
       if (event.defaultPrevented || event.isComposing) return;
-      if (event.metaKey || event.ctrlKey || event.altKey) return;
       const target = event.target instanceof Element ? event.target : null;
+      const long = Boolean(target?.matches('textarea'));
+      if (!long && (event.metaKey || event.ctrlKey || event.altKey)) return;
       const choosing = target?.matches(
         'input[type=radio], input[type=checkbox]',
       );
       const typing = target?.closest(
         'input, textarea, select, button, a, [contenteditable="true"], .intake-dialog[open]',
       );
-      if (typing && !choosing) return;
-      if (event.key === 'Enter') {
+      if (typing && !choosing && !long) return;
+      if (continues(event, long)) {
         event.preventDefault();
         form.current?.requestSubmit();
         return;
       }
+      if (long) return;
       if (!cardField || !('options' in cardField)) return;
       const option = optionIndexForKey(event.key, cardField.options.length);
       if (option === -1) return;

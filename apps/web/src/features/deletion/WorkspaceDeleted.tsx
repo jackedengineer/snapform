@@ -25,7 +25,7 @@ export function WorkspaceDeleted({ receipt }: { receipt: DeletionRequest }) {
         .
       </p>
       <p className="deletion-reference">
-        Deletion reference <code>{receipt.id}</code>
+        Reference for support: <code>{receipt.id}</code>
       </p>
     </section>
   );

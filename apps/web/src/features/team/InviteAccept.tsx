@@ -29,21 +29,27 @@ export function InviteAccept() {
       }),
   });
   return (
-    <AuthFrame title="You’re invited" signup={false}>
+    <AuthFrame
+      title={token === '' ? 'This link doesn’t work' : 'You’re invited'}
+      signup={false}
+    >
       <section className="auth-panel invite-accept" aria-label="Accept invite">
         {token === undefined || profile.isPending ? (
           <p role="status">Checking your invite…</p>
         ) : !token ? (
           <>
-            <h2>This invite link isn’t complete.</h2>
+            <h1>This invite link isn’t complete</h1>
             <p className="panel-description">
               Open the link from your invite email again, or ask the workspace
               owner for a new invite.
             </p>
+            <Link className="button primary compact-button" to="/login">
+              Go to sign in
+            </Link>
           </>
         ) : profile.isError ? (
           <>
-            <h2>Let’s try that again.</h2>
+            <h1>Let’s try that again</h1>
             <p role="alert">We couldn’t check your account.</p>
             <button
               className="button primary"
@@ -54,7 +60,7 @@ export function InviteAccept() {
           </>
         ) : !profile.data ? (
           <>
-            <h2>Join your team on Snapform.</h2>
+            <h1>Join your team on Snapform</h1>
             <p className="panel-description">
               Sign in with the email address the invite was sent to.
             </p>
@@ -73,7 +79,7 @@ export function InviteAccept() {
           </>
         ) : (
           <>
-            <h2>Join your team on Snapform.</h2>
+            <h1>Join your team on Snapform</h1>
             <p className="panel-description">
               You’re signed in as {profile.data.email}. Accepting adds you to
               the workspace with the role in your invite.

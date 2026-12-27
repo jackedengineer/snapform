@@ -1,21 +1,8 @@
 /* Expressive public pages; the product itself keeps a quiet working surface. */
-.auth-shell {
+.auth-shell,
+.intake-shell,
+.info-shell {
   background: var(--surface-workspace);
-}
-.auth-shell .topbar {
-  border: 0;
-  height: 72px;
-}
-.auth-shell .auth-layout {
-  max-width: 1080px;
-  margin-block: 40px;
-  gap: 80px;
-}
-.auth-shell .auth-panel {
-  padding: 32px;
-  border: 1px solid var(--border-workspace);
-  border-radius: 16px;
-  background: white;
 }
 /* A form built before signing up waits on this device. */
 .guest-note {
@@ -30,22 +17,6 @@
 .guest-note strong {
   color: var(--text-primary);
   font-weight: 600;
-}
-.auth-shell .auth-panel h2 {
-  font-size: 28px;
-  letter-spacing: -0.8px;
-}
-.auth-shell .auth-specimen {
-  transform: none;
-  border: 0;
-  border-radius: 0 24px 24px 24px;
-}
-.auth-shell .auth-intro h1 {
-  font-weight: 500;
-  line-height: 1.04;
-}
-.intake-shell {
-  background: var(--surface-workspace);
 }
 .intake-shell .intake-main {
   background: white;
@@ -66,9 +37,6 @@
 .intake-shell .intake-footer {
   margin-top: 12px;
 }
-.info-shell {
-  background: var(--surface-workspace);
-}
 .info-shell .info-main {
   background: white;
   border: 1px solid var(--border-workspace);
@@ -83,10 +51,6 @@
 @media (max-width: 650px) {
   .auth-shell .auth-panel {
     padding: 24px 20px;
-  }
-  .auth-shell .auth-layout {
-    margin-block: 16px 32px;
-    gap: 16px;
   }
   /* On a phone the form is the whole screen: no card inside a card. */
   .intake-shell:not(.intake-embed) {

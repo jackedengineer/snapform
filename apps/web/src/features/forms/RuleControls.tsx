@@ -79,16 +79,11 @@ export function RuleControls({
   return (
     <details className="page-controls rule-controls">
       <summary>
-        Conditional rules <span>{rules.length} of 30</span>
+        Show or skip questions <span>{rules.length} of 30</span>
       </summary>
       <p className="field-help">
-        Show questions conditionally or choose a forward path. At each page, the
-        first matching navigation rule wins. Conditions can only use earlier
-        available answers.
-      </p>
-      <p className="field-help">
-        Changing a compared question or condition type starts a new comparison.
-        Switching between all/any keeps its conditions.
+        For example, ask about dates only if they pick Wedding. A rule can only
+        look at answers given earlier in the form.
       </p>
       {rules.map((rule, index) => {
         const action = rule.action;
@@ -202,7 +197,7 @@ export function RuleControls({
                     />
                   ) : (
                     <ReferenceSelect
-                      label="Completion message"
+                      label="Thank-you message"
                       value={action.endingId}
                       options={definition.endings.map((ending, index) => ({
                         id: ending.id,

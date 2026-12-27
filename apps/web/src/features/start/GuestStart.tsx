@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Link, useNavigate } from '@tanstack/react-router';
 import type { Block } from '@snapform/contracts/form';
@@ -46,6 +46,8 @@ const addable = (Object.keys(blockNames) as Block['type'][]).filter(
 
 // Selects the intro in the outline; every other entry has its own id.
 const intro = 'intro';
+/** Something to settle before publishing, and where on the page it lives. */
+type Problem = { message: string; targetId?: string; field?: string };
 
 function Frame({
   children,
@@ -125,6 +127,11 @@ export function GuestStart() {
               <span>Start with an empty page.</span>
             </button>
           </div>
+          <p className="start-lede">
+            Rather describe it in your own words?{' '}
+            <Link to="/signup">Create an account</Link> and tell Vicky, who
+            writes the form for you.
+          </p>
         </section>
       </Frame>
     );
@@ -155,7 +162,23 @@ export function GuestEditor({
   );
   const [adding, setAdding] = useState(false);
   const [previewing, setPreviewing] = useState(false);
-  const [problems, setProblems] = useState<string[]>([]);
+  const [problems, setProblems] = useState<Problem[]>([]);
+  const [unnamed, setUnnamed] = useState(false);
+  // On a phone the outline is a strip that slides sideways: bring the chosen
+  // entry into it, or a new question lands off the screen.
+  const strip = useRef<HTMLOListElement>(null);
+  useEffect(() => {
+    const list = strip.current,
+      chosen = list?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (list && chosen)
+      list.scrollTo({
+        left:
+          chosen.offsetLeft -
+          list.offsetLeft -
+          (list.clientWidth - chosen.offsetWidth) / 2,
+        behavior: 'smooth',
+      });
+  }, [selected]);
   const [resetting, setResetting] = useState(false);
   const numbers = questionNumbers(definition);
   const block = blocks.find((item) => item.id === selected);
@@ -216,29 +239,38 @@ export function GuestEditor({
     });
     setSelected(blocks[index + 1]?.id ?? blocks[index - 1]?.id ?? null);
   }
+  // A field takes the cursor itself; a panel hands it to its first box.
+  const focusOn = (id: string) =>
+    requestAnimationFrame(() => {
+      const place = document.getElementById(id);
+      (place?.matches('input, [tabindex]')
+        ? place
+        : place?.querySelector<HTMLElement>('input, textarea')
+      )?.focus();
+    });
   function publish() {
-    const found = [
-      ...(definition.title.trim() ? [] : ['Give the form a title.']),
-      ...([...draft.business.trim()].length >= 2
+    const title = definition.title.trim(),
+      noBusiness = [...draft.business.trim()].length < 2;
+    const found: Problem[] = [
+      ...(title
         ? []
-        : ['Add your business name. Clients see it on the form.']),
-      ...publishingIssues(definition).map((issue) => issue.message),
+        : [{ message: 'Give the form a title.', field: 'start-form-title' }]),
+      // The title is asked for above, in this page's own words.
+      ...publishingIssues({ ...definition, title: title || '-' }),
     ];
     setProblems(found);
-    if (found.length) {
-      requestAnimationFrame(() =>
-        document.getElementById('start-problems')?.focus(),
-      );
-      return;
-    }
-    void navigate({ to: '/signup' });
+    setUnnamed(noBusiness);
+    // A missing name is marked on its own box, and the cursor goes there.
+    if (noBusiness) focusOn('start-business');
+    else if (found.length) focusOn('start-problems');
+    else void navigate({ to: '/signup' });
   }
   return (
     <Frame
       actions={
         <>
           <span className="start-saved" role="status">
-            {stored ? 'Saved on this device' : 'Not saved: keep this tab open'}
+            {stored && 'Saved on this device'}
           </span>
           <button
             type="button"
@@ -281,14 +313,25 @@ export function GuestEditor({
             maxLength={80}
             placeholder="Northwind Studio"
             aria-describedby="start-business-help"
+            aria-invalid={unnamed || undefined}
             value={draft.business}
-            onChange={(event) =>
-              onChange({ ...draft, business: event.target.value })
-            }
+            onChange={(event) => {
+              setUnnamed(false);
+              onChange({ ...draft, business: event.target.value });
+            }}
           />
-          <p id="start-business-help">Clients see this on your form.</p>
+          <p id="start-business-help">
+            {unnamed && 'Add your business name to publish. '}Clients see this
+            on your form.
+          </p>
         </div>
       </div>
+      {!stored && (
+        <p role="alert" className="start-problems">
+          Your form isn’t being saved in this browser. Keep this tab open so you
+          don’t lose it.
+        </p>
+      )}
       {problems.length > 0 && (
         <div
           id="start-problems"
@@ -298,15 +341,30 @@ export function GuestEditor({
         >
           <p>Before you publish:</p>
           <ul>
-            {problems.map((problem) => (
-              <li key={problem}>{problem}</li>
+            {problems.map(({ message, targetId, field }) => (
+              <li key={message}>
+                {targetId || field ? (
+                  <button
+                    type="button"
+                    className="text-button"
+                    onClick={() => {
+                      if (targetId) setSelected(targetId);
+                      focusOn(field ?? 'start-canvas');
+                    }}
+                  >
+                    {message}
+                  </button>
+                ) : (
+                  message
+                )}
+              </li>
             ))}
           </ul>
         </div>
       )}
       <div className="start-grid">
         <nav className="start-outline" aria-label="Form outline">
-          <ol>
+          <ol ref={strip}>
             {outline.map(({ id, mark, caption }) => (
               <li key={id}>
                 <button
@@ -337,7 +395,7 @@ export function GuestEditor({
             ))}
           </div>
         </nav>
-        <div className="editor-canvas start-canvas">
+        <div id="start-canvas" className="editor-canvas start-canvas">
           {block ? (
             <BlockInspector block={block} onChange={update}>
               <button

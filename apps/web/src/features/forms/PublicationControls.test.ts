@@ -5,6 +5,7 @@ import { expect, it, vi } from 'vitest';
 import {
   EmailOffer,
   EmbedOffer,
+  PublicationControls,
   embedAllowed,
   embedCode,
   whatsAppShare,
@@ -171,4 +172,47 @@ it('opens WhatsApp with a message the owner can edit, carrying the exact form li
   ).toBe(
     'Please fill in this form: https://snapform.test/f/x?a=1&text=other#top',
   );
+});
+it('says first, and in the title, when publishing an edit did not work', () => {
+  vi.stubGlobal('window', { location: { origin: 'https://example.invalid' } });
+  const client = new QueryClient();
+  const panel = (failed: boolean) =>
+    renderToStaticMarkup(
+      createElement(
+        QueryClientProvider,
+        { client },
+        createElement(PublicationControls, {
+          publication: {
+            query: { isPending: false, isError: false },
+            publication: null,
+            status: 'changes',
+            message: failed ? 'We couldn’t confirm that request.' : '',
+            failed,
+            phase: { kind: 'publish', state: 'idle' },
+            editable: true,
+            userId: 'qa-user',
+            workspaceId: crypto.randomUUID(),
+            formId: crypto.randomUUID(),
+            run: async () => false,
+          } as never,
+          issues: [],
+          note: '',
+          onIssue: () => {},
+          emailOffer: null,
+        }),
+      ),
+    );
+  try {
+    const html = panel(true);
+    expect(html).toContain('>Your changes aren’t live yet.</h2>');
+    expect(html).not.toContain('It’s live.');
+    expect(html).toMatch(
+      /<\/h2><p role="alert" class="request-error">Publishing didn’t work\. We couldn’t confirm that request\.<\/p>/,
+    );
+    // Without a failure the panel is as it was.
+    expect(panel(false)).toContain('>It’s live.</h2>');
+  } finally {
+    vi.unstubAllGlobals();
+    client.clear();
+  }
 });

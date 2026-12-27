@@ -17,7 +17,12 @@ export function Answers({ rows }: { rows: Row[] }) {
 /** Vicky, drawn once in `public/vicky/perch.svg` with a group for each mood. */
 export function Vicky({ mood }: { mood: string }) {
   return (
-    <svg className="vicky" viewBox="30 0 340 400" aria-hidden="true">
+    <svg
+      className="vicky"
+      // Asleep, her head hangs further left than any other pose reaches.
+      viewBox={mood === 'resting' ? '10 0 380 400' : '30 0 340 400'}
+      aria-hidden="true"
+    >
       <use href={`/vicky/perch.svg#${mood}`} />
     </svg>
   );
@@ -76,18 +81,18 @@ export function Perch({
         id={id}
         className="menu today-why"
         popover="auto"
-        // Opens under Vicky, wherever the page has scrolled to.
+        // Opens under Vicky, flush with the card she stands on, wherever the
+        // page has scrolled to.
         onBeforeToggle={({ currentTarget: bubble }) => {
-          const bird = bubble.previousElementSibling!.getBoundingClientRect();
-          bubble.style.top = `${bird.bottom + scrollY + 8}px`;
-          bubble.style.right = `${Math.max(16, document.documentElement.clientWidth - bird.right)}px`;
+          const bird = bubble.previousElementSibling!,
+            card = bird.parentElement!.getBoundingClientRect();
+          bubble.style.top = `${bird.getBoundingClientRect().bottom + scrollY + 8}px`;
+          bubble.style.right = `${document.documentElement.clientWidth - card.right}px`;
         }}
       >
         {/* Kept apart from the rows an account menu has. */}
         <div>
-          <p className="today-label">
-            What Vicky found. Open a line to see their own words.
-          </p>
+          <p className="today-label">What Vicky found</p>
           {[brief.summary, ...brief.points].map((line, index) => (
             <Claim key={index} line={line} rows={rows} />
           ))}

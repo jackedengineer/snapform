@@ -37,9 +37,9 @@
   font-weight: 400;
   letter-spacing: 0;
 }
+/* Marked by weight and ink alone: a larger size would move every name below. */
 .people-names [aria-current] {
   color: inherit;
-  font-size: 24px;
   font-weight: 620;
 }
 .people-names i {
@@ -163,6 +163,14 @@
   align-items: center;
   gap: 0 20px;
 }
+/* Only the version box gives way, so the three tools share one line. */
+.people-tools label {
+  min-width: 0;
+  margin: 0;
+}
+.people-tools .text-button {
+  flex: none;
+}
 .people-none {
   grid-column: 1 / -1;
 }
@@ -210,6 +218,13 @@
   }
   .people-one {
     grid-row: auto;
+  }
+  /* The tools belong to the form. Under the names they stay still while one
+     person's answers give way to the next. */
+  .people-tools {
+    grid-row: 2;
+    flex-wrap: nowrap;
+    gap: 12px;
   }
   .people .people-one h1,
   .people-none h1 {

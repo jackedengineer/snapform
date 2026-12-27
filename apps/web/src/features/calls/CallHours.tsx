@@ -32,33 +32,31 @@ export function CallHours({ workspaceId }: { workspaceId: string }) {
     refetchOnWindowFocus: false,
   });
   return (
-    <div className="workspace-home">
-      <div style={{ maxWidth: '44rem' }}>
-        <h1>Calls</h1>
-        <p className="intro-copy" style={{ marginBottom: 24 }}>
-          Say when you can talk. Then tick “Let them pick a time” on a reply,
-          and the client books a time that suits you both.
-        </p>
-        {query.data ? (
-          <HoursForm
-            workspaceId={workspaceId}
-            settings={query.data}
-            cacheKey={key}
-          />
-        ) : query.isError ? (
-          <div className="workspace-empty">
-            <p role="alert">{query.error.message}</p>
-            <button
-              className="button primary"
-              onClick={() => void query.refetch()}
-            >
-              Try again
-            </button>
-          </div>
-        ) : (
-          <p role="status">Loading your call hours…</p>
-        )}
-      </div>
+    <div className="workspace-home settings-page">
+      <h1>Calls</h1>
+      <p className="intro-copy" style={{ marginBottom: 24 }}>
+        Say when you can talk. Then tick “Let them pick a time” on a reply, and
+        the client books a time that suits you both.
+      </p>
+      {query.data ? (
+        <HoursForm
+          workspaceId={workspaceId}
+          settings={query.data}
+          cacheKey={key}
+        />
+      ) : query.isError ? (
+        <div className="workspace-empty">
+          <p role="alert">{query.error.message}</p>
+          <button
+            className="button primary"
+            onClick={() => void query.refetch()}
+          >
+            Try again
+          </button>
+        </div>
+      ) : (
+        <p role="status">Loading your call hours…</p>
+      )}
     </div>
   );
 }
