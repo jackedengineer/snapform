@@ -151,7 +151,7 @@ export function PreviewForm({
     <RespondentFrame
       business={business}
       title={place.screen === 'welcome' ? undefined : definition.title}
-      card={card && place.screen !== 'review'}
+      card={card}
       badge={badge}
       accent={definition.accent}
       preview

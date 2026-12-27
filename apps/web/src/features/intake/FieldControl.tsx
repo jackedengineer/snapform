@@ -1,6 +1,12 @@
 import type { ReactNode } from 'react';
 import type { Block } from '@snapform/contracts/form';
 import type { Answer } from '@snapform/contracts/answers';
+/** Shown at the right of a chosen answer. */
+const tick = (
+  <svg className="intake-tick" viewBox="0 0 16 16" aria-hidden="true">
+    <path d="M3.5 8.5l3 3 6-7" />
+  </svg>
+);
 export function FieldControl({
   block,
   answer,
@@ -178,13 +184,7 @@ export function FieldControl({
                 {keys ? String.fromCharCode(65 + index) : ''}
               </span>
               <span className="intake-option-label">{option.label}</span>
-              <svg
-                className="intake-tick"
-                viewBox="0 0 16 16"
-                aria-hidden="true"
-              >
-                <path d="M3.5 8.5l3 3 6-7" />
-              </svg>
+              {tick}
             </label>
           ))}
         </div>
@@ -202,7 +202,9 @@ export function FieldControl({
               onChange({ state: 'value', value: event.target.checked })
             }
           />
-          <span>I agree</span>
+          <span className="intake-key" aria-hidden="true" />
+          <span className="intake-option-label">I agree</span>
+          {tick}
         </label>
       );
       break;
