@@ -335,6 +335,8 @@ export function Collector({
   const messages = [
     ...new Set([intake.error, intake.progress?.message].filter(Boolean)),
   ];
+  // The review screen says this beside its own button.
+  const sendFailed = pendingSubmit && status === 'offline';
   const ending =
     definition && evaluation?.ok
       ? definition.endings.find((ending) => ending.id === evaluation.endingId)
@@ -366,7 +368,7 @@ export function Collector({
         />
       ) : (
         <>
-          {messages.length > 0 && (
+          {messages.length > 0 && !sendFailed && (
             <div role="alert" className="intake-notice">
               {messages.map((message) => (
                 <p key={message}>{message}</p>
@@ -386,7 +388,7 @@ export function Collector({
                   className="intake-text-button"
                   onClick={() => void intake.controller?.flush()}
                 >
-                  {pendingSubmit ? 'Retry sending' : 'Retry saving'}
+                  Retry saving
                 </button>
               )}
               {status === 'conflict' && (
@@ -493,9 +495,11 @@ export function Collector({
                   frozen={frozen}
                   pendingSubmit={pendingSubmit}
                   sending={sending}
+                  failure={messages.join(' ')}
                   onEdit={edit}
                   onBack={() => onNavigate({ step: steps.length })}
                   onSend={() => void send()}
+                  onRetry={() => void intake.controller?.flush()}
                 />
               ) : (
                 <QuestionForm
