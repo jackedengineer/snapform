@@ -127,6 +127,11 @@ export function GuestStart() {
               <span>Start with an empty page.</span>
             </button>
           </div>
+          <p className="start-lede">
+            Rather describe it in your own words?{' '}
+            <Link to="/signup">Create an account</Link> and tell Vicky, who
+            writes the form for you.
+          </p>
         </section>
       </Frame>
     );

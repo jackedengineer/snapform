@@ -10,128 +10,84 @@
       <p data-say>All caught up.</p>
     </div>
     <p class="sr">
-      The Today page starts with the person who needs you first: their request,
-      what fits, what’s missing, what they ask, and a reply ready to change or
-      send. Beside it are who is waiting, what comes back later, what you
-      finished today and your last 7 days.
+      The Today page opens on one sentence about the person who needs you first,
+      with Vicky’s reply below it, ready to change or send. Under the reply are
+      who is waiting next, what comes back later, what you finished today and
+      your last 7 days.
     </p>
     <div class="view" aria-hidden="true">
       <div class="win" id="win" data-at="0">
         <p class="w-head">
-          <span class="wordmark">snapform<i></i></span><b>Today</b
-          ><span>Forms</span><span class="biz">Your business</span
+          <span class="wordmark">snapform<i></i></span
+          ><span class="w-tabs"><b>Today</b><span>Forms</span></span
           ><i class="face">M</i>
         </p>
-        <p class="w-title">
-          <span class="w-before">3 people are waiting for you.</span
-          ><span class="w-after">You’re all caught up.</span>
-        </p>
-        <div class="w-body">
-          <div class="w-card">
-            <div class="w-brief">
-              <p class="w-meta">
-                <span>Start a project</span><span>9 hours ago</span>
-              </p>
-              <h3>Farah Qureshi</h3>
-              <p class="w-sum">Logo and menus for a café opening on 12 March</p>
-              <ul>
-                <li><b class="good">Fits</b>Logos and menus are work you do</li>
-                <li><b>Missing</b>How many menus they need</li>
-                <li><b class="they">They ask</b>Whether you handle printing</li>
+        <div class="w-col">
+          <div class="w-top">
+            <div class="w-before">
+              <div class="w-say">
+                <p class="w-over">
+                  Farah Qureshi · 9 hours ago · read by Vicky
+                </p>
+                <h3>Farah wants a logo and menus by 12&nbsp;March.</h3>
+                <p>That’s work you do. She hasn’t said how many menus.</p>
+                <svg class="w-bird" viewBox="30 0 340 400">
+                  <use href="/vicky/perch.svg#ready" />
+                </svg>
+              </div>
+              <div class="w-card">
+                <p class="w-text">
+                  Hi Farah,<br /><br />Congratulations on the new café. Logos
+                  and menus are work we do, and 12 March is possible.<br /><br />How
+                  many menus do you need?
+                </p>
+                <p class="w-ways">Or <span>Suggest a call</span></p>
+                <p class="w-act">
+                  <b>Ask what’s missing</b><span>Later</span
+                  ><span>Answers</span>
+                </p>
+              </div>
+              <ul class="w-next">
+                <li><b>Daniel Ortiz</b> 6 hours ago</li>
+                <li><b>Priya Raman</b> 1 hour ago</li>
               </ul>
             </div>
-            <div class="w-reply">
-              <p class="w-ways">
-                <b>Your reply</b><span class="won">Ask what’s missing</span
-                ><span>Suggest a call</span>
-              </p>
-              <p class="w-text">
-                Hi Farah, congratulations on the new café. Logos and menus are
-                work we do, so this suits us. We’ll check the timing for 12
-                March, and whether we can handle the printing too. How many
-                menus do you need?
-              </p>
-              <p class="w-act">
-                <span class="go">Send reply</span><span>Later</span
-                ><span>Done</span>
-              </p>
-            </div>
-            <div class="w-empty w-after">
-              <i
-                ><svg viewBox="0 0 24 24">
-                  <path d="m5.5 12.5 4.3 4.3 8.7-9.6" /></svg></i
-              ><b>Nothing needs you right now.</b
-              ><span>Anything you set aside comes back when it’s due.</span>
+            <div class="w-clear w-after">
+              <h3>You’re all caught up.</h3>
+              <p>New enquiries appear here as they arrive.</p>
+              <svg class="w-bird" viewBox="10 0 380 400">
+                <use href="/vicky/perch.svg#resting" />
+              </svg>
+              <section class="w-pane">
+                <h4>Done today</h4>
+                <p class="moved"><b>Priya Raman</b> Delivered</p>
+                <p class="moved"><b>Daniel Ortiz</b> Delivered</p>
+                <p class="moved"><b>Farah Qureshi</b> Delivered</p>
+                <p><b>Arjun Shah</b> Delivered</p>
+              </section>
             </div>
           </div>
-          <div class="w-side">
-            <div class="w-before">
-              <section class="w-wait">
-                <h4>Waiting</h4>
-                <ul>
-                  <li class="now">
-                    <b>Farah Qureshi</b><span>9 hours ago</span>
-                  </li>
-                  <li><b>Daniel Ortiz</b><span>6 hours ago</span></li>
-                  <li><b>Priya Raman</b><span>1 hour ago</span></li>
-                </ul>
-              </section>
-              <div class="w-kept">
-                <section>
-                  <h4>Later</h4>
-                  <ul>
-                    <li>
-                      <b>Meera Nair</b><span>Back tomorrow at 9:00 am</span>
-                    </li>
-                  </ul>
-                </section>
-                <section>
-                  <h4>Done today</h4>
-                  <ul>
-                    <li><b>Arjun Shah</b><span>Delivered</span></li>
-                  </ul>
-                </section>
-                <section>
-                  <h4>Last 7 days</h4>
-                  <p>
-                    13 enquiries, 9 answered from Snapform. You usually reply
-                    within 2 hours.
-                  </p>
-                </section>
-              </div>
-            </div>
-            <div class="w-after">
-              <section>
-                <h4>Later</h4>
-                <ul>
-                  <li>
-                    <b>Meera Nair</b><span>Back tomorrow at 9:00 am</span>
-                  </li>
-                </ul>
-              </section>
-              <section>
-                <h4>Done today</h4>
-                <ul>
-                  <li class="moved">
-                    <b>Priya Raman</b><span>Delivered</span>
-                  </li>
-                  <li class="moved">
-                    <b>Daniel Ortiz</b><span>Delivered</span>
-                  </li>
-                  <li class="moved">
-                    <b>Farah Qureshi</b><span>Delivered</span>
-                  </li>
-                  <li><b>Arjun Shah</b><span>Delivered</span></li>
-                </ul>
-              </section>
-              <section>
-                <h4>Last 7 days</h4>
-                <p>
-                  13 enquiries, 12 answered from Snapform. You usually reply
-                  within 2 hours.
-                </p>
-              </section>
-            </div>
+          <div class="w-kept w-pane w-before">
+            <section>
+              <h4>Waiting</h4>
+              <p><b>Daniel Ortiz</b> 6 hours ago</p>
+              <p><b>Priya Raman</b> 1 hour ago</p>
+            </section>
+            <section>
+              <h4>Later</h4>
+              <p><b>Meera Nair</b> Back tomorrow at 9:00 am</p>
+            </section>
+            <section>
+              <h4>Done today</h4>
+              <p><b>Arjun Shah</b> Delivered</p>
+            </section>
+            <section>
+              <h4>Last 7 days</h4>
+              <p>
+                13 enquiries, 9 answered from Snapform. You usually reply within
+                2 hours.
+              </p>
+            </section>
           </div>
         </div>
       </div>
@@ -139,7 +95,7 @@
     <div class="stops">
       <button type="button" data-stop aria-label="1 of 5: The whole page">
         <i></i></button
-      ><button type="button" data-stop aria-label="2 of 5: What matters">
+      ><button type="button" data-stop aria-label="2 of 5: Who needs you first">
         <i></i></button
       ><button type="button" data-stop aria-label="3 of 5: Your reply">
         <i></i></button
