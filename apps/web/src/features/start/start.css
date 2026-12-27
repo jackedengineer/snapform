@@ -264,18 +264,28 @@
   .start-saved {
     display: none;
   }
+  .start-actions .button {
+    min-height: 44px;
+  }
+  .start-business {
+    flex-basis: 100%;
+  }
   .start-main {
     width: calc(100% - 32px);
+    margin-bottom: 20px;
   }
   .start-picker {
-    margin-top: 24px;
+    margin-top: 16px;
   }
+  /* Five choices and the way to describe a form fit one phone screen. */
   .start-options {
     grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    margin-top: 20px;
   }
-  .start-option-blank {
-    display: grid;
-    gap: 6px;
+  .start-option {
+    min-height: 0;
+    padding: 14px 16px;
   }
   .start-grid {
     grid-template-columns: minmax(0, 1fr);

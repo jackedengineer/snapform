@@ -163,6 +163,14 @@
   align-items: center;
   gap: 0 20px;
 }
+/* Only the version box gives way, so the three tools share one line. */
+.people-tools label {
+  min-width: 0;
+  margin: 0;
+}
+.people-tools .text-button {
+  flex: none;
+}
 .people-none {
   grid-column: 1 / -1;
 }
@@ -215,6 +223,8 @@
      person's answers give way to the next. */
   .people-tools {
     grid-row: 2;
+    flex-wrap: nowrap;
+    gap: 12px;
   }
   .people .people-one h1,
   .people-none h1 {

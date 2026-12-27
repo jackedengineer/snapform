@@ -231,7 +231,9 @@
   font-weight: 400;
   text-align: center;
 }
-.dock span {
+/* Two lines at most, for a question's name and for the saving line. */
+.dock span,
+.save-status {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -322,11 +324,5 @@
      share panel, so Share steps aside while Publish is there. */
   .stage-bar:has(> .stage-go) > .stage-share {
     display: none;
-  }
-  .save-status {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    overflow: hidden;
   }
 }

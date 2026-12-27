@@ -9,9 +9,8 @@
   --border-default: var(--border-workspace);
 }
 .app-shell .topbar {
-  height: 64px;
+  position: relative;
   padding-inline: 32px;
-  border: 0;
 }
 .app-shell .wordmark {
   font-size: 20px;
@@ -37,30 +36,6 @@
 }
 .app-shell .intro-copy {
   font-size: 15px;
-}
-.app-shell .back-link {
-  margin-bottom: 12px;
-}
-.app-shell .workspace-section {
-  margin-top: 32px;
-}
-.app-shell .workspace-heading h2 {
-  font-size: 20px;
-}
-.app-shell .workspace-list {
-  background: white;
-  border-radius: 16px;
-  padding: 8px 24px;
-}
-.app-shell .workspace-list li {
-  padding-block: 16px;
-}
-.app-shell .workspace-monogram {
-  background: var(--surface-subtle);
-  border-radius: 50%;
-}
-.app-shell .workspace-create {
-  border-radius: 16px;
 }
 .app-shell .field input,
 .app-shell .field select,
@@ -97,9 +72,12 @@
   .app-shell .topbar {
     padding-inline: 16px;
   }
+  /* On a phone a deep margin under the last line makes a page that fits
+     scroll for nothing. */
   .app-shell .account-home,
   .app-shell .workspace-home {
     width: calc(100% - 32px);
+    margin-bottom: 20px;
   }
   .app-shell .workspace-list {
     padding-inline: 16px;
@@ -125,9 +103,6 @@
 }
 
 /* The frame every signed-in page shares: where you are, and your account. */
-.app-shell .topbar {
-  position: relative;
-}
 .top-nav {
   position: absolute;
   left: 50%;
