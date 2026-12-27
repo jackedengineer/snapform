@@ -52,12 +52,11 @@ button {
   top: 12px;
 }
 .topbar {
-  height: 100px;
+  height: 64px;
   padding: 0 5%;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-bottom: 1px solid var(--border-default);
 }
 .wordmark {
   display: flex;
@@ -174,6 +173,8 @@ textarea[aria-invalid='true'] {
   width: 100%;
   font-weight: 550;
   font-size: 14px;
+  /* A link can be a button too. */
+  text-decoration: none;
   transition:
     background-color var(--motion-normal) ease,
     transform var(--motion-press) var(--ease-standard);
@@ -221,23 +222,15 @@ dd {
   font-size: 17px;
   overflow-wrap: anywhere;
 }
-dd small {
-  color: var(--text-muted);
-  font-size: 12px;
-}
 .site-footer {
   display: flex;
   justify-content: space-between;
   gap: 20px;
   border-top: 1px solid var(--border-default);
   margin: 0 5%;
-  padding: 22px 0 28px;
+  padding: 8px 0 12px;
   font-size: 11px;
   color: var(--text-muted);
-}
-.site-footer strong {
-  color: var(--text-primary);
-  font-weight: 650;
 }
 @media (max-width: 850px) {
   h1 {
@@ -246,9 +239,6 @@ dd small {
   }
   .intro-copy {
     font-size: 16px;
-  }
-  .topbar {
-    height: 76px;
   }
 }
 @media (max-width: 420px) {
@@ -285,12 +275,14 @@ dd small {
   font-weight: 600;
   text-decoration: none;
 }
+/* The margins give way on a short screen, so a sign-up form that nearly
+   fits doesn't scroll for a line or two. */
 .auth-layout {
-  width: min(1120px, 90%);
-  margin: 64px auto;
+  width: min(1080px, 90%);
+  margin: clamp(12px, 3.5vh, 40px) auto;
   display: grid;
   grid-template-columns: 1.1fr 1fr;
-  gap: clamp(48px, 9vw, 144px);
+  gap: 80px;
   align-items: center;
   flex: 1;
 }
@@ -299,62 +291,49 @@ dd small {
   font-size: clamp(48px, 5vw, 72px);
   letter-spacing: -3px;
 }
-.auth-intro .intro-copy {
-  font-size: 17px;
-}
-.auth-specimen {
-  max-width: 360px;
-  margin-top: 40px;
-  background: var(--brand-highlight);
-  border: 1px solid var(--border-default);
-  border-radius: 12px;
-  padding: 24px;
-  transform: rotate(-3deg);
-}
-.auth-specimen p {
-  font-size: 25px;
-  letter-spacing: -0.6px;
-  line-height: 1.35;
-  margin: 24px 0 36px;
-}
-.auth-specimen > div {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 9px;
-  letter-spacing: 1px;
-}
-.auth-caption {
-  color: var(--text-muted);
-  font-size: 12px;
-  margin-top: 32px;
+.auth-intro .guest-note {
+  margin-top: 28px;
 }
 .auth-panel {
   min-width: 0;
-  padding: 8px 0;
+  padding: 28px 32px;
+  border: 1px solid var(--border-workspace);
+  border-radius: 16px;
+  background: white;
 }
 /* The page's one heading: plain, and the first thing on a phone. */
 .auth-panel h1 {
-  margin: 16px 0 12px;
-  font-size: 35px;
-  letter-spacing: -1.4px;
+  margin: 0 0 8px;
+  font-size: 28px;
+  letter-spacing: -0.8px;
   line-height: 1.15;
-  max-width: 400px;
 }
 .auth-panel .panel-description {
   font-size: 14px;
-  margin-bottom: 32px;
+  margin-bottom: 24px;
   overflow-wrap: anywhere;
 }
-.auth-panel .field {
-  margin-bottom: 24px;
+/* A short laptop screen: the form gives up air before anyone has to scroll
+   for a line or two. */
+/* Beside the form where there is a welcome column; above it on a phone. */
+@media (min-width: 851px) {
+  .auth-panel .guest-note {
+    display: none;
+  }
 }
-.auth-panel input {
-  font-size: 16px;
-  min-height: 52px;
-}
-.auth-panel .button {
-  text-decoration: none;
+@media (max-height: 700px) and (min-width: 851px) {
+  .auth-shell .topbar {
+    height: 52px;
+  }
+  .auth-layout {
+    margin-block: 8px;
+  }
+  .auth-panel {
+    padding-block: 20px;
+  }
+  .auth-panel .field {
+    margin-bottom: 14px;
+  }
 }
 .password-input {
   position: relative;
@@ -402,14 +381,8 @@ dd small {
   font-size: 12px;
   gap: 16px;
 }
-.auth-form-links a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  text-underline-offset: 4px;
-}
 .auth-fine-print {
-  margin: 32px 0 0;
+  margin: 20px 0 0;
   color: var(--text-muted);
   font-size: 11px;
   line-height: 1.8;
@@ -419,27 +392,15 @@ dd small {
 }
 .account-home .button {
   max-width: 360px;
-  text-decoration: none;
 }
 @media (max-width: 850px) {
   .auth-layout {
     grid-template-columns: 1fr;
-    gap: 32px;
-    max-width: 480px;
-    margin: 40px auto 56px;
     align-content: start;
-  }
-  /* Grid items default to min-content width; let long headings wrap instead. */
-  .auth-layout > * {
-    min-width: 0;
   }
   /* A phone shows the form alone: two boxes and a button. */
   .auth-intro {
     display: none;
-  }
-  .auth-panel h1 {
-    margin-top: 0;
-    font-size: 32px;
   }
   .auth-shell .topbar nav > span {
     display: none;
@@ -462,11 +423,6 @@ dd small {
   }
 }
 
-.site-footer a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-}
 .workspace-heading {
   display: flex;
   justify-content: space-between;
@@ -476,6 +432,10 @@ dd small {
 }
 .workspace-heading h2 {
   margin-bottom: 0;
+  font-size: 20px;
+}
+.workspace-section {
+  margin-top: 32px;
 }
 .compact-button {
   width: auto;
@@ -488,12 +448,13 @@ dd small {
   text-align: center;
   color: var(--text-secondary);
 }
-.workspace-empty h3 {
+.workspace-empty h3,
+.workspace-create h3 {
+  margin: 0 0 8px;
   font-size: 24px;
   font-weight: 500;
-  color: var(--text-primary);
   letter-spacing: -0.5px;
-  margin-bottom: 8px;
+  color: var(--text-primary);
 }
 .workspace-empty p {
   max-width: 360px;
@@ -503,19 +464,13 @@ dd small {
   display: inline-flex;
   width: auto;
   margin-top: 24px;
-  text-decoration: none;
 }
 .workspace-create {
   border: 1px solid var(--border-default);
+  border-radius: 16px;
   background: var(--surface-panel);
   padding: 28px;
   margin-bottom: 24px;
-}
-.workspace-create h3 {
-  font-size: 23px;
-  font-weight: 500;
-  letter-spacing: -0.5px;
-  margin: 0 0 8px;
 }
 .workspace-create .field-error {
   display: block;
@@ -535,13 +490,16 @@ dd small {
 .workspace-list {
   list-style: none;
   margin: 0;
+  padding: 8px 24px;
   border: 1px solid var(--border-default);
+  border-radius: 16px;
+  background: white;
 }
 .workspace-list li {
   display: flex;
   align-items: center;
   gap: 16px;
-  padding: 24px;
+  padding: 16px 24px;
   border-bottom: 1px solid var(--border-default);
 }
 .workspace-list li:last-child {
@@ -564,6 +522,8 @@ dd small {
   width: 44px;
   height: 44px;
   flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--surface-subtle);
   font-size: 22px;
 }
 .workspace-role {
@@ -582,7 +542,7 @@ dd small {
     padding: 24px 20px;
   }
   .workspace-list li {
-    padding: 20px;
+    padding-inline: 20px;
   }
   .workspace-role {
     display: none;
@@ -603,16 +563,7 @@ dd small {
 .export-error {
   max-width: 640px;
   margin: 72px auto;
-  border-style: solid;
-  background: var(--surface-panel);
 }
 .export-error h1 {
   color: var(--text-primary);
-}
-.export-error .button {
-  display: inline-flex;
-  width: auto;
-  justify-content: center;
-  text-decoration: none;
-  margin-top: 24px;
 }

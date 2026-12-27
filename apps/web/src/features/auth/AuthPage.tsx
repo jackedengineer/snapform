@@ -59,8 +59,11 @@ export function AuthPage({
   );
   const { mutation, complete, sentTo, heading, startAgain, ready } = account;
   const brokenReset = mode === 'reset' && (!token || invalidLink);
+  const guestNote = !complete && (mode === 'signup' || mode === 'login') && (
+    <GuestNote signup={mode === 'signup'} />
+  );
   return (
-    <AuthFrame title={text.title} signup={mode === 'signup'}>
+    <AuthFrame title={text.title} signup={mode === 'signup'} note={guestNote}>
       <section className="auth-panel" aria-label={text.action}>
         <h1 ref={heading} tabIndex={-1}>
           {brokenReset
@@ -80,9 +83,8 @@ export function AuthPage({
                 : `If eligible, a ${mode === 'forgot' ? 'reset' : 'verification'} link will arrive at ${sentTo}. Check spam too. The link expires after 15 minutes.${mode === 'signup' ? ' Open it in this browser and you’ll be signed in straight away.' : ''}`
               : text.description}
         </p>
-        {!complete && (mode === 'signup' || mode === 'login') && (
-          <GuestNote signup={mode === 'signup'} />
-        )}
+        {/* A phone has no welcome column, so the note sits above the form. */}
+        {guestNote}
         {invalidLink && mode === 'login' && (
           <p role="alert" className="request-error">
             That verification link is invalid or expired. Request a fresh one

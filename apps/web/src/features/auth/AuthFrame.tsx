@@ -4,10 +4,13 @@ import { PublicLinks } from '../../info/PublicInfo';
 export function AuthFrame({
   title,
   signup,
+  note,
   children,
 }: {
   title: string;
   signup: boolean;
+  /** Shown beside the form on a wide screen, where there is room for it. */
+  note?: ReactNode;
   children: ReactNode;
 }) {
   return (
@@ -36,18 +39,7 @@ export function AuthFrame({
             <br />
             More getting somewhere.
           </p>
-          <div className="auth-specimen" aria-hidden="true">
-            <p>
-              “What would a great
-              <br />
-              outcome look like?”
-            </p>
-          </div>
-          <p className="auth-caption">
-            For agencies, consultants, coaches
-            <br />
-            and teams with something to build.
-          </p>
+          {note}
         </aside>
         {children}
       </main>

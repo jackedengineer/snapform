@@ -30,16 +30,17 @@ export function PublicLinks({ newTab = false }: { newTab?: boolean }) {
 export function PublicInfo({
   title,
   intro,
-  contactFirst = false,
+  talk = 'last',
   children,
 }: {
   title: string;
   intro: string;
-  /** On Support, how to reach Snapform comes before the reading. */
-  contactFirst?: boolean;
+  /** How to reach Snapform: before the reading on Support, absent on a
+      page that only points the way back. */
+  talk?: 'first' | 'last' | 'none';
   children: ReactNode;
 }) {
-  const talk = (
+  const reach = (
     <aside className="info-contact">
       <h2>Talk to Snapform</h2>
       <a href={`mailto:${contact}`}>{contact}</a>
@@ -63,9 +64,9 @@ export function PublicInfo({
       <main id="main" className="info-main">
         <h1>{title}</h1>
         <p className="info-intro">{intro}</p>
-        {contactFirst && talk}
+        {talk === 'first' && reach}
         <div className="info-content">{children}</div>
-        {!contactFirst && talk}
+        {talk === 'last' && reach}
       </main>
       <footer className="info-footer">
         <a href="/">← Back to Snapform</a>

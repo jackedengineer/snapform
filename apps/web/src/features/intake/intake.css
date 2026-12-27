@@ -24,10 +24,6 @@
   justify-content: space-between;
   gap: 24px;
 }
-.intake-header > span {
-  color: var(--text-muted);
-  font-size: 13px;
-}
 .header-link {
   display: grid;
   align-items: center;
@@ -710,9 +706,6 @@
   .intake-header {
     min-height: 80px;
     padding: 20px 24px;
-  }
-  .intake-header > span {
-    display: none;
   }
   .intake-shell {
     padding-top: 16px;

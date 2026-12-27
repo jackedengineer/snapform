@@ -4,7 +4,7 @@ export function Support() {
     <PublicInfo
       title="A little help, a clear next step."
       intro="Get help with your workspace, a form or a response."
-      contactFirst
+      talk="first"
     >
       <section>
         <h2>If you’re filling out a form</h2>
