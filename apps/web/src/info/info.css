@@ -38,6 +38,13 @@
   border-top: 1px solid var(--border-default);
   padding-top: 1.5rem;
 }
+.info-content > .button {
+  display: inline-flex;
+  text-decoration: none;
+}
+.info-contact:has(+ .info-content) {
+  margin-top: 2rem;
+}
 .info-contact a {
   display: inline-flex;
   align-items: center;

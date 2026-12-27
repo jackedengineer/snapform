@@ -30,12 +30,25 @@ export function PublicLinks({ newTab = false }: { newTab?: boolean }) {
 export function PublicInfo({
   title,
   intro,
+  contactFirst = false,
   children,
 }: {
   title: string;
   intro: string;
+  /** On Support, how to reach Snapform comes before the reading. */
+  contactFirst?: boolean;
   children: ReactNode;
 }) {
+  const talk = (
+    <aside className="info-contact">
+      <h2>Talk to Snapform</h2>
+      <a href={`mailto:${contact}`}>{contact}</a>
+      <p>
+        Include a public form link or response reference when relevant. Keep
+        passwords and private answers out of email.
+      </p>
+    </aside>
+  );
   return (
     <div className="info-shell">
       <header className="intake-header">
@@ -50,15 +63,9 @@ export function PublicInfo({
       <main id="main" className="info-main">
         <h1>{title}</h1>
         <p className="info-intro">{intro}</p>
+        {contactFirst && talk}
         <div className="info-content">{children}</div>
-        <aside className="info-contact">
-          <h2>Talk to Snapform</h2>
-          <a href={`mailto:${contact}`}>{contact}</a>
-          <p>
-            Include a public form link or response reference when relevant. Keep
-            passwords and private answers out of email.
-          </p>
-        </aside>
+        {!contactFirst && talk}
       </main>
       <footer className="info-footer">
         <a href="/">← Back to Snapform</a>

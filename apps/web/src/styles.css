@@ -239,11 +239,6 @@ dd small {
   color: var(--text-primary);
   font-weight: 650;
 }
-.not-found {
-  margin: 80px auto;
-  padding: 24px;
-  max-width: 720px;
-}
 @media (max-width: 850px) {
   h1 {
     font-size: 48px;
