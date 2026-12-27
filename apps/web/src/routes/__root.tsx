@@ -29,16 +29,23 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           replace: true,
         });
     },
-    head: () => ({
+    // A wrong address is served with its own title and no description, so a
+    // link preview of it doesn't borrow another page's. The router marks the
+    // route that shows the not-found page with _notFound.
+    head: ({ match }) => ({
       meta: [
         { charSet: 'utf-8' },
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-        { title: 'Your next project · Snapform' },
-        {
-          name: 'description',
-          content:
-            'A clear start for your next project. Build and review a project brief.',
-        },
+        ...(match._notFound
+          ? [{ title: 'Page not found · Snapform' }]
+          : [
+              { title: 'Your next project · Snapform' },
+              {
+                name: 'description',
+                content:
+                  'A clear start for your next project. Build and review a project brief.',
+              },
+            ]),
       ],
       links: [
         { rel: 'stylesheet', href: styles },
