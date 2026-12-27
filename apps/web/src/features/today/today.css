@@ -527,11 +527,13 @@ summary.today-line::after {
     right: 12px;
     width: 96px;
   }
+  /* The longest send label still shares one line with Later and Answers. */
   .today-actions {
+    gap: 0;
     padding: 10px;
   }
   .today-actions button:not(.primary) {
-    padding: 0 10px;
+    padding: 0 8px;
   }
   .today-actions svg {
     display: none;

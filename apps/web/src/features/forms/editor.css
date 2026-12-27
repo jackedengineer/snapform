@@ -6,7 +6,7 @@
 .stage {
   display: flow-root;
   min-height: 100svh;
-  padding: 0 20px 132px;
+  padding: 0 20px 124px;
   background: var(--stage, var(--brand-cobalt));
   color: var(--on, #fff);
   view-transition-name: stage;

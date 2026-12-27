@@ -563,7 +563,8 @@
   color: var(--text-muted);
   font-weight: 400;
 }
-.settings-group legend + .field-help {
+.settings-group legend + .field-help,
+.form-settings h2 + .field-help {
   clear: both;
   margin: 4px 0 14px;
 }
