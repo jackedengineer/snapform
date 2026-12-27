@@ -54,10 +54,21 @@ for (const [path, title] of [
 }
 const missing = await fetch(base + '/privacy/missing');
 assert.equal(missing.status, 404);
+const missingHtml = await missing.text();
 assert.equal(
-  /<main[^>]*\bid="main"/.test(await missing.text()),
+  /<main[^>]*\bid="main"/.test(missingHtml),
   true,
   '404 must preserve the global skip-link target',
+);
+assert.deepEqual(
+  missingHtml.match(/<title>[^<]*<\/title>/g),
+  ['<title>Page not found · Snapform</title>'],
+  '404 must be served with its own title, not the landing page’s',
+);
+assert.doesNotMatch(
+  missingHtml,
+  /<meta name="description"/,
+  '404 must not carry another page’s description',
 );
 const appPage = await fetch(base + '/login');
 const appHtml = await appPage.text();
