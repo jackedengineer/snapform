@@ -39,7 +39,7 @@ export function DeletionForm({
           value,
         );
         input.current.setCustomValidity(
-          matches ? '' : 'Enter the confirmation exactly as shown.',
+          matches ? '' : 'Type it exactly as shown.',
         );
         setInvalid({
           confirmation: !matches,
@@ -64,10 +64,10 @@ export function DeletionForm({
       <p>
         This stops{' '}
         {target.kind === 'workspace'
-          ? 'new responses, edits and delivery across this workspace'
-          : 'respondent access and delivery for this response'}{' '}
-        immediately. You can cancel for 24 hours. After that, it can’t be undone
-        and the data is queued for permanent removal.
+          ? 'new answers, edits and emails across this workspace'
+          : 'the client’s access and the emails for this answer'}{' '}
+        straight away. You can cancel for 24 hours. After that it can’t be
+        undone, and everything is deleted for good.
       </p>
       <div className="field">
         <label htmlFor={id}>
@@ -90,7 +90,7 @@ export function DeletionForm({
         />
         {invalid.confirmation && (
           <p id={`${id}-error`} className="field-error" role="alert">
-            Enter the confirmation exactly as shown.
+            Type it exactly as shown.
           </p>
         )}
       </div>
@@ -110,13 +110,12 @@ export function DeletionForm({
             }
           />
           <span>
-            I understand this can’t be undone after the 24-hour cancellation
-            window.
+            I understand this can’t be undone once the 24 hours are over.
           </span>
         </label>
         {invalid.acknowledge && (
           <p id={`${id}-ack-error`} className="field-error" role="alert">
-            Confirm that you understand the deletion window.
+            Tick the box to go on.
           </p>
         )}
       </div>
@@ -127,10 +126,12 @@ export function DeletionForm({
       )}
       <button
         type="submit"
-        className="button secondary compact-button deletion-submit"
+        className="button primary compact-button deletion-submit"
         disabled={pending}
       >
-        {pending ? 'Confirming…' : 'Schedule deletion'}
+        {pending
+          ? 'One moment…'
+          : `Delete this ${target.kind === 'workspace' ? 'workspace' : 'answer'}`}
       </button>
     </form>
   );
