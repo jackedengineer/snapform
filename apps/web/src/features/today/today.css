@@ -246,6 +246,15 @@
   margin-right: 4px;
   padding: 0 20px;
 }
+/* The arrow says the button sends, whatever its words are. */
+.today-actions svg {
+  width: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 .today-actions > :last-child {
   margin-left: auto;
 }
