@@ -341,9 +341,6 @@
 .block-actions button {
   font-size: 13px;
 }
-.danger-text {
-  color: var(--status-danger);
-}
 .definition-checks {
   background: var(--surface-panel);
   border: 1px solid var(--border-default);

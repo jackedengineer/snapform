@@ -38,30 +38,28 @@ export function BusinessPage({ workspaceId }: { workspaceId: string }) {
     refetchOnWindowFocus: false,
   });
   return (
-    <div className="workspace-home">
-      <div style={{ maxWidth: '44rem' }}>
-        <h1>Your business</h1>
-        <p className="intro-copy" style={{ marginBottom: 24 }}>
-          Vicky, Snapform’s AI assistant, can read each new enquiry, sum it up
-          and write a reply for you to check and send. What you write here tells
-          Vicky who suits you and how you sound.
-        </p>
-        {query.data ? (
-          <BusinessForm workspaceId={workspaceId} business={query.data} />
-        ) : query.isError ? (
-          <div className="workspace-empty">
-            <p role="alert">{query.error.message}</p>
-            <button
-              className="button primary"
-              onClick={() => void query.refetch()}
-            >
-              Try again
-            </button>
-          </div>
-        ) : (
-          <p role="status">Loading your business…</p>
-        )}
-      </div>
+    <div className="workspace-home settings-page">
+      <h1>Your business</h1>
+      <p className="intro-copy" style={{ marginBottom: 24 }}>
+        Vicky, Snapform’s AI assistant, can read each new enquiry, sum it up and
+        write a reply for you to check and send. What you write here tells Vicky
+        who suits you and how you sound.
+      </p>
+      {query.data ? (
+        <BusinessForm workspaceId={workspaceId} business={query.data} />
+      ) : query.isError ? (
+        <div className="workspace-empty">
+          <p role="alert">{query.error.message}</p>
+          <button
+            className="button primary"
+            onClick={() => void query.refetch()}
+          >
+            Try again
+          </button>
+        </div>
+      ) : (
+        <p role="status">Loading your business…</p>
+      )}
     </div>
   );
 }

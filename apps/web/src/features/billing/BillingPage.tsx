@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { Link } from '@tanstack/react-router';
 import type { BillingSummary } from '@snapform/contracts/billing';
 import { cancelPlan, startCardUpdate, startCheckout } from './api';
 import { loadCheckout } from './checkout';
@@ -163,14 +162,7 @@ export function BillingPage({ workspaceId }: { workspaceId: string }) {
   const query = useBilling(workspaceId),
     billing = query.data;
   return (
-    <div className="workspace-home billing-page">
-      <Link
-        className="back-link"
-        to="/workspaces/$workspaceId"
-        params={{ workspaceId }}
-      >
-        ← Forms
-      </Link>
+    <div className="workspace-home settings-page">
       <h1>Plan and billing</h1>
       {query.isPending ? (
         <p role="status">Loading your plan…</p>

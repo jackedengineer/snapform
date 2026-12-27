@@ -9,33 +9,33 @@ import type { AuthMode } from './useAccountForm';
 const copy = {
   signup: {
     title: 'Make room for better conversations',
-    heading: 'Start something good.',
-    description: 'Create your account. A clearer intake starts here.',
+    heading: 'Create your account',
+    description: 'A clearer intake starts here.',
     action: 'Create account',
   },
   login: {
     title: 'Good to have you back',
-    heading: 'Pick up where you left off.',
-    description: 'Sign in to your Snapform account.',
+    heading: 'Sign in',
+    description: 'Pick up where you left off.',
     action: 'Sign in',
   },
   forgot: {
     title: 'A fresh start, without the fuss',
-    heading: 'Forgot your password?',
+    heading: 'Reset your password',
     description:
       'We’ll send a secure link if an account exists for this email.',
     action: 'Send reset link',
   },
   reset: {
     title: 'Back to what matters',
-    heading: 'Choose a new password.',
+    heading: 'Choose a new password',
     description:
       'Use at least 12 characters. A memorable passphrase works well.',
     action: 'Reset password',
   },
   verify: {
     title: 'One small step to get started',
-    heading: 'Verify your email.',
+    heading: 'Verify your email',
     description:
       'We’ll send a new link if your account still needs verification.',
     action: 'Send verification link',
@@ -62,15 +62,15 @@ export function AuthPage({
   return (
     <AuthFrame title={text.title} signup={mode === 'signup'}>
       <section className="auth-panel" aria-label={text.action}>
-        <h2 ref={heading} tabIndex={-1}>
+        <h1 ref={heading} tabIndex={-1}>
           {brokenReset
-            ? 'Let’s get you a new link.'
+            ? 'Let’s get you a new link'
             : complete
               ? mode === 'reset'
-                ? 'You’re ready to return.'
-                : 'Check your inbox.'
+                ? 'You’re ready to return'
+                : 'Check your inbox'
               : text.heading}
-        </h2>
+        </h1>
         <p className="panel-description">
           {brokenReset
             ? 'This reset link is missing, expired or invalid.'

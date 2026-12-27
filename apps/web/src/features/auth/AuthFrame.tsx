@@ -26,10 +26,11 @@ export function AuthFrame({
       </header>
       <main id="main" className="auth-layout">
         <aside className="auth-intro">
-          <h1>
+          {/* The panel holds the page's heading; this is the welcome beside it. */}
+          <p className="auth-title">
             {title}
             <span className="accent-dot">.</span>
-          </h1>
+          </p>
           <p className="intro-copy">
             Less chasing context.
             <br />

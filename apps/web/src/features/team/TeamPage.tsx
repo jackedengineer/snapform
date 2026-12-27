@@ -97,13 +97,13 @@ export function TeamPage({ workspaceId }: { workspaceId: string }) {
   }
   if (team.isPending)
     return (
-      <div className="workspace-home">
+      <div className="workspace-home settings-page">
         <p role="status">Loading your team…</p>
       </div>
     );
   if (team.isError)
     return (
-      <div className="workspace-home">
+      <div className="workspace-home settings-page">
         <p role="alert">{team.error.message}</p>
         <button className="text-button" onClick={() => void team.refetch()}>
           Try again
@@ -112,14 +112,7 @@ export function TeamPage({ workspaceId }: { workspaceId: string }) {
     );
   const owners = team.data.members.filter((m) => m.role === 'owner').length;
   return (
-    <div className="workspace-home team-page">
-      <Link
-        className="back-link"
-        to="/workspaces/$workspaceId"
-        params={{ workspaceId }}
-      >
-        ← Back to forms
-      </Link>
+    <div className="workspace-home settings-page team-page">
       <h1>Team</h1>
       {!owner && <p className="intro-copy">Only owners can change the team.</p>}
       {owner && (
