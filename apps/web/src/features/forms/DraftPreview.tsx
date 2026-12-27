@@ -21,7 +21,11 @@ import {
 import { unfinishedStep } from '../intake/steps';
 import { reviewSections } from '../intake/summary';
 import { publishingIssues } from './prepare-publication';
-import { previewState, type PreviewPlace } from './preview-state';
+import {
+  previewState,
+  withoutBlanks,
+  type PreviewPlace,
+} from './preview-state';
 import './preview.css';
 
 type Previewed = {
@@ -38,7 +42,8 @@ export function DraftPreview({
   onClose,
   ...previewed
 }: Previewed & { onClose: () => void }) {
-  const dialog = useRef<HTMLDialogElement>(null);
+  const dialog = useRef<HTMLDialogElement>(null),
+    { blanks } = withoutBlanks(previewed.definition);
   useEffect(() => {
     const element = dialog.current;
     // Removing the dialog releases its modal state. Closing during effect
@@ -55,6 +60,8 @@ export function DraftPreview({
       <div className="preview-toolbar">
         <p>
           <strong>Preview.</strong> This is what clients see. Nothing is sent.
+          {blanks > 0 &&
+            ` ${blanks} blank ${blanks === 1 ? 'question isn’t' : 'questions aren’t'} shown.`}
         </p>
         <button
           type="button"
@@ -77,11 +84,9 @@ export function PreviewForm({
   badge,
   place: initial = { screen: 'welcome' },
 }: Previewed & { place?: PreviewPlace }) {
-  // A missing title need not hide the rest of the form.
-  const definition = {
-    ...draft,
-    title: draft.title.trim() || 'Untitled form',
-  };
+  // A missing title, or a question not written yet, need not hide the rest.
+  const whole = { ...draft, title: draft.title.trim() || 'Untitled form' },
+    { definition } = withoutBlanks(whole);
   const [answers, setAnswers] = useState<Record<string, Answer>>({});
   const [place, setPlace] = useState(initial);
   const [checked, setChecked] = useState(false);
@@ -123,7 +128,7 @@ export function PreviewForm({
       >
         <h1>Almost ready to preview</h1>
         <ul className="preview-issues">
-          {publishingIssues(definition).map(({ message }) => (
+          {publishingIssues(whole).map(({ message }) => (
             <li key={message}>{message}</li>
           ))}
         </ul>

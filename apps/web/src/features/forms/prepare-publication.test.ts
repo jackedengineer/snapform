@@ -70,7 +70,7 @@ it('names the question, rule or ending behind each publishing issue', () => {
   definition.endings[0].title = '';
   expect(publishingIssues({ ...definition, title: '' })).toEqual([
     {
-      message: 'Question 2 (Short answer): Add a label to this question.',
+      message: 'Write question 2.',
       targetId: blank.id,
     },
     { message: 'Add a form title.', targetId: undefined },

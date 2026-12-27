@@ -91,6 +91,12 @@ export function publishingIssues(
             targetId,
           };
       }
+      // A question with no words yet is named by its number alone.
+      if (code === 'MISSING_LABEL' && block && 'label' in block)
+        return {
+          message: `Write question ${numbers.get(block.id)}.`,
+          targetId,
+        };
       const subject = !block
         ? rule >= 0
           ? `Rule ${rule + 1}`

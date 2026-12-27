@@ -65,9 +65,12 @@ it('previews an untitled form and names anything else still missing', () => {
         },
       }),
     );
-  expect(render([newBlock('email')])).toContain(
-    'Question 1 (Email address): Add a label to this question.',
-  );
+  // With nothing else to show, the one blank question is named.
+  expect(render([newBlock('email')])).toContain('Write question 1.');
+  // A blank question among finished ones is left out, and the rest shows.
+  const partly = render([...page.blocks, newBlock('email')]);
+  expect(partly).toContain('>Start<');
+  expect(partly).not.toContain('Almost ready to preview');
   expect(render([])).toContain('Add at least one answer field.');
   const untitled = render(page.blocks);
   expect(untitled).toContain('Untitled form');
