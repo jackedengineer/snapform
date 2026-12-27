@@ -18,7 +18,10 @@
 .app-shell .account-home,
 .app-shell .workspace-home {
   width: min(1280px, calc(100% - 64px));
-  margin: 16px auto 64px;
+  /* The frame sets --end to 64px once a page is taller than the window. Until
+     then a negative margin takes in the last line's own margin, so a page that
+     fits never scrolls. */
+  margin: 16px auto var(--end, -64px);
 }
 /* Your business, Calls, Team, and Plan and billing: one centred column, with
    the pill buttons Today and Forms use. */
@@ -72,12 +75,9 @@
   .app-shell .topbar {
     padding-inline: 16px;
   }
-  /* On a phone a deep margin under the last line makes a page that fits
-     scroll for nothing. */
   .app-shell .account-home,
   .app-shell .workspace-home {
     width: calc(100% - 32px);
-    margin-bottom: 20px;
   }
   .app-shell .workspace-list {
     padding-inline: 16px;

@@ -15,6 +15,7 @@ import {
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { authPost, currentUser } from './api';
 import { signInSearch } from './redirect';
+import { markPageEnd } from './page-end';
 import { initialsOf, skyAt, skyChoice } from './sky';
 import { useFeatures } from '../workspaces/use-features';
 import type { User } from './api';
@@ -112,8 +113,23 @@ export function AccountLayout() {
     };
     return () => channel.close();
   }, [queryClient, navigate]);
+  const shell = useRef<HTMLDivElement>(null);
+  const main = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const mark = () => {
+      if (shell.current && main.current)
+        markPageEnd(shell.current, main.current, window);
+    };
+    const sized = new ResizeObserver(mark);
+    if (main.current) sized.observe(main.current);
+    window.addEventListener('resize', mark);
+    return () => {
+      sized.disconnect();
+      window.removeEventListener('resize', mark);
+    };
+  }, []);
   return (
-    <div className="app-shell" data-sky={sky}>
+    <div className="app-shell" data-sky={sky} ref={shell}>
       <header className="topbar">
         <Link className="wordmark" to="/app" aria-label="Snapform workspaces">
           snapform
@@ -210,11 +226,15 @@ export function AccountLayout() {
           </>
         )}
       </header>
-      <main id="main" inert={logout.isPending}>
+      <main id="main" inert={logout.isPending} ref={main}>
         {profile.data ? (
           <AccountContext.Provider value={profile.data}>
             {profile.isError && (
-              <p role="alert" className="request-error account-home">
+              <p
+                role="alert"
+                className="request-error account-home"
+                style={{ marginBottom: 0 }}
+              >
                 We couldn’t refresh your session. Local edits are preserved;
                 saving still requires a valid session.
               </p>

@@ -8,6 +8,7 @@ export default defineConfig({
       'apps/web/src/landing/*.test.ts',
       'apps/web/src/info/*.test.ts',
       'apps/web/src/features/auth/api.test.ts',
+      'apps/web/src/features/auth/page-end.test.ts',
       'apps/web/src/features/auth/redirect.test.ts',
       'apps/web/src/features/auth/sky.test.ts',
       'apps/web/src/features/business/*.test.ts',
