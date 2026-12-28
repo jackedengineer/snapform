@@ -1,6 +1,7 @@
 /* The forms page: one question, then each form as a cover in its own colour. */
 .app-shell .shelf-page {
-  width: min(1040px, calc(100% - 40px));
+  /* The frame's own side space, so the page lines up with the bar above. */
+  max-width: 1040px;
   margin-top: 28px;
 }
 .shelf {

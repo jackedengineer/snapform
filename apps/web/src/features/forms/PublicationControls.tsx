@@ -112,9 +112,12 @@ export function usePublication(options: Options) {
       pending.current = null;
       await query.refetch();
       setMessage(
-        kind === 'publish'
-          ? 'Published. New responses use this version.'
-          : 'Collection stopped. Submitted responses stay saved.',
+        kind !== 'publish'
+          ? 'Collection stopped. Submitted responses stay saved.'
+          : // A first publish is already told by "It's live." above the link.
+            publication?.active
+            ? 'New responses use your latest version.'
+            : published,
       );
       setPhase({ kind, state: 'idle' });
       return true;
@@ -216,6 +219,8 @@ export const whatsAppShare = (link: string) =>
   encodeURIComponent('Please fill in this form: ' + link);
 export const embedCode = (origin: string, publicId: string) =>
   `<div data-snapform="${publicId}"></div>\n<script async src="${origin}/embed.js"></script>`;
+/** Said to a screen reader only: the panel's heading shows the same. */
+const published = 'Published.';
 const summaries = {
   draft: ['Not live yet', 'Publish this form to get a link you can share.'],
   live: ['It’s live.', 'Send this link to your next client.'],
@@ -298,7 +303,16 @@ export function PublicationControls({
             <>
               {status && <p>{summaries[status][1]}</p>}
               {(note || publication.message) && (
-                <p role="status">{note || publication.message}</p>
+                <p
+                  role="status"
+                  className={
+                    !note && publication.message === published
+                      ? 'visually-hidden'
+                      : undefined
+                  }
+                >
+                  {note || publication.message}
+                </p>
               )}
             </>
           )}
@@ -432,7 +446,7 @@ export function PublicationControls({
           This makes the form unavailable to new and unfinished responses until
           you publish again. Submitted responses stay saved.
         </p>
-        <div className="publication-actions">
+        <div className="settings-actions">
           <button
             type="button"
             className="text-button"
@@ -442,7 +456,7 @@ export function PublicationControls({
           </button>
           <button
             type="button"
-            className="button primary"
+            className="button primary compact-button"
             onClick={() => {
               dialog.current?.close();
               void publication.run('stop');

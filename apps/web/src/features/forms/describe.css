@@ -99,6 +99,11 @@ textarea.ask {
     background: var(--action-hover);
   }
 }
+/* While Vicky writes, the page holds only the form taking shape: the list
+   below would jump down with every question. */
+.ask-form:has([aria-busy='true']) ~ * {
+  display: none;
+}
 /* What Vicky wrote: each question, then what it is and what it offers. */
 .ask-card {
   margin-top: 24px;
@@ -121,8 +126,11 @@ textarea.ask {
 }
 .ask-card li {
   padding: 10px 0;
-  border-bottom: 1px solid var(--border-default);
   animation: rise var(--motion-normal) var(--ease-standard) both;
+}
+/* Lines between rows only: none is left under the last. */
+.ask-card li + li {
+  border-top: 1px solid var(--border-default);
 }
 .ask-card :is(h2, b) {
   display: block;

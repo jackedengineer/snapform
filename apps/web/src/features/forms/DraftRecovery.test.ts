@@ -7,7 +7,7 @@ it('renders conflict recovery independently of publication diagnostics', () => {
     createElement(DraftRecovery, { loading: false, onReload: () => undefined }),
   );
   expect(html).toContain('Load saved version');
-  expect(html).toContain('Restore previous edit');
+  expect(html).toContain('Your edit is kept');
   expect(html).not.toContain('disabled');
 });
 it('prevents repeated recovery requests while the saved copy is loading', () => {

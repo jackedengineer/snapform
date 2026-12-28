@@ -112,9 +112,12 @@ export function WorkspaceForms({ workspaceId }: { workspaceId: string }) {
         </p>
       ) : query.isError ? (
         <div className="workspace-empty">
-          <h1>Let’s reconnect.</h1>
-          <p role="alert">{query.error.message}</p>
-          <button className="text-button" onClick={() => void query.refetch()}>
+          <h1>Your forms didn’t load.</h1>
+          <p role="alert">They’re safe. {query.error.message}</p>
+          <button
+            className="button primary"
+            onClick={() => void query.refetch()}
+          >
             Try again
           </button>
         </div>
@@ -237,7 +240,8 @@ export function WorkspaceForms({ workspaceId }: { workspaceId: string }) {
                         {form.cover &&
                           (form.cover.options.length
                             ? form.cover.options
-                            : ['They’ll type here']
+                            : // An empty box is true of every kind of question.
+                              ['\u00a0']
                           ).map((option, at) => <b key={at}>{option}</b>)}
                       </span>
                     </Link>

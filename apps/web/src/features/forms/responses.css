@@ -30,6 +30,9 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.people-names > a {
+  padding-top: 0;
+}
 .people-names > a,
 .people-over,
 .people-top dt {
@@ -88,9 +91,14 @@
   gap: 22px 44px;
   margin: 38px 0 0;
 }
-.people-top > div,
-.people-card div:first-child {
+.people-top > div {
   padding: 0;
+  border: 0;
+}
+/* The first row keeps its space below, so every line sits the same distance
+   under its answer. */
+.people-card div:first-child {
+  padding-top: 0;
   border: 0;
 }
 .people-top dd {
@@ -238,13 +246,9 @@
     font-size: 22px;
   }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .people-one {
-    animation: rise 420ms cubic-bezier(0.23, 1, 0.32, 1);
-  }
-  .people-card {
-    animation: rise 240ms cubic-bezier(0.23, 1, 0.32, 1);
-  }
+.people-one,
+.people-card {
+  animation: rise var(--motion-normal) var(--ease-entrance);
 }
 
 .email-notifications {
@@ -256,10 +260,6 @@
   padding: 1.25rem;
   font-weight: 600;
   cursor: pointer;
-}
-.delivery-setting {
-  margin-inline-start: 1rem;
-  color: var(--text-secondary);
 }
 .notification-content {
   padding: 0 1.25rem 1.25rem;
