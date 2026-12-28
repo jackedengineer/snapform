@@ -3,6 +3,8 @@ import {
   emailAnswers,
   formatRelativeTime,
   formatResponseAnswer,
+  moneySign,
+  readableAnswer,
 } from './response-display.ts';
 import { formFixture } from '../test/form-fixture.ts';
 it('preserves zero, explicit answer states and the labels in the published version', () => {
@@ -183,4 +185,35 @@ it('cuts long answers and long responses before mail clients clip the message', 
       0,
     ),
   ).toBeLessThanOrEqual(20000);
+});
+it('writes a date and money for a person to read, and leaves the stored form for exports', () => {
+  const { definition } = formFixture();
+  const budget = definition.pages
+    .flatMap((page) => page.blocks)
+    .find((field) => field.type === 'number');
+  if (!budget) throw Error('Fixture field required');
+  const date = { ...budget, type: 'date' } as unknown as typeof budget;
+  const on = { state: 'value', value: '2027-03-03' } as const;
+  expect(readableAnswer(date, on, 'en-GB')).toBe('3 March 2027');
+  expect(readableAnswer(date, on, 'en-US')).toBe('March 3, 2027');
+  expect(formatResponseAnswer(date, on)).toBe('2027-03-03');
+  const money = (value: number) =>
+    readableAnswer(budget, { state: 'value', value }, 'en-IN');
+  expect(money(25)).toBe('₹25');
+  expect(money(25.5)).toBe('₹25.50');
+  expect(money(0)).toBe('₹0');
+  // Nothing typed is rounded away.
+  expect(money(1250000.125)).toBe('₹12,50,000.125');
+  expect(readableAnswer(budget, { state: 'refused' })).toBe(
+    'Prefer not to answer',
+  );
+  expect(readableAnswer(budget, undefined)).toBe('Not answered');
+});
+it('gives the sign people write before an amount, or the code when there is none', () => {
+  expect(moneySign('INR', 'en-IN')).toBe('₹');
+  expect(moneySign('USD', 'en-IN')).toBe('$');
+  expect(moneySign('EUR', 'en-GB')).toBe('€');
+  expect(moneySign('CHF', 'en-GB')).toBe('CHF');
+  // A code the browser doesn't know is shown as typed, never thrown.
+  expect(moneySign('not money', 'en-GB')).toBe('not money');
 });

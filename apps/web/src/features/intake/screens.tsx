@@ -294,12 +294,8 @@ export function Receipt({
         <p className="intake-reference-code">{responseReference(sessionId)}</p>
         <p>Keep it if you need to follow up.</p>
       </div>
-      <button
-        type="button"
-        className="button intake-secondary"
-        onClick={onAnother}
-      >
-        Submit another response
+      <button type="button" className="intake-text-button" onClick={onAnother}>
+        Send another
       </button>
       <Privacy onClear={onClear}>
         This browser keeps a copy of your answers for a short time. If other

@@ -109,8 +109,7 @@ it('returns useful bounded failure categories without leaking raw diagnostics', 
       'save',
     ),
   ).rejects.toMatchObject({
-    message:
-      'We couldn’t confirm that request. Your answers have not been cleared.',
+    message: 'That didn’t work, and nothing was lost. Try again.',
   });
 });
 it('separates a missing form, a form not accepting responses and an expired session', async () => {

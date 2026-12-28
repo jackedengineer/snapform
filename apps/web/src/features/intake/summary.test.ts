@@ -23,7 +23,7 @@ it('lists each visible question with a readable answer and its step', () => {
   ]);
   expect(sections.flatMap((section) => section.rows)).toEqual([
     { id: ids.kind, label: 'Business', answer: 'Agency', stepIndex: 0 },
-    { id: ids.budget, label: 'Budget', answer: 'INR 5,000', stepIndex: 0 },
+    { id: ids.budget, label: 'Budget', answer: '₹5,000', stepIndex: 0 },
     { id: ids.detail, label: 'Context', answer: 'Not answered', stepIndex: 0 },
     {
       id: ids.contact,
@@ -43,7 +43,7 @@ it('names skipped and declined answers and flags unfinished ones', () => {
   );
   expect(rows.find((row) => row.id === ids.budget)).toMatchObject({
     answer: 'Not answered',
-    issue: 'Complete this required field.',
+    issue: 'Please answer this one.',
   });
 });
 it('points card questions at their own step and omits hidden questions', () => {

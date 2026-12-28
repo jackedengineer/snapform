@@ -222,3 +222,22 @@ it('requires actual acknowledgment and never lets refusal satisfy requiredness',
     requiredAnswerIssue(required, { state: 'not-applicable' }),
   ).toBeUndefined();
 });
+
+it('asks for a missing answer in words that fit the kind of question', () => {
+  const missing = { state: 'missing' } as const;
+  const ask = (type: Field['type'], extra = {}) =>
+    requiredAnswerIssue({ ...field(type, extra), required: true }, missing);
+  const options = { options: [{ id: crypto.randomUUID(), label: 'A' }] };
+  expect(requiredAnswerIssue({ ...shortText(), required: true }, missing)).toBe(
+    'Please answer this one.',
+  );
+  expect(ask('single-choice', options)).toBe('Pick one to continue.');
+  expect(
+    ask('multiple-choice', {
+      ...options,
+      minSelections: 1,
+      maxSelections: 1,
+    }),
+  ).toBe('Pick at least one to continue.');
+  expect(ask('acknowledgment')).toBe('Accept this acknowledgment to continue.');
+});
