@@ -57,9 +57,14 @@ export function PublicInfo({
           snapform
           <span className="wordmark-caret" aria-hidden="true" />
         </a>
-        <a href="/login" className="header-link">
-          Sign in
-        </a>
+        <nav aria-label="Main">
+          <a href="/pricing" className="header-link">
+            Pricing
+          </a>
+          <a href="/login" className="header-link">
+            Sign in
+          </a>
+        </nav>
       </header>
       <main id="main" className="info-main">
         <h1>{title}</h1>

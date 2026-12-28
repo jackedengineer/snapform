@@ -9,10 +9,22 @@
   margin: 56px auto 0;
 }
 .facts details {
-  border-top: 1px solid var(--border-control);
+  border-top: 1px solid var(--border-default);
+  interpolate-size: allow-keywords;
 }
 .facts details:last-child {
-  border-bottom: 1px solid var(--border-control);
+  border-bottom: 1px solid var(--border-default);
+}
+/* The answer opens at the pace of its arrow. Elsewhere it opens at once. */
+.facts details::details-content {
+  height: 0;
+  overflow: clip;
+  transition:
+    height 200ms var(--ease-standard),
+    content-visibility 200ms allow-discrete;
+}
+.facts details[open]::details-content {
+  height: auto;
 }
 .facts summary {
   display: flex;
