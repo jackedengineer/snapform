@@ -214,7 +214,9 @@ it('gives a short reference and a way to start over after sending', () => {
   expect(markup).not.toContain(sessionId);
   expect(markup).not.toMatch(/RESPONSE RECEIVED|has been saved/);
   expect(markup.match(/received|sent/gi)).toHaveLength(1);
-  expect(markup).toContain('Submit another response');
+  expect(markup).toMatch(
+    /<button[^>]*class="intake-text-button"[^>]*>Send another</,
+  );
   expect(markup).toMatch(
     /<details[\s\S]*Clear saved answers[\s\S]*<\/details>/,
   );
@@ -246,7 +248,9 @@ it('offers the owner’s next step after sending and says where it leads', () =>
   expect(markup.indexOf('Book a call')).toBeLessThan(
     markup.indexOf('Your reference'),
   );
-  expect(markup).toContain('Submit another response');
+  expect(markup).toMatch(
+    /<button[^>]*class="intake-text-button"[^>]*>Send another</,
+  );
 });
 it('shows no next step when the message has none', () => {
   const markup = receipt();

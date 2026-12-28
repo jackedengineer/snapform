@@ -29,7 +29,7 @@ const head = await fetch(base, { method: 'HEAD' });
 assert.equal(head.status, 200);
 assert.equal(await head.text(), '');
 for (const [path, title] of [
-  ['/support', 'A little help, a clear next step.'],
+  ['/support', 'Get help'],
   ['/privacy', 'Your information, explained.'],
   ['/report-abuse', 'Report a concern.'],
   ['/terms', 'The terms for using Snapform.'],

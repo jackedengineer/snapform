@@ -276,12 +276,14 @@ export function DescribeForm({
         </div>
       </form>
       {draft && (
-        <div className="ask-card">
+        <div className="ask-card" aria-busy={!done}>
           {phase.name === 'unsaved' && (
             <p role="alert" className="request-error">
               {phase.message}
             </p>
           )}
+          <DraftList definition={draft} />
+          {/* After the list, so the questions stay where they were read. */}
           {done && (
             <p>
               {`${count} ${count === 1 ? 'question' : 'questions'} on ${
@@ -291,7 +293,6 @@ export function DescribeForm({
               )} ${minutes(count) === 1 ? 'minute' : 'minutes'} for a client. Check the wording, then publish.`}
             </p>
           )}
-          <DraftList definition={draft} />
           {done && phase.built.notes.length > 0 && (
             <ul aria-label="Notes about this form">
               {phase.built.notes.map((note, index) => (

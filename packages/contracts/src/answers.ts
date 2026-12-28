@@ -139,7 +139,15 @@ export function requiredAnswerIssue(
   answer: Answer,
 ): string | undefined {
   if (!field.required || answer.state === 'not-applicable') return;
-  if (answer.state !== 'value') return 'Complete this required field.';
-  if (field.type === 'acknowledgment' && answer.value !== true)
+  if (
+    field.type === 'acknowledgment' &&
+    (answer.state !== 'value' || answer.value !== true)
+  )
     return 'Accept this acknowledgment to continue.';
+  if (answer.state !== 'value')
+    return field.type === 'single-choice'
+      ? 'Pick one to continue.'
+      : field.type === 'multiple-choice'
+        ? 'Pick at least one to continue.'
+        : 'Please answer this one.';
 }

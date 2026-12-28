@@ -87,8 +87,8 @@ export function FormEditor({
       <div className="stage" style={tint}>
         <div className="stage-card">
           <div className="question-card editor-empty">
-            <h2>Let’s reconnect.</h2>
-            <p role="alert">{query.error.message}</p>
+            <h2>This form didn’t load.</h2>
+            <p role="alert">It’s safe. {query.error.message}</p>
             <p>
               <button
                 type="button"
@@ -474,7 +474,7 @@ function Editor({ snapshot }: { snapshot: FormSnapshot }) {
                           ? 'Saved on this device. It’ll sync when you’re back online.'
                           : 'Not saved yet. Keep this tab open.'
                         : dirty
-                          ? 'Saving shortly…'
+                          ? 'Saving…'
                           : 'All changes saved'}
             </p>
           </div>
@@ -597,7 +597,8 @@ function Editor({ snapshot }: { snapshot: FormSnapshot }) {
               </ul>
             </section>
           )}
-          {(backup || autosave.state?.record.backup) && (
+          {/* One way back at a time: a newer change brings its own Undo. */}
+          {(backup || autosave.state?.record.backup) && !(told && fresh) && (
             <button
               className="text-button"
               type="button"
@@ -619,22 +620,24 @@ function Editor({ snapshot }: { snapshot: FormSnapshot }) {
           )}
           {told && fresh && (
             <div role="status">
-              <p>{told.text || 'Nothing changed.'}</p>
+              <p>
+                {told.text || 'Nothing changed.'}{' '}
+                {told.text && (
+                  <button
+                    className="text-button"
+                    type="button"
+                    onClick={() => {
+                      show(told.before, told.back);
+                      setTold(null);
+                    }}
+                  >
+                    Undo
+                  </button>
+                )}
+              </p>
               {told.notes.map((note) => (
                 <p key={note.text}>{note.text}</p>
               ))}
-              {told.text && (
-                <button
-                  className="text-button"
-                  type="button"
-                  onClick={() => {
-                    show(told.before, told.back);
-                    setTold(null);
-                  }}
-                >
-                  Undo
-                </button>
-              )}
             </div>
           )}
         </div>

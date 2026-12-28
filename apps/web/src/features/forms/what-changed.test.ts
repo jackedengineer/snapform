@@ -19,7 +19,8 @@ const same = (blocks: Block[]) => ({
 it('says what was added, changed and removed, and marks what to look at', () => {
   const reworded = { ...name!, label: 'What should we call you?' };
   expect(whatChanged(before, same([reworded, budget!]))).toEqual({
-    text: 'Added 1 question, changed 1 question, removed 1 question.',
+    // One question is named, so the owner knows which without hunting.
+    text: 'Added “Budget”, changed “What should we call you?”, removed “Email”.',
     ids: [reworded.id, budget!.id],
   });
   const two = [question('City'), question('Phone')];
@@ -68,6 +69,18 @@ it('warns when a rule went with a question', () => {
     action: { type: 'show', fieldId: email!.id },
   } as unknown as FormDefinition['rules'][number];
   expect(whatChanged({ ...before, rules: [rule] }, same([name!])).text).toBe(
-    'Removed 1 question. 1 rule that used it was removed too.',
+    'Removed “Email”. 1 rule that used it was removed too.',
   );
+});
+
+it('counts questions when several changed, or one has no name to give', () => {
+  const blank = question('');
+  expect(whatChanged(before, same([name!, email!, blank])).text).toBe(
+    'Added 1 question.',
+  );
+  const long = question('x'.repeat(61));
+  expect(whatChanged(before, same([name!, email!, long])).text).toBe(
+    'Added 1 question.',
+  );
+  expect(whatChanged(before, same([])).text).toBe('Removed 2 questions.');
 });

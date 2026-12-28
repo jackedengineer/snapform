@@ -6,11 +6,9 @@ export function DraftRecovery({
   onReload: () => void;
 }) {
   return (
-    <div className="recovery-panel">
-      <p>
-        Your current edit will remain available as “Restore previous edit” after
-        loading the saved version.
-      </p>
+    <p>
+      Load the saved version to carry on. Your edit is kept, and you can bring
+      it back.{' '}
       <button
         type="button"
         className="text-button"
@@ -19,6 +17,6 @@ export function DraftRecovery({
       >
         Load saved version
       </button>
-    </div>
+    </p>
   );
 }

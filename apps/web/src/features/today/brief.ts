@@ -77,7 +77,7 @@ export function saying(
       ? `Your last reply didn’t reach ${person.email ?? 'this person'}. Check the address, or try another way to reach them.`
       : 'We couldn’t confirm that your last reply was sent, so it may have arrived.'
     : brief?.spam
-      ? 'This looks like spam. If it isn’t, reply as usual.'
+      ? 'If this is a real client, reply as usual.'
       : null;
   return {
     over: brief ? `${name} · ${time}` : undefined,

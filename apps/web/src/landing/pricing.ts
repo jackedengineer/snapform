@@ -96,7 +96,7 @@ export const pricingHtml = `<!doctype html>
 <p class="amount"><b>${monthly}</b> a month</p>
 <p class="fine">About ${daily} a day. Or ${yearly} a year, which is two months free.</p>
 <a class="btn" href="/app">Get Pro</a>
-<p class="fine">Cancel any time. Pro runs to the end of the period you paid for.</p>
+<p class="fine">Cancel any time.</p>
 ${list([
   '<b>Vicky on every enquiry</b>: the next step chosen and the message written',
   `Up to ${count.format(pro.monthlyResponses)} enquiries a month`,

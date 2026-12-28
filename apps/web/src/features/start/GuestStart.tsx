@@ -189,7 +189,7 @@ export function GuestEditor({
       item.blocks.some((entry) => entry.id === selected),
     ) ?? definition.pages[definition.pages.length - 1];
   const outline = [
-    { id: intro, mark: '·', caption: 'Intro' },
+    { id: intro, mark: '', caption: 'Intro' },
     ...blocks.map((item) => ({
       id: item.id,
       mark: String(numbers.get(item.id) ?? '·'),
@@ -197,7 +197,7 @@ export function GuestEditor({
     })),
     ...definition.endings.map((item) => ({
       id: item.id,
-      mark: '·',
+      mark: '',
       caption:
         item.id === definition.defaultEndingId
           ? 'Thank-you message'
@@ -463,6 +463,7 @@ export function GuestEditor({
             <button
               type="button"
               className="text-button"
+              autoFocus
               onClick={() => setResetting(false)}
             >
               Keep editing

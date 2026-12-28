@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { Block } from '@snapform/contracts/form';
 import type { Answer } from '@snapform/contracts/answers';
+import { moneySign } from '@snapform/contracts/response-display';
 /** Shown at the right of a chosen answer. */
 const tick = (
   <svg className="intake-tick" viewBox="0 0 16 16" aria-hidden="true">
@@ -35,10 +36,11 @@ export function FieldControl({
   const value = answer?.state === 'value' ? answer.value : undefined;
   const text =
     typeof value === 'string' || typeof value === 'number' ? String(value) : '';
+  const money = block.type === 'number' && block.unit.kind === 'currency';
   const unit =
     block.type === 'number'
       ? block.unit.kind === 'currency'
-        ? block.unit.code
+        ? moneySign(block.unit.code)
         : block.unit.kind === 'percent'
           ? '%'
           : block.unit.kind === 'custom'
@@ -115,8 +117,12 @@ export function FieldControl({
       );
       break;
     case 'number':
+      // Money carries its sign inside the box, where it is written by hand.
       control = (
-        <>
+        <div
+          className={money ? 'intake-money' : undefined}
+          data-wide={money && unit.length > 1 ? '' : undefined}
+        >
           <input
             {...common}
             type="text"
@@ -130,7 +136,7 @@ export function FieldControl({
               {unit}
             </span>
           )}
-        </>
+        </div>
       );
       break;
     case 'date':

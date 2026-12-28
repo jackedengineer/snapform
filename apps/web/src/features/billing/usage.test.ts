@@ -74,7 +74,8 @@ it('explains a reached limit and when collection resumes', () => {
 });
 
 it('describes the plan honestly through cancellation and failed payment', () => {
-  expect(planStatus(free)).toBe('This workspace is on Free.');
+  // The heading already says Free.
+  expect(planStatus(free)).toBe('');
   expect(planStatus({ ...free, status: 'created' })).toBe(
     'This workspace is on Free. Checkout wasn’t finished.',
   );

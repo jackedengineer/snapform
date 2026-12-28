@@ -91,6 +91,8 @@
 }
 .form-card {
   padding: 22px 26px 26px;
+  /* Answers leaving the card stop at its edge. */
+  overflow: clip;
   border-radius: 26px;
   background: #fff;
   color: var(--text-primary);

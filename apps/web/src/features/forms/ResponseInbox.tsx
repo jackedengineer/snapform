@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { can } from '@snapform/contracts/workspace';
 import {
   formatRelativeTime,
-  formatResponseAnswer,
+  readableAnswer,
 } from '@snapform/contracts/response-display';
 import type { ResponsePage } from '@snapform/contracts/responses';
 import { hasFileQuestion } from '@snapform/contracts/uploads';
@@ -17,8 +17,9 @@ import { EmailNotifications } from './EmailNotifications';
 import { ResponseFiles, useResponseFiles } from './ResponseFiles';
 import { WebhookSettings } from './WebhookSettings';
 import './responses.css';
-const dates = new Intl.DateTimeFormat('en', {
-  dateStyle: 'medium',
+// In the reader's own style, as answers that are dates are.
+const dates = new Intl.DateTimeFormat(undefined, {
+  dateStyle: 'long',
   timeStyle: 'short',
 });
 const nameless = 'No name given';
@@ -139,7 +140,7 @@ function Person({
       <p role="status">Opening their answers…</p>
     );
   const answer = (field: (typeof read & object)['top'][number]) =>
-    data && formatResponseAnswer(field, data.answers[field.id]);
+    data && readableAnswer(field, data.answers[field.id]);
   return (
     <article className="people-one">
       <p className="people-over">
@@ -287,9 +288,12 @@ export function ResponseInbox({
       <div className="workspace-home people">
         {page.isError ? (
           <div className="people-none">
-            <h1>Let’s reconnect.</h1>
-            <p role="alert">{page.error.message}</p>
-            <button className="text-button" onClick={() => void page.refetch()}>
+            <h1>The answers didn’t load.</h1>
+            <p role="alert">They’re safe. {page.error.message}</p>
+            <button
+              className="button primary"
+              onClick={() => void page.refetch()}
+            >
               Try again
             </button>
           </div>

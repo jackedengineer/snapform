@@ -205,10 +205,11 @@
   .js [data-look]:not(.seen) .phone {
     transform: translateY(150px);
   }
-  .seen ol > li:nth-child(2) .bizz {
+  /* Side by side they arrive one after another; stacked, each as it is reached. */
+  li.seen:nth-child(2) .bizz {
     transition-delay: 110ms;
   }
-  .seen ol > li:nth-child(3) .phone {
+  li.seen:nth-child(3) .phone {
     transition-delay: 190ms;
   }
   .seen .sheet.back {
@@ -220,6 +221,13 @@
   .seen .bizz dd span {
     clip-path: inset(0);
     transition: clip-path 520ms steps(16) var(--d);
+  }
+  /* The cursor stands where the last answer ends, so it waits for the typing. */
+  .js [data-look]:not(.seen) .bizz i {
+    opacity: 0;
+  }
+  .seen .bizz i {
+    transition: opacity 0s 2.3s;
   }
   .bizz dd:nth-of-type(1) {
     --d: 700ms;

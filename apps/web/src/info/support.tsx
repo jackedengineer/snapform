@@ -2,41 +2,29 @@ import { PublicInfo } from './PublicInfo';
 export function Support() {
   return (
     <PublicInfo
-      title="A little help, a clear next step."
-      intro="Get help with your workspace, a form or a response."
+      title="Get help"
+      intro="Email us what happened and we’ll help. We read every message, though not around the clock."
       talk="first"
     >
       <section>
-        <h2>If you’re filling out a form</h2>
+        <h2>Filling in someone’s form?</h2>
         <p>
-          The business that shared the form manages its questions and responses.
-          Contact them first about your submission or a correction. For a
-          technical problem, tell Snapform what happened and which browser you
-          used.
+          The business that sent it holds your answers, so ask them first to
+          change or remove one. If the form itself is broken, email us.
         </p>
       </section>
       <section>
-        <h2>If you manage a workspace</h2>
+        <h2>Something failed in your workspace?</h2>
         <p>
-          Tell us which action failed and when it happened. A form link or
-          response reference helps us investigate. After an interrupted save,
-          refresh and review the saved state before trying again.
+          Tell us what you pressed and when. A form link or a response reference
+          helps us find it.
         </p>
       </section>
       <section>
-        <h2>Privacy and deletion requests</h2>
+        <h2>Want your data removed?</h2>
         <p>
-          Email Snapform for help with account information or deletion. We
-          verify that a request comes from the account holder or an authorized
-          business representative before changing private data. Workspace owners
-          can also delete responses and workspaces themselves.
-        </p>
-      </section>
-      <section>
-        <h2>What to expect</h2>
-        <p>
-          We review support requests through the email above. We don’t offer
-          round-the-clock support.
+          Owners can delete responses and workspaces themselves. For anything
+          else, email us from the account’s own address, so we know it’s you.
         </p>
       </section>
     </PublicInfo>

@@ -222,7 +222,8 @@ it('leads with what Vicky found, and with the name when nothing was read', () =>
 it('puts a reply that failed, or spam, ahead of everything else', () => {
   const spam = { ...brief, spam: true };
   expect(saying({ ...person, brief: spam }, false, noon)).toMatchObject({
-    sub: 'This looks like spam. If it isn’t, reply as usual.',
+    // The headline already says what it looks like.
+    sub: 'If this is a real client, reply as usual.',
     warn: true,
   });
   expect(saying({ ...person, brief: spam, failed }, false, noon)).toMatchObject(

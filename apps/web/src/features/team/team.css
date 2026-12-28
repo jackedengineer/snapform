@@ -10,7 +10,9 @@
 }
 .team-table {
   width: 100%;
-  border-collapse: collapse;
+  /* A collapsed table can't round its corners. */
+  border-collapse: separate;
+  border-spacing: 0;
   background: var(--surface-panel);
   border: 1px solid var(--border-default);
   border-radius: var(--radius-control);

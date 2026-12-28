@@ -30,7 +30,7 @@ export class IntakeRequestError extends Error {
 const unavailable = () =>
   new IntakeRequestError(
     'unavailable',
-    'We couldn’t confirm that request. Your answers have not been cleared.',
+    'That didn’t work, and nothing was lost. Try again.',
   );
 const closed = () =>
   new IntakeRequestError(

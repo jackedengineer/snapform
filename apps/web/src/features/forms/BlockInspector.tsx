@@ -221,11 +221,13 @@ export function BlockInspector({
         )}
         <details className="card-more" key={block.id}>
           <summary>
+            {/* It opens the options; the answer it shows is set inside. */}
+            Options ·{' '}
             {content
-              ? blockNames[block.type]
+              ? blockNames[block.type].toLowerCase()
               : block.required
-                ? 'Must answer'
-                : 'Can skip'}
+                ? 'must answer'
+                : 'can skip'}
           </summary>
           <div className="block-actions">
             {!content && (

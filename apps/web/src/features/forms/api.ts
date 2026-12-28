@@ -60,10 +60,7 @@ export class FormRequestError extends Error {
   }
 }
 const unavailable = () =>
-  new FormRequestError(
-    'unavailable',
-    'We couldn’t confirm that request. Please try again.',
-  );
+  new FormRequestError('unavailable', 'That didn’t work. Try again.');
 async function errorCode(response: Response): Promise<string> {
   try {
     const body: unknown = await response.json();
@@ -118,7 +115,7 @@ export async function request<T>(
               ? 'Free workspaces can have 5 live forms. Stop collecting on one, or upgrade to Pro in Plan and billing.'
               : code === 'UPLOADS_REQUIRE_PRO'
                 ? 'File upload questions need Pro. Remove the question, or upgrade to Pro in Plan and billing.'
-                : 'This operation conflicts with saved changes. Review the saved version before trying again.'),
+                : 'This form was changed somewhere else.'),
       );
     if (response.status === 429)
       throw new FormRequestError(

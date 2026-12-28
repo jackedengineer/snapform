@@ -63,3 +63,20 @@ the change.
 The rebuilt responses screen left the total at 20.83 KiB. The reply button
 added afterwards needs a row that holds it beside "More answers" and wraps on a
 phone, which adds 0.01 KiB. The 21 KiB ceiling does not change.
+
+## Audit polish: ceiling raised to 22 KiB
+
+Status: accepted by the user on 28 December 2026, after seeing the measured
+figure.
+
+The audit's fixes had brought the total to exactly 21.00 KiB. The polish pass
+that followed measures 21.48 KiB, 0.48 KiB over. What it adds: one drop-down
+arrow for every select, dialogs that ease in and out, the currency sign inside
+the client's number box, Send held in reach on a long review, the Share
+panel's alignment, and spacing fixes across the account pages.
+
+A whole-word scan of every class in the app's stylesheets found none unused, so
+fitting under 21 KiB would have meant removing something in use. The user chose
+to raise only this ceiling, to 22 KiB gzip, which leaves 0.52 KiB. The landing
+page's own limits do not change. The same rule holds: going over is a new
+decision.

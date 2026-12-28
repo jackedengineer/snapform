@@ -31,16 +31,17 @@ export function WorkspaceHome({ userId }: { userId: string }) {
         <div>
           <h2 id="workspaces-title">Your workspaces</h2>
         </div>
+        {/* Quiet: people come here for the rows below, rarely to add one. */}
         {!adding && (
           <button
-            className="button primary compact-button"
+            className="text-button"
             ref={createButton}
             onClick={() => {
               setAdding(true);
               setCreated('');
             }}
           >
-            New workspace <span aria-hidden="true">+</span>
+            New workspace
           </button>
         )}
       </div>
@@ -84,7 +85,10 @@ export function WorkspaceHome({ userId }: { userId: string }) {
       ) : query.isError ? (
         <div className="workspace-empty">
           <p role="alert">{query.error.message}</p>
-          <button className="text-button" onClick={() => void query.refetch()}>
+          <button
+            className="button primary compact-button"
+            onClick={() => void query.refetch()}
+          >
             Try again
           </button>
         </div>
@@ -187,7 +191,7 @@ function NewWorkspace({
         void submit();
       }}
     >
-      <h3>A new beginning.</h3>
+      <h3>New workspace</h3>
       <p className="panel-description">
         Name your workspace after your business or team. You can invite people
         later.
@@ -244,7 +248,6 @@ function NewWorkspace({
         <div className="workspace-actions">
           <button className="button primary compact-button" type="submit">
             {mutation.isPending ? 'Creating…' : 'Create workspace'}
-            <span aria-hidden="true">↗</span>
           </button>
           <button type="button" className="text-button" onClick={onCancel}>
             Cancel

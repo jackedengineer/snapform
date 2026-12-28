@@ -181,11 +181,11 @@ export function BillingPage({ workspaceId }: { workspaceId: string }) {
         <>
           <section className="usage-meter" aria-labelledby="plan-title">
             <h2 id="plan-title">{billing.plan === 'pro' ? 'Pro' : 'Free'}</h2>
-            <p>{planStatus(billing)}</p>
+            {planStatus(billing) && <p>{planStatus(billing)}</p>}
             <Usage billing={billing} />
             <p className="usage-note">
-              Responses reset on {resetDay.format(new Date(billing.resetsAt))}{' '}
-              at 00:00 UTC. Seats: {billing.seatsUsed} of {billing.seatLimit}.
+              Responses reset on {resetDay.format(new Date(billing.resetsAt))}.
+              Seats: {billing.seatsUsed} of {billing.seatLimit}.
             </p>
           </section>
           {billing.configured && billing.role === 'owner' && (
@@ -197,11 +197,13 @@ export function BillingPage({ workspaceId }: { workspaceId: string }) {
           )}
           <p className="usage-note">
             {!billing.configured
-              ? 'Billing isn’t configured yet. '
+              ? 'Upgrading isn’t open yet. '
               : billing.role !== 'owner'
                 ? 'Only the workspace owner can change the plan. '
                 : ''}
-            <a href="/pricing">Compare Free and Pro</a>
+            {billing.plan !== 'pro' && (
+              <a href="/pricing">Compare Free and Pro</a>
+            )}
           </p>
         </>
       )}

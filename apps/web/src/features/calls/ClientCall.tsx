@@ -194,7 +194,6 @@ export function ClientCall() {
                 <button
                   type="button"
                   className="button primary"
-                  autoFocus
                   aria-disabled={change.isPending}
                   onClick={() => send(null)}
                 >
@@ -203,6 +202,8 @@ export function ClientCall() {
                 <button
                   type="button"
                   className="text-button"
+                  // The safe choice is where the keyboard lands.
+                  autoFocus
                   onClick={() => go(null)}
                 >
                   Keep it
@@ -231,7 +232,7 @@ export function ClientCall() {
                   className="text-button"
                   onClick={() => go('cancel')}
                 >
-                  Cancel
+                  Cancel the call
                 </button>
               </div>
             )}

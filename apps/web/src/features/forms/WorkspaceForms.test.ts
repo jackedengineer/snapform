@@ -89,7 +89,7 @@ it('shows each form as a cover in its own colour, with its first question', () =
     '>A brand<',
     '>A website<',
     '>Why?',
-    'They’ll type here',
+    '<b>\u00a0</b>',
     'No questions yet',
     'Updated 3 days ago',
     'aria-label="Open Collecting"',

@@ -17,20 +17,25 @@
 .intake-header {
   max-width: 1280px;
   margin: auto;
-  min-height: 104px;
-  padding: 24px 40px;
+  /* The landing page's own bar: as tall, with the same plain links. */
+  min-height: 80px;
+  padding: 0 40px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 24px;
 }
+.intake-header nav {
+  display: flex;
+  gap: 28px;
+}
 .header-link {
   display: grid;
   align-items: center;
   min-height: 44px;
-  font-size: 14px;
-  font-weight: 550;
-  text-underline-offset: 5px;
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
 }
 .intake-bar,
 .intake-footer {
@@ -474,6 +479,24 @@ legend,
   margin-top: 8px;
   color: var(--text-muted);
 }
+.intake-money {
+  position: relative;
+}
+.intake-money .intake-unit {
+  position: absolute;
+  inset: 0 auto 0 16px;
+  display: grid;
+  align-items: center;
+  margin: 0;
+  font-size: 18px;
+  pointer-events: none;
+}
+.intake-field .intake-money input {
+  padding-left: 34px;
+}
+.intake-field .intake-money[data-wide] input {
+  padding-left: 62px;
+}
 .intake-actions {
   display: flex;
   gap: 16px;
@@ -707,8 +730,11 @@ legend,
 }
 @media (max-width: 600px) {
   .intake-header {
-    min-height: 80px;
-    padding: 20px 24px;
+    min-height: 68px;
+    padding: 0 20px;
+  }
+  .intake-header nav {
+    gap: 18px;
   }
   .intake-shell {
     padding-top: 16px;
@@ -789,6 +815,13 @@ legend,
 .intake-review-actions {
   align-items: center;
   margin-top: 28px;
+}
+/* Send stays in reach however many answers are listed above it. */
+.intake-review-actions {
+  position: sticky;
+  bottom: 0;
+  padding-block: 14px;
+  background: var(--surface-panel);
 }
 .intake-review-actions .button,
 .intake-card-question .intake-actions .button {

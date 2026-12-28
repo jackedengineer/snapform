@@ -62,7 +62,7 @@
 .save-status {
   margin: 0;
   font-size: 12px;
-  opacity: 0.78;
+  opacity: 0.9;
 }
 .stage-bar > button {
   flex: none;
@@ -107,13 +107,20 @@
   margin: 0 auto 16px;
 }
 .stage-note {
-  padding: 4px 24px;
+  padding: 6px 24px;
   border-radius: 20px;
   background: #fff;
   color: var(--text-primary);
+  animation: rise var(--motion-normal) var(--ease-entrance);
 }
 .stage-note:empty {
   display: none;
+}
+.stage-note p {
+  margin: 0;
+}
+.stage-note .text-button {
+  font-size: inherit;
 }
 .stage-card {
   margin-top: clamp(8px, 7svh, 72px);
@@ -296,6 +303,7 @@
 }
 .menu.stage-pop {
   top: 68px;
+  right: 20px;
   width: min(380px, calc(100% - 32px));
   max-height: calc(100dvh - 88px);
   padding: 22px;
@@ -307,6 +315,9 @@
 @media (max-width: 600px) {
   .stage {
     padding-inline: 14px;
+  }
+  .menu.stage-pop {
+    right: 16px;
   }
   .card-more select {
     min-height: 44px;

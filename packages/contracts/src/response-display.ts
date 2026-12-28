@@ -52,6 +52,54 @@ export function formatResponseAnswer(
   if (typeof value === 'boolean') return value ? 'Yes' : 'No';
   return Array.isArray(value) ? value.join('\n') : String(value);
 }
+/** The sign written before an amount (₹, $), or the code where a currency
+    has no short sign or isn't one the runtime knows. */
+export function moneySign(code: string, locale?: string): string {
+  try {
+    return (
+      new Intl.NumberFormat(locale, {
+        style: 'currency',
+        currency: code,
+        currencyDisplay: 'narrowSymbol',
+      })
+        .formatToParts(0)
+        .find((part) => part.type === 'currency')?.value ?? code
+    );
+  } catch {
+    return code;
+  }
+}
+/** An answer for a person to read on a screen: a date in words, and money
+    with its sign. Exports, emails and webhooks keep the stored form above. */
+export function readableAnswer(
+  field: Field,
+  answer: Answer | undefined,
+  locale?: string,
+): string {
+  if (answer?.state === 'value') {
+    const { value } = answer;
+    if (field.type === 'date' && typeof value === 'string') {
+      const day = new Date(`${value}T00:00Z`);
+      if (!Number.isNaN(day.getTime()))
+        return day.toLocaleDateString(locale, {
+          dateStyle: 'long',
+          timeZone: 'UTC',
+        });
+    }
+    if (
+      field.type === 'number' &&
+      typeof value === 'number' &&
+      field.unit.kind === 'currency'
+    )
+      return value.toLocaleString(locale, {
+        style: 'currency',
+        currency: field.unit.code,
+        maximumFractionDigits: 20,
+        trailingZeroDisplay: 'stripIfInteger',
+      });
+  }
+  return formatResponseAnswer(field, answer);
+}
 // Mail clients clip long messages, which would hide the link below the answers.
 const EMAIL_ROWS = 60,
   EMAIL_ANSWER = 2000,

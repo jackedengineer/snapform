@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { Today } from '@snapform/contracts/enquiries';
 import { sendReply, setState } from './api';
+import { dayTime } from './today';
 import { useToday } from './use-today';
 // A page's worth of React, small enough to read: state lives in numbered
 // cells, and calling the hook again is a render.
@@ -94,6 +95,16 @@ it('puts the person back and says so when a reply fails at once', async () => {
   expect(today?.done).toEqual([]);
   expect(notice?.text).toBe('Nothing changed for Asha. You’re offline.');
   expect(notice?.undo).toBeUndefined();
+});
+
+it('gives the time someone comes back the way the Later list does', async () => {
+  vi.mocked(setState).mockResolvedValue(undefined as never);
+  render().later(asha, true);
+  await frame();
+  const { today, notice } = render();
+  expect(notice?.text).toBe(
+    `Asha comes back ${dayTime(today!.later[0]!.until, new Date())}.`,
+  );
 });
 
 it('keeps a sent reply under Done with its undo', async () => {

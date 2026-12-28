@@ -40,7 +40,7 @@ const FileField = lazy(() => import('./FileField'));
 const saveLabels = {
   saved: 'Saved',
   saving: 'Saving…',
-  waiting: 'Saving shortly…',
+  waiting: 'Saving…',
   offline: 'Not confirmed saved',
   conflict: 'Save conflict',
   blocked: 'Saving unavailable',
@@ -496,7 +496,12 @@ export function Collector({
                 card={card}
                 review={review}
                 headed={Boolean(review || pageHeading)}
-                status={status && saveLabels[status]}
+                // Nothing is said about saving until there is an answer to save.
+                status={
+                  status && (status !== 'saved' || session.revision > 1)
+                    ? saveLabels[status]
+                    : undefined
+                }
               />
               {review ? (
                 <Review

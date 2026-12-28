@@ -177,8 +177,8 @@ function BusinessForm({
       )}
       <fieldset disabled={!canEdit}>
         {main.map(field)}
-        <details>
-          <summary className="text-button">More details (optional)</summary>
+        <details className="more-details">
+          <summary>More details (optional)</summary>
           {more.map(field)}
         </details>
       </fieldset>

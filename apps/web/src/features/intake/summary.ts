@@ -1,7 +1,7 @@
 import type { FormEvaluation } from '@snapform/contracts/evaluate';
 import type { Answer } from '@snapform/contracts/answers';
 import type { Field } from '@snapform/contracts/form';
-import { formatResponseAnswer } from '@snapform/contracts/response-display';
+import { readableAnswer } from '@snapform/contracts/response-display';
 import { fileNames } from '@snapform/contracts/uploads';
 import type { CollectionStep } from './steps';
 export type ReviewRow = {
@@ -24,7 +24,7 @@ function readable(field: Field, answer: Answer | undefined, files: Named) {
       : 'Not answered';
   return field.type === 'file'
     ? fileNames(answer.value, files)
-    : formatResponseAnswer(field, answer);
+    : readableAnswer(field, answer);
 }
 export function reviewSections(
   steps: CollectionStep[],
