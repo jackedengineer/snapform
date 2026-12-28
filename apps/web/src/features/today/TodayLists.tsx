@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { formatRelativeTime } from '@snapform/contracts/response-display';
 import type { Today, WaitingEnquiry } from '@snapform/contracts/enquiries';
 import { NextCalls } from './NextCalls';
-import { dayTime, replyTime, statusOf } from './today';
+import { capital, dayTime, replyTime, statusOf } from './today';
 type Entry = Today['later'][number] | Today['done'][number];
 const mac =
   typeof navigator !== 'undefined' && /Mac|iP/.test(navigator.userAgent);
@@ -146,7 +146,7 @@ export function TodayMore({
               {later.map((item) => (
                 <li key={item.id} style={row('later', item.id)}>
                   <b dir="auto">{item.respondent ?? nobody}</b>
-                  <span>Back {dayTime(item.until, now)}</span>
+                  <span>{capital(dayTime(item.until, now))}</span>
                   {canAnswer && <PutBack entry={item} onPutBack={onPutBack} />}
                 </li>
               ))}

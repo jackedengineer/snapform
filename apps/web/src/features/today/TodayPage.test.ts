@@ -201,6 +201,21 @@ it('leaves marking as done in reach when there is nobody to write to', () => {
   expect(page).toContain('They didn’t leave an email address');
   expect(page).toMatch(/<button[^>]*class="button primary"[^>]*>Done</);
 });
+it('makes Vicky a button only when she has more to show than the headline', () => {
+  const brief = { ...read.waiting[0]!.brief!, points: [] };
+  const only = (summary: typeof brief.summary) =>
+    render({
+      ...read,
+      waiting: [{ ...read.waiting[0]!, brief: { ...brief, summary } }],
+    });
+  expect(only({ text: 'An advert.', from: [] })).not.toContain(
+    'aria-label="What Vicky found"',
+  );
+  // Their own words behind the headline are still worth opening.
+  expect(only({ text: 'An advert.', from: [0] })).toContain(
+    'aria-label="What Vicky found"',
+  );
+});
 it('offers to clear what looks like spam, with the reply box still there', () => {
   const page = render({
     ...read,
@@ -230,4 +245,6 @@ it('tucks calls, later and done into one line', () => {
     ],
   });
   expect(page).toMatch(/<summary[^>]*>1 later, 1 done today<\/summary>/);
+  // Under the heading Later, the time alone says when.
+  expect(page).not.toContain('>Back ');
 });

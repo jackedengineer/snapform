@@ -81,6 +81,8 @@
 .vicky {
   display: block;
   width: 100%;
+  /* A raised feather reaches past the frame. */
+  overflow: visible;
   color: var(--on-2, var(--text-primary));
   fill: var(--action-primary);
 }
@@ -121,6 +123,7 @@
 }
 .today-line {
   display: flex;
+  align-items: baseline;
   gap: 12px;
   margin: 0;
   padding: 6px 0;
@@ -206,7 +209,7 @@ summary.today-line::after {
 }
 /* The whole card is the box being written in. */
 .today-card:has(textarea:focus-visible) {
-  outline: 2px solid var(--border-selected);
+  outline: 2px solid var(--focus);
 }
 /* Named as the labels are, so the card's own reset doesn't win. */
 .today-reply :is(.today-to, .today-choices, .today-offer) {
@@ -412,11 +415,17 @@ summary.today-line::after {
   margin: 0;
   white-space: pre-wrap;
 }
+.today-calls li > .text-button {
+  margin-left: auto;
+}
 .today-calls div .text-button {
   margin: 0 16px 0 0;
 }
 .today-keys {
   padding-top: 12px;
+}
+.today-keys kbd {
+  font: inherit;
 }
 .today-notice {
   position: fixed;
@@ -453,6 +462,10 @@ summary.today-line::after {
   pointer-events: auto;
   transition: var(--motion-normal) var(--ease-entrance);
 }
+/* It leaves the way it came, just before its time runs out. */
+.today-toast:has(i) {
+  animation: rise var(--motion-normal) 9.8s reverse forwards;
+}
 @starting-style {
   .today-toast {
     opacity: 0;
@@ -472,7 +485,8 @@ summary.today-line::after {
 /* The undo time that is left. With motion reduced it has no length to run. */
 .today-toast i {
   position: absolute;
-  inset: auto 0 0;
+  /* Clear of the rounded corners. */
+  inset: auto 28px 0;
   height: 2px;
   background: var(--border-selected);
   transform-origin: left;
@@ -493,7 +507,7 @@ summary.today-line::after {
     transition: translate var(--motion-normal) var(--ease-standard);
   }
   button.today-perch:hover {
-    translate: 0 -4px;
+    translate: 0 -2px;
   }
   .today-stack li:hover {
     translate: 0 5px;

@@ -5,7 +5,7 @@ import type { Today, WaitingEnquiry } from '@snapform/contracts/enquiries';
 import { fetchToday, sendReply, setState, undoReply } from './api';
 import { can } from '@snapform/contracts/workspace';
 import { useBriefs } from './use-briefs';
-import { apply, capital, pick, tomorrowMorning } from './today';
+import { apply, capital, dayTime, pick, tomorrowMorning } from './today';
 import type { Act } from './today';
 import type { Draft } from './brief';
 export type Notice = {
@@ -245,7 +245,7 @@ export function useToday(userId: string, workspaceId: string, wanted?: string) {
       const until = tomorrowMorning(new Date());
       leave(
         { item, index, to: 'later', until },
-        `${capital(name(item))} comes back tomorrow at 9.`,
+        `${capital(name(item))} comes back ${dayTime(until, new Date())}.`,
         animate,
         () => setState(workspaceId, item.id, { state: 'later', until }),
       );

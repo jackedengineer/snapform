@@ -66,7 +66,12 @@ export function Perch({
   rows: Row[];
 }) {
   const bird = <Vicky mood={moodOf(brief)} />;
-  if (!brief) return <span className="today-perch">{bird}</span>;
+  // With nothing behind the headline, opening her would only repeat it.
+  if (
+    !brief ||
+    !(brief.points.length || sourcesOf(brief.summary.from, rows).length)
+  )
+    return <span className="today-perch">{bird}</span>;
   return (
     <>
       <button
