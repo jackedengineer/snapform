@@ -64,5 +64,5 @@ export function planStatus(billing: BillingSummary) {
     return `Razorpay couldn’t take the last Pro payment, so this workspace is on Free. ${kept}`;
   if (billing.status !== 'none')
     return `Pro has ended, so this workspace is on Free. ${kept}`;
-  return 'This workspace is on Free.';
+  return '';
 }

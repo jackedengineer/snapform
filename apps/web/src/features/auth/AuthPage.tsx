@@ -133,11 +133,7 @@ export function AuthPage({
                 type="submit"
                 disabled={!ready || mutation.isPending}
               >
-                {!ready
-                  ? 'Preparing form…'
-                  : mutation.isPending
-                    ? 'One moment…'
-                    : text.action}
+                {mutation.isPending ? 'One moment…' : text.action}
               </button>
             </fieldset>
           </form>

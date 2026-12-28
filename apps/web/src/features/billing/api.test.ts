@@ -65,7 +65,7 @@ it('refuses a malformed checkout from the server', async () => {
 
 it('turns billing failures into plain explanations', async () => {
   for (const [code, status, message] of [
-    ['BILLING_NOT_CONFIGURED', 503, 'Billing isn’t configured yet.'],
+    ['BILLING_NOT_CONFIGURED', 503, 'Upgrading isn’t open yet.'],
     ['BILLING_ALREADY_ACTIVE', 409, 'This workspace already has Pro.'],
     ['FORBIDDEN', 403, 'Only the workspace owner can change the plan.'],
     [

@@ -174,4 +174,8 @@
   .call-week label {
     grid-column: 1 / -1;
   }
+  /* A day with no hours keeps "No calls" beside its name. */
+  .call-week > div:not(:has(select)) label {
+    grid-column: auto;
+  }
 }

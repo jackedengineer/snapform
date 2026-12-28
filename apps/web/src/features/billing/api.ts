@@ -14,7 +14,7 @@ export const billingQueryKey = (userId: string, workspaceId: string) => [
 export const billingPath = (workspaceId: string) =>
   `/api/v1/workspaces/${encodeURIComponent(workspaceId)}/billing`;
 const failures: Record<string, string> = {
-  BILLING_NOT_CONFIGURED: 'Billing isn’t configured yet.',
+  BILLING_NOT_CONFIGURED: 'Upgrading isn’t open yet.',
   BILLING_ALREADY_ACTIVE: 'This workspace already has Pro.',
   BILLING_PAYMENT_PENDING:
     'Razorpay is retrying your last payment. Update your card instead.',

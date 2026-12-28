@@ -254,7 +254,10 @@ export function TeamPage({ workspaceId }: { workspaceId: string }) {
                       {name}
                       {you && ' (you)'}
                     </span>
-                    <span className="team-note">{member.email}</span>
+                    {/* Without a name, the email is already the line above. */}
+                    {member.name.trim() && (
+                      <span className="team-note">{member.email}</span>
+                    )}
                   </td>
                   <td>
                     {controls.manage && !controls.lastOwner ? (
