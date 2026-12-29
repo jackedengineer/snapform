@@ -1,6 +1,12 @@
 import { expect, it } from 'vitest';
 import type { BillingSummary } from '@snapform/contracts/billing';
-import { limitNotice, planStatus, usageLine } from './usage';
+import {
+  limitNotice,
+  planLine,
+  planStatus,
+  upgradeOpen,
+  usageLine,
+} from './usage';
 
 const free: BillingSummary = {
   role: 'owner',
@@ -98,4 +104,23 @@ it('describes the plan honestly through cancellation and failed payment', () => 
   expect(planStatus({ ...free, status: 'cancelled' })).toBe(
     'Pro has ended, so this workspace is on Free. Live forms stay live.',
   );
+});
+
+it('offers the upgrade only to a Free owner who can actually pay', () => {
+  expect(upgradeOpen(free)).toBe(true);
+  expect(upgradeOpen(pro)).toBe(false);
+  expect(upgradeOpen({ ...free, role: 'editor' })).toBe(false);
+  expect(upgradeOpen({ ...free, role: 'viewer' })).toBe(false);
+  expect(upgradeOpen({ ...free, configured: false })).toBe(false);
+  expect(upgradeOpen(undefined)).toBe(false);
+});
+
+it('keeps a Free workspace’s usage in view, and stays quiet otherwise', () => {
+  expect(planLine(free)).toBe(
+    'Free plan · 37 of 100 responses this month · 2 of 3 live forms',
+  );
+  expect(planLine(pro)).toBeNull();
+  // A reached limit already speaks for itself on the same page.
+  expect(planLine({ ...free, liveForms: 3 })).toBeNull();
+  expect(planLine({ ...free, responsesUsed: 100 })).toBeNull();
 });

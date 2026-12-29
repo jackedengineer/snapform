@@ -20,7 +20,7 @@ import {
   useDeletionStatus,
 } from '../deletion/DeletionControl';
 import { WorkspaceDeleted } from '../deletion/WorkspaceDeleted';
-import { LimitNotice } from '../billing/UsageMeter';
+import { LimitNotice, PlanLine } from '../billing/UsageMeter';
 import './shelf.css';
 const counts = new Intl.NumberFormat('en');
 function answers(count: number) {
@@ -287,6 +287,7 @@ export function WorkspaceForms({ workspaceId }: { workspaceId: string }) {
               </button>
             </nav>
           )}
+          <PlanLine workspaceId={workspaceId} />
           <details
             className="workspace-data-settings"
             onToggle={(event) => setDataOpen(event.currentTarget.open)}

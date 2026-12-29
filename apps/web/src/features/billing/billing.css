@@ -32,6 +32,11 @@
   color: var(--text-secondary);
   font-size: 14px;
 }
+/* On the forms page the line sits on the sky, so it takes the sky's ink. */
+.plan-line,
+.plan-line a {
+  color: var(--on-2, var(--text-secondary));
+}
 .usage-meter h2 {
   margin: 0 0 8px;
   font-size: 20px;
