@@ -44,6 +44,14 @@ export function limitNotice(billing: BillingSummary) {
     return `You have ${billing.liveForms} of ${billing.liveFormLimit} live forms. Stop collecting on one, or upgrade to Pro, to publish another.`;
   return null;
 }
+/** Only a Free owner, where paying is open, is shown the way to Pro. */
+export const upgradeOpen = (billing?: BillingSummary) =>
+  billing?.plan === 'free' && billing.role === 'owner' && billing.configured;
+/** A Free workspace's usage for the Forms page; a reached limit speaks instead. */
+export const planLine = (billing: BillingSummary) =>
+  billing.plan === 'free' && !limitNotice(billing)
+    ? `Free plan · ${usageLine(billing)}`
+    : null;
 export function planStatus(billing: BillingSummary) {
   const kept = 'Live forms stay live.';
   // Razorpay retries a failed renewal; Pro stays for up to 30 days past the

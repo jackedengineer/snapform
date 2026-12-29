@@ -161,6 +161,30 @@
 .top-nav [aria-current] {
   color: var(--text-primary);
 }
+/* The way to Pro for a Free owner: plain words beside the account, no box. */
+.upgrade {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  margin-left: auto;
+  padding-inline: 12px;
+  color: var(--on, var(--brand-cobalt));
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.upgrade + .avatar {
+  margin-left: 4px;
+}
+/* A phone has no room beside Today and Forms; the account menu names the plan. */
+@media (max-width: 640px) {
+  .upgrade {
+    display: none;
+  }
+  .upgrade + .avatar {
+    margin-left: auto;
+  }
+}
 .avatar {
   width: 44px;
   height: 44px;

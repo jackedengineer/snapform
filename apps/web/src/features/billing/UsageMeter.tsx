@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import type { BillingSummary } from '@snapform/contracts/billing';
 import { useAccountUser } from '../auth/AccountLayout';
 import { billingQueryKey, fetchBilling } from './api';
-import { limitNotice, usageLine } from './usage';
+import { limitNotice, planLine, upgradeOpen, usageLine } from './usage';
 import './billing.css';
 
 export function useBilling(workspaceId: string) {
@@ -56,6 +56,24 @@ export function LimitNotice({ workspaceId }: { workspaceId: string }) {
       <Link to="/workspaces/$workspaceId/billing" params={{ workspaceId }}>
         Plan and billing
       </Link>
+    </p>
+  ) : null;
+}
+/** Free usage at the foot of the forms page, with the way to Pro for its owner. */
+export function PlanLine({ workspaceId }: { workspaceId: string }) {
+  const { data } = useBilling(workspaceId),
+    line = data && planLine(data);
+  return line ? (
+    <p className="usage-note plan-line">
+      {line}
+      {upgradeOpen(data) && (
+        <>
+          {' · '}
+          <Link to="/workspaces/$workspaceId/billing" params={{ workspaceId }}>
+            Upgrade
+          </Link>
+        </>
+      )}
     </p>
   ) : null;
 }

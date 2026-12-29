@@ -18,6 +18,8 @@ import { signInSearch } from './redirect';
 import { markPageEnd } from './page-end';
 import { initialsOf, skyAt, skyChoice } from './sky';
 import { useFeatures } from '../workspaces/use-features';
+import { billingQueryKey, fetchBilling } from '../billing/api';
+import { upgradeOpen } from '../billing/usage';
 import type { User } from './api';
 import {
   endDraftSession,
@@ -61,6 +63,12 @@ export function AccountLayout() {
     staleTime: 0,
     gcTime: 0,
   });
+  // The same answer the Forms, Team and billing pages read, so it is asked once.
+  const billing = useQuery({
+    queryKey: billingQueryKey(profile.data?.id ?? '', workspaceId ?? ''),
+    queryFn: ({ signal }) => fetchBilling(workspaceId ?? '', signal),
+    enabled: Boolean(profile.data && workspaceId),
+  }).data;
   const location = useLocation();
   const signedOut = !profile.data && !profile.isPending && !profile.isError;
   const returnTo = signInSearch(location.pathname, location.searchStr);
@@ -156,6 +164,15 @@ export function AccountLayout() {
         )}
         {profile.data && (
           <>
+            {workspaceId && upgradeOpen(billing) && place !== 'billing' && (
+              <Link
+                className="upgrade"
+                to="/workspaces/$workspaceId/billing"
+                params={{ workspaceId }}
+              >
+                Upgrade
+              </Link>
+            )}
             <button
               type="button"
               className="avatar"
@@ -206,6 +223,7 @@ export function AccountLayout() {
                     params={{ workspaceId }}
                   >
                     Plan and billing
+                    {billing && <span>{billing.plan}</span>}
                   </Link>
                 </>
               )}
