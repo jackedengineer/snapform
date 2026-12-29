@@ -95,7 +95,7 @@ export const pricingHtml = `<!doctype html>
 <header><h2 id="pro">Pro</h2><p>For enquiries every week</p></header>
 <p class="amount"><b>${monthly}</b> a month</p>
 <p class="fine">About ${daily} a day. Or ${yearly} a year, which is two months free.</p>
-<a class="btn" href="/app">Get Pro</a>
+<a class="btn" href="/app?plan=pro">Get Pro</a>
 <p class="fine">Cancel any time.</p>
 ${list([
   '<b>Vicky on every enquiry</b>: the next step chosen and the message written',
