@@ -46,7 +46,7 @@ it('sends people to start free or to upgrade, and nowhere else to buy', () => {
     ...pricingHtml.matchAll(/<a class="btn" href="([^"]+)">([^<]+)/g),
   ].map(([, href, label]) => [href, label.trim()]);
   expect(buttons).toEqual([
-    ['/app', 'Get Pro'],
+    ['/app?plan=pro', 'Get Pro'],
     ['/start', 'Build your form'],
     ['/start', 'Build your form'],
   ]);

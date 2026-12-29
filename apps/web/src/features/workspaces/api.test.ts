@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { fetchWorkspaces, createWorkspaceRequest } from './api';
+import { fetchWorkspaces, createWorkspaceRequest, onlyOwned } from './api';
 const workspace = {
   id: '123e4567-e89b-42d3-a456-426614174000',
   name: 'Studio QA',
@@ -64,4 +64,14 @@ it('does not expose server diagnostics or turn an unexpected success into a work
   await expect(createWorkspaceRequest(input)).rejects.toThrow(
     'We couldn’t confirm your workspace. Your details are still here.',
   );
+});
+
+it('finds the one workspace a Get Pro click can only mean', () => {
+  const mine = { ...workspace, segment: 'agency', role: 'owner' } as const;
+  const other = { ...mine, id: '123e4567-e89b-42d3-a456-426614174001' };
+  expect(onlyOwned([mine])).toBe(workspace.id);
+  expect(onlyOwned([mine, { ...other, role: 'editor' }])).toBe(workspace.id);
+  expect(onlyOwned([mine, other])).toBeUndefined();
+  expect(onlyOwned([{ ...mine, role: 'viewer' }])).toBeUndefined();
+  expect(onlyOwned([])).toBeUndefined();
 });

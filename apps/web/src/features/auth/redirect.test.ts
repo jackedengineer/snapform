@@ -75,3 +75,10 @@ describe('returning to an invite after sign-in', () => {
     );
   });
 });
+
+it('keeps a Get Pro click through sign-in', () => {
+  expect(signInSearch('/app', '?plan=pro')).toEqual({
+    redirect: '/app?plan=pro',
+  });
+  expect(accountRedirect('/app?plan=pro')).toBe('/app?plan=pro');
+});

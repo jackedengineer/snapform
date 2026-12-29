@@ -3,7 +3,7 @@ import {
   workspaceListSchema,
   workspaceCreatedSchema,
 } from '@snapform/contracts/workspace';
-import type { CreateWorkspace } from '@snapform/contracts/workspace';
+import type { CreateWorkspace, Workspace } from '@snapform/contracts/workspace';
 const path = '/api/v1/workspaces';
 export async function fetchWorkspaces(signal?: AbortSignal) {
   try {
@@ -37,4 +37,9 @@ export async function createWorkspaceRequest(input: CreateWorkspace) {
       'We couldn’t confirm your workspace. Your details are still here.',
     );
   }
+}
+// A Get Pro click needs no choice from someone who owns exactly one workspace.
+export function onlyOwned(workspaces: Workspace[]) {
+  const owned = workspaces.filter((workspace) => workspace.role === 'owner');
+  return owned.length === 1 ? owned[0]?.id : undefined;
 }
