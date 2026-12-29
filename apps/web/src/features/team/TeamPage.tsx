@@ -16,7 +16,7 @@ import {
   seatNotice,
   TeamRequestError,
 } from './api';
-import { billingQueryKey, fetchBilling } from '../billing/api';
+import { billingQuery } from '../billing/api';
 import './team.css';
 
 const names: Record<Role, string> = {
@@ -85,8 +85,7 @@ export function TeamPage({ workspaceId }: { workspaceId: string }) {
     invite.error.code === 'SEAT_LIMIT_REACHED';
   // The plan is read only to explain a refused invite; the API enforces it.
   const billing = useQuery({
-    queryKey: billingQueryKey(user.id, workspaceId),
-    queryFn: ({ signal }) => fetchBilling(workspaceId, signal),
+    ...billingQuery(user.id, workspaceId),
     enabled: full,
   });
   const seats = full ? seatNotice(billing.data) : null;

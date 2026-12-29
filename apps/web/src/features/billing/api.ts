@@ -126,3 +126,12 @@ export async function fetchBillingOptions(
   }
   return ['INR'];
 }
+// One plan answer for the top bar and the page under it. The page's part
+// mounts a moment after the top bar's request returns; a few seconds of
+// freshness stops it asking again. Explicit refetches still reach the server.
+export const billingQuery = (userId: string, workspaceId: string) => ({
+  queryKey: billingQueryKey(userId, workspaceId),
+  queryFn: ({ signal }: { signal?: AbortSignal }) =>
+    fetchBilling(workspaceId, signal),
+  staleTime: 5000,
+});

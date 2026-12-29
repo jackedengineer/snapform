@@ -2,16 +2,13 @@ import { Link } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
 import type { BillingSummary } from '@snapform/contracts/billing';
 import { useAccountUser } from '../auth/AccountLayout';
-import { billingQueryKey, fetchBilling } from './api';
+import { billingQuery } from './api';
 import { limitNotice, planLine, upgradeOpen, usageLine } from './usage';
 import './billing.css';
 
 export function useBilling(workspaceId: string) {
   const user = useAccountUser();
-  return useQuery({
-    queryKey: billingQueryKey(user.id, workspaceId),
-    queryFn: ({ signal }) => fetchBilling(workspaceId, signal),
-  });
+  return useQuery(billingQuery(user.id, workspaceId));
 }
 export function Usage({
   billing,

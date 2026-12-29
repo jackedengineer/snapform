@@ -1,5 +1,7 @@
 import { afterEach, expect, it, vi } from 'vitest';
+import { QueryClient } from '@tanstack/react-query';
 import {
+  billingQuery,
   cancelPlan,
   fetchBillingOptions,
   startCardUpdate,
@@ -155,4 +157,43 @@ it('sends an owner to the card change instead of a second checkout', async () =>
   ).rejects.toThrow(
     'Razorpay is retrying your last payment. Update your card instead.',
   );
+});
+
+it('asks for the plan once when the top bar and the page want it together', async () => {
+  const billing = {
+    role: 'owner',
+    plan: 'free',
+    status: 'none',
+    interval: null,
+    currency: null,
+    currentPeriodEnd: null,
+    cancelAtPeriodEnd: false,
+    responsesUsed: 1,
+    responsesReserved: 0,
+    responseLimit: 1000,
+    liveForms: 2,
+    liveFormLimit: 5,
+    seatsUsed: 1,
+    seatLimit: 1,
+    resetsAt: '2027-01-01T00:00:00.000Z',
+    configured: true,
+    currencies: ['INR'],
+    features: {
+      branding: false,
+      uploads: false,
+      embed: false,
+      badgeRequired: true,
+    },
+  };
+  const fetcher = vi.fn(() => Promise.resolve(Response.json({ billing })));
+  vi.stubGlobal('fetch', fetcher);
+  const client = new QueryClient();
+  const query = billingQuery('user_1', workspaceId);
+  // The top bar's answer has arrived by the time the page's own part mounts.
+  expect((await client.fetchQuery(query)).plan).toBe('free');
+  await client.fetchQuery(query);
+  expect(fetcher).toHaveBeenCalledTimes(1);
+  // An explicit refresh, as after a payment, still goes to the server.
+  await client.refetchQueries({ queryKey: query.queryKey });
+  expect(fetcher).toHaveBeenCalledTimes(2);
 });

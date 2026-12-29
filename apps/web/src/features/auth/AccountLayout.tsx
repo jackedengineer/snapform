@@ -18,7 +18,7 @@ import { signInSearch } from './redirect';
 import { markPageEnd } from './page-end';
 import { initialsOf, skyAt, skyChoice } from './sky';
 import { useFeatures } from '../workspaces/use-features';
-import { billingQueryKey, fetchBilling } from '../billing/api';
+import { billingQuery } from '../billing/api';
 import { upgradeOpen } from '../billing/usage';
 import type { User } from './api';
 import {
@@ -65,8 +65,7 @@ export function AccountLayout() {
   });
   // The same answer the Forms, Team and billing pages read, so it is asked once.
   const billing = useQuery({
-    queryKey: billingQueryKey(profile.data?.id ?? '', workspaceId ?? ''),
-    queryFn: ({ signal }) => fetchBilling(workspaceId ?? '', signal),
+    ...billingQuery(profile.data?.id ?? '', workspaceId ?? ''),
     enabled: Boolean(profile.data && workspaceId),
   }).data;
   const location = useLocation();
