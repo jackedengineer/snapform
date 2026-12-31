@@ -66,7 +66,9 @@ Built as decided above, behind its own switch (`AI_FORM_CHANGES`, off in product
 - After a change the editor says what happened in one line (questions added, changed and removed, and any rule that went with them), shows the model's notes, marks the changed questions in the row and offers Undo, which restores the previous draft exactly. Undo is offered until the owner edits again.
 - `apps/api/eval/form-changes/` holds the test set for changes: every check is a rule, and the one that matters most is that questions the request did not name are untouched. The model for changes stays Sonnet 5.6 at low effort until that set has been run for Haiku 5.5 as well.
 
-Not built yet: the repair pass, the business card and the owner's past questions in the request (the context is the fixed instructions, the current form and the request), and the usage ledger.
+Not built yet: the repair pass, and the business card and the owner's past questions in the request (the context is the fixed instructions, the current form and the request).
+
+**Build limits (31 Dec 2026).** Each build or change is counted in `ai_call` before Claude is called (migration 0055) and settled with its token figures afterwards. In any 24 hours a Free workspace gets 30, a Pro workspace 150, one person 60 across all their workspaces, and the site 1,500; past any of these the endpoints answer 429 `AI_LIMIT_REACHED` without a call. The count is by day, not by month as first written above, so a busy day never locks an owner out for weeks. Builds and enquiry readings have separate pools, so neither can use up the other.
 
 ### First run of the change test set (26 December 2026)
 

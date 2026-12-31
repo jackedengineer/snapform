@@ -18,7 +18,10 @@ import {
 import type { Request, Response, RequestHandler } from 'express';
 import type { Database } from '@snapform/database';
 import { handleWorkspaceRequest, workspacePath } from './workspaces.ts';
-import { inWorkspace } from '@snapform/database/workspaces';
+import {
+  claimFormBuild,
+  finishFormBuild,
+} from '@snapform/database/form-building';
 import { matchFormsRoute, handleFormsRequest } from './forms.ts';
 import {
   matchPublicationRoute,
@@ -240,8 +243,12 @@ export async function handlePrivateRequest(
           buildRoute.change ? 'AI_FORM_CHANGES' : 'AI_FORM_BUILDING'
         ] === 'on',
       write: key ? makeFormWriter(key) : null,
-      authorize: (workspaceId) =>
-        inWorkspace(db, user.id, workspaceId, 'forms.write', async () => {}),
+      authorize: async (workspaceId) => {
+        const claim = await claimFormBuild(db, user.id, workspaceId);
+        if (!claim) throw new Error('AI_LIMIT_REACHED');
+        return claim;
+      },
+      settle: (claim, result) => finishFormBuild(db, claim, result),
     });
   } else if (deletionRoute) {
     await handleDeletionRequest(req, res, db, user.id, deletionRoute);

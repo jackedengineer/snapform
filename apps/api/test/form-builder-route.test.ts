@@ -91,6 +91,93 @@ it('delivers each draft to the browser while Claude is still writing', async () 
   expect(events).toEqual(['draft', 'draft', 'draft', 'done']);
 });
 
+it('refuses before any call to Claude once the day’s builds are used', async () => {
+  let calls = 0;
+  const capped = express();
+  capped.use(express.json());
+  capped.post('/build', (req, res) =>
+    handleFormBuilderRequest(
+      req,
+      res,
+      { workspaceId: route.workspaceId, change: false },
+      {
+        enabled: true,
+        write: () => (
+          calls++,
+          write({ system: [], messages: [] }, new AbortController().signal)
+        ),
+        authorize: async () => {
+          throw new Error('AI_LIMIT_REACHED');
+        },
+      },
+    ),
+  );
+  capped.listen(3111);
+  const response = await httpServerHandler({ port: 3111 }).fetch!(
+    new Request('http://local/build', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Content-Length': '31' },
+      body: '{"request":"A wedding enquiry"}',
+    }) as never,
+    {} as never,
+    {} as never,
+  );
+  expect(response.status).toBe(429);
+  expect(await response.json()).toEqual({
+    error: { code: 'AI_LIMIT_REACHED' },
+  });
+  expect(calls).toBe(0);
+});
+
+it('records what a build used against the claim it was given', async () => {
+  const settled: unknown[] = [];
+  const counted = express();
+  counted.use(express.json());
+  counted.post('/build', (req, res) =>
+    handleFormBuilderRequest(
+      req,
+      res,
+      { workspaceId: route.workspaceId, change: false },
+      {
+        enabled: true,
+        write: () => ({
+          text: (async function* () {
+            yield '{"operations":[{"op":"form","title":"Plan your shoot"}]}';
+          })(),
+          final: async () => ({
+            stopReason: 'end_turn',
+            model: 'claude-sonnet-5-6',
+            usage: { input_tokens: 7, output_tokens: 9 },
+          }),
+        }),
+        authorize: async () => 'claim-1',
+        settle: async (token, result) => void settled.push([token, result]),
+      },
+    ),
+  );
+  counted.listen(3112);
+  const response = await httpServerHandler({ port: 3112 }).fetch!(
+    new Request('http://local/build', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Content-Length': '31' },
+      body: '{"request":"A wedding enquiry"}',
+    }) as never,
+    {} as never,
+    {} as never,
+  );
+  await response.text();
+  expect(settled).toEqual([
+    [
+      'claim-1',
+      {
+        outcome: 'built',
+        model: 'claude-sonnet-5-6',
+        usage: { input: 7, output: 9 },
+      },
+    ],
+  ]);
+});
+
 it('checks the workspace before any call to Claude', async () => {
   const response = await post(crypto.randomUUID(), {
     request: 'A wedding enquiry',
