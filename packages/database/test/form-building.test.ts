@@ -18,6 +18,9 @@ it('counts each build against the workspace and the person, and stops at the day
         const { actor, workspaceId } = await seedForm(tx, 'Build cap QA'),
           stranger = await seedForm(tx, 'Stranger QA'),
           viewer = crypto.randomUUID();
+        // The first claim also scopes the transaction to the owner, who may add members.
+        const first = await claimFormBuild(tx, actor, workspaceId);
+        expect(first).toMatch(/^[0-9a-f-]{36}$/);
         await tx.insert(user).values({
           id: viewer,
           name: 'Viewer QA',
@@ -46,8 +49,6 @@ it('counts each build against the workspace and the person, and stops at the day
           'WORKSPACE_NOT_FOUND',
         );
 
-        const first = await claimFormBuild(tx, actor, workspaceId);
-        expect(first).toMatch(/^[0-9a-f-]{36}$/);
         const result = {
           outcome: 'built' as const,
           model: 'claude-sonnet-5-6',

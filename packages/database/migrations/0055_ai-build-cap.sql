@@ -17,13 +17,14 @@ ALTER TABLE "ai_call" ADD CONSTRAINT "ai_call_outcome" CHECK ("ai_call"."outcome
 CREATE FUNCTION public.claim_form_build(requested_workspace uuid)
 RETURNS TABLE(outcome text,token uuid)
 LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path=pg_catalog AS $$
-DECLARE actor text:=current_setting('snapform.user_id',true); claim uuid:=gen_random_uuid(); since timestamptz:=now()-interval '24 hours';
+DECLARE actor text:=current_setting('snapform.user_id',true); claim uuid:=gen_random_uuid(); since timestamptz:=now()-interval '24 hours'; allowed integer:=150;
 BEGIN
  IF requested_workspace::text IS DISTINCT FROM current_setting('snapform.workspace_id',true)
   OR NOT EXISTS(SELECT 1 FROM public.membership m WHERE m.workspace_id=requested_workspace
    AND m.user_id=actor AND m.role IN('owner','editor')) THEN RAISE EXCEPTION 'FORBIDDEN'; END IF;
- IF (SELECT count(*) FROM public.ai_call c WHERE c.workspace_id=requested_workspace AND c.purpose='form-build' AND c.created_at>since)
-   >=CASE WHEN (SELECT l.plan FROM public.workspace_plan_limits(requested_workspace) l)='free' THEN 30 ELSE 150 END
+ -- Worked out first: a THEN inside the test below would end it early.
+ IF (SELECT l.plan FROM public.workspace_plan_limits(requested_workspace) l)='free' THEN allowed:=30; END IF;
+ IF (SELECT count(*) FROM public.ai_call c WHERE c.workspace_id=requested_workspace AND c.purpose='form-build' AND c.created_at>since)>=allowed
   OR (SELECT count(*) FROM public.ai_call c WHERE c.created_by=actor AND c.purpose='form-build' AND c.created_at>since)>=60
   OR (SELECT count(*) FROM public.ai_call c WHERE c.purpose='form-build' AND c.created_at>since)>=1500 THEN
   RETURN QUERY SELECT 'limit',NULL::uuid; RETURN;
