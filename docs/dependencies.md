@@ -35,6 +35,8 @@ Neon serverless driver 1.2.0 and Drizzle ORM 0.45.4 supply request-scoped intera
 
 The audit found GHSA-67mh-4wv8-2f99 in Drizzle Kit's legacy esbuild transform helper (0.18.20). A scoped pnpm override selects already-used esbuild 0.25.12 for that helper. CLI generation and the checks validate the change rather than applying a forced blanket upgrade. The two deprecated esbuild-kit helper packages remain tooling dependencies; no esbuild development server is started by the application. [Primary advisory](https://github.com/evanw/esbuild/security/advisories/GHSA-67mh-4wv8-2f99).
 
+The audit found GHSA-2xrw-5p2q-h55j in js-yaml 4.3.2, which reaches the web app only through xmlbuilder2 under TanStack Start's build plugin. A scoped pnpm override selects the patched 4.3.3 (MIT) for that path; nothing else changes version. [Primary advisory](https://github.com/advisories/GHSA-2xrw-5p2q-h55j).
+
 Better Auth uses its officially documented `better-auth/minimal` initializer with the Drizzle adapter. Standalone API upload fell from 808.68 to 704.61 KiB gzip (104.07 KiB removed); no auth code is added to the browser bundle by the server integration. Native fetch handles Resend; no additional email SDK is installed.
 
 ## Response job Worker
