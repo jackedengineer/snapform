@@ -89,6 +89,10 @@ describe('buildFromDescription', () => {
       [new Response(null, { status: 401 }), 'unauthenticated'],
       [new Response(null, { status: 403 }), 'forbidden'],
       [new Response(null, { status: 429 }), 'busy'],
+      [
+        Response.json({ error: { code: 'AI_LIMIT_REACHED' } }, { status: 429 }),
+        'limit',
+      ],
       [new Response(null, { status: 503 }), 'unavailable'],
       [new Response(stream(event('error', { code: 'REFUSED' }))), 'refused'],
       [new Response(stream(event('error', { code: 'AI_FAILED' }))), 'failed'],

@@ -205,7 +205,20 @@ const statuses = new Map([
   ['WORKSPACE_DELETION_PENDING', 409],
   ['WORKSPACE_NOT_FOUND', 404],
   ['FORBIDDEN', 403],
+  ['AI_LIMIT_REACHED', 429],
 ]);
+// How a build ended, in the usage record's words.
+const outcomes = {
+  REFUSED: 'refused',
+  INCOMPLETE: 'incomplete',
+  EMPTY: 'rejected',
+  AI_FAILED: 'failed',
+} as const;
+export type BuildUsage = {
+  outcome: 'built' | (typeof outcomes)[keyof typeof outcomes];
+  model: string | null;
+  usage: { input: number; output: number } | null;
+};
 
 /**
  * POST /api/v1/workspaces/:id/forms/build and …/forms/change stream
@@ -223,8 +236,14 @@ export async function handleFormBuilderRequest(
   settings: {
     enabled: boolean;
     write: WriteForm | null;
-    /** Throws WORKSPACE_NOT_FOUND, FORBIDDEN or WORKSPACE_DELETION_PENDING. */
+    /**
+     * Counts the build and returns its claim. Throws WORKSPACE_NOT_FOUND,
+     * FORBIDDEN, WORKSPACE_DELETION_PENDING, or AI_LIMIT_REACHED once the
+     * day's builds are used.
+     */
     authorize: (workspaceId: string) => Promise<unknown>;
+    /** Records what a claimed build used. */
+    settle?: (token: string, result: BuildUsage) => Promise<unknown>;
   },
 ) {
   if (req.method !== 'POST') {
@@ -251,8 +270,9 @@ export async function handleFormBuilderRequest(
     res.status(413).json({ error: { code: 'FORM_TOO_LARGE' } });
     return;
   }
+  let claim: unknown;
   try {
-    await settings.authorize(route.workspaceId);
+    claim = await settings.authorize(route.workspaceId);
   } catch (error) {
     const status =
       error instanceof Error ? statuses.get(error.message) : undefined;
@@ -283,5 +303,21 @@ export async function handleFormBuilderRequest(
       durationMs: Math.round(performance.now() - started),
     }),
   );
+  if (typeof claim === 'string' && settings.settle)
+    try {
+      await settings.settle(claim, {
+        outcome: summary.code ? outcomes[summary.code] : 'built',
+        model: summary.model ?? null,
+        usage: summary.usage
+          ? {
+              input: summary.usage.input_tokens,
+              output: summary.usage.output_tokens,
+            }
+          : null,
+      });
+    } catch {
+      // The build is already counted; only its token figures are lost.
+      console.error(JSON.stringify({ event: 'ai_form_build_unsettled' }));
+    }
   res.end();
 }

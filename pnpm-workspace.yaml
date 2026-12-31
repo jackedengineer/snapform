@@ -7,3 +7,5 @@ onlyBuiltDependencies:
 # Drizzle Kit's legacy transform helper must not retain the vulnerable esbuild server.
 overrides:
   '@esbuild-kit/core-utils>esbuild': 0.25.12
+  # GHSA-2xrw-5p2q-h55j: the XML builder under TanStack Start's build plugin.
+  'xmlbuilder2>js-yaml': 4.3.3

@@ -126,23 +126,35 @@ export const aiCall = pgTable(
     workspaceId: uuid('workspace_id')
       .notNull()
       .references(() => workspace.id, { onDelete: 'cascade' }),
-    purpose: text('purpose', { enum: ['enquiry-brief'] }).notNull(),
+    purpose: text('purpose', {
+      enum: ['enquiry-brief', 'form-build'],
+    }).notNull(),
+    /** Who asked for a form build; a reading has no asker. */
+    createdBy: text('created_by').references(() => user.id, {
+      onDelete: 'set null',
+    }),
     model: text('model'),
     inputTokens: integer('input_tokens'),
     outputTokens: integer('output_tokens'),
     /** Null while it runs, or when its answer never arrived. */
     outcome: text('outcome', {
-      enum: ['read', 'refused', 'incomplete', 'rejected', 'failed'],
+      enum: ['read', 'built', 'refused', 'incomplete', 'rejected', 'failed'],
     }),
     createdAt: time('created_at').notNull().defaultNow(),
   },
   (table) => [
     index('ai_call_workspace_idx').on(table.workspaceId, table.createdAt),
     index('ai_call_created_idx').on(table.createdAt),
-    check('ai_call_purpose', sql`${table.purpose} in ('enquiry-brief')`),
+    index('ai_call_person_idx')
+      .on(table.createdBy, table.createdAt)
+      .where(sql`${table.createdBy} is not null`),
+    check(
+      'ai_call_purpose',
+      sql`${table.purpose} in ('enquiry-brief','form-build')`,
+    ),
     check(
       'ai_call_outcome',
-      sql`${table.outcome} is null or ${table.outcome} in ('read','refused','incomplete','rejected','failed')`,
+      sql`${table.outcome} is null or ${table.outcome} in ('read','built','refused','incomplete','rejected','failed')`,
     ),
     check(
       'ai_call_usage',

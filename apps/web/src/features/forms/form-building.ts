@@ -13,6 +13,7 @@ const messages = {
   unauthenticated: 'Sign in again to continue.',
   forbidden: 'Your workspace role doesn’t allow this.',
   busy: 'That’s a lot at once. Wait a minute, then try again.',
+  limit: 'That’s all I can build today. Come back tomorrow.',
   unavailable: 'Building from a description isn’t available right now.',
   refused:
     'I can only build forms. Describe what you need to know from a client.',
@@ -158,7 +159,12 @@ async function ask(
     if (response.status === 403 || response.status === 404)
       throw fail('forbidden');
     if (response.status === 413) throw fail('too-large');
-    if (response.status === 429) throw fail('busy');
+    if (response.status === 429) {
+      const body: unknown = await response.json().catch(() => null);
+      throw fail(
+        JSON.stringify(body).includes('AI_LIMIT_REACHED') ? 'limit' : 'busy',
+      );
+    }
     if (response.status === 503) throw fail('unavailable');
     if (!response.ok || !response.body) throw fail('failed');
     const read = serverEvents();
