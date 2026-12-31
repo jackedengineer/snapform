@@ -19,6 +19,7 @@
     "./enquiries": "./src/enquiries.ts",
     "./enquiry-delivery": "./src/enquiry-delivery.ts",
     "./enquiry-assistant": "./src/enquiry-assistant.ts",
+    "./form-building": "./src/form-building.ts",
     "./calls": "./src/calls.ts",
     "./call-delivery": "./src/call-delivery.ts",
     "./response-export": "./src/response-export.ts",
