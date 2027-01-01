@@ -438,6 +438,88 @@ describe('webhook', () => {
     ])
       expect(lines.join('\n')).not.toContain(secret);
   });
+  it('leaves one log line per delivery with its status, type and outcome', async () => {
+    const lines: { level: string; line: unknown }[] = [];
+    const spies = (['log', 'warn', 'error'] as const).map((level) =>
+      vi.spyOn(console, level).mockImplementation((value: unknown) => {
+        lines.push({ level, line: JSON.parse(String(value)) });
+      }),
+    );
+    const delivered = () =>
+      lines.filter(
+        ({ line }) =>
+          (line as { event?: string }).event === 'billing_webhook_completed',
+      );
+    try {
+      const body = event('subscription.cancelled');
+      await handleRazorpayWebhook(
+        await signed(body, 'evt_M'),
+        environment,
+        async () => 'applied' as const,
+      );
+      await handleRazorpayWebhook(
+        await signed(body, 'evt_M'),
+        environment,
+        async () => 'duplicate' as const,
+      );
+      await handleRazorpayWebhook(
+        await signed(body, 'evt_N', 'attacker-secret'),
+        environment,
+        vi.fn(),
+      );
+      await handleRazorpayWebhook(
+        await signed('{not json', 'evt_O'),
+        environment,
+        vi.fn(),
+      );
+      await handleRazorpayWebhook(
+        await signed(body, 'evt_T'),
+        environment,
+        async () => {
+          throw new Error('database unavailable');
+        },
+      );
+    } finally {
+      for (const spy of spies) spy.mockRestore();
+    }
+    expect(delivered()).toEqual([
+      {
+        level: 'log',
+        line: {
+          event: 'billing_webhook_completed',
+          status: 200,
+          type: 'subscription.cancelled',
+          outcome: 'applied',
+        },
+      },
+      {
+        level: 'log',
+        line: {
+          event: 'billing_webhook_completed',
+          status: 200,
+          type: 'subscription.cancelled',
+          outcome: 'duplicate',
+        },
+      },
+      // An unverified body is untrusted, so nothing from it is logged.
+      {
+        level: 'warn',
+        line: { event: 'billing_webhook_completed', status: 401 },
+      },
+      {
+        level: 'warn',
+        line: { event: 'billing_webhook_completed', status: 400 },
+      },
+      {
+        level: 'error',
+        line: {
+          event: 'billing_webhook_completed',
+          status: 503,
+          type: 'subscription.cancelled',
+        },
+      },
+    ]);
+  });
   it('asks Razorpay to retry when the event cannot be recorded', async () => {
     const response = await handleRazorpayWebhook(
       await signed(event('subscription.charged'), 'evt_I'),
